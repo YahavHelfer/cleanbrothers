@@ -98,27 +98,50 @@ test("the attribution release candidate uses the isolated price review routes on
   assert.deepEqual(plain(production.headers()), []);
 });
 
-test("the release candidate enables Petah Tikva only and uses the real shared contact affordances", async () => {
+test("the approved city pages are canonical, discoverable and use the shared contact affordances", async () => {
   const load = createSourceLoader({ env: { VERCEL_ENV: "production" } });
   const route = load("src/app/(site)/air-conditioner-cleaning/[city]/page.tsx");
-  const props = { params: Promise.resolve({ city: "petah-tikva" }) };
-  const nodes = elementTree(await route.default(props));
-  assert.ok(nodes.some(node => node.type === "a" && node.props.href.startsWith("tel:")));
-  assert.ok(nodes.some(node => node.type === "a" && node.props.href.startsWith("https://wa.me/") &&
-    node.props["data-whatsapp-service"] === "air-conditioner-cleaning"));
-  assert.ok(nodes.some(node => node.type.name === "ContactForm" && node.props.initialService));
-  assert.equal((await route.generateMetadata(props)).robots, undefined);
+  const cities = ["petah-tikva", "rosh-haayin", "herzliya", "tel-aviv"];
+  const cityPaths = cities.map(city => `/air-conditioner-cleaning/${city}`);
+  const siteUrl = "https://www.cleanbrothers.co.il";
   const cityLinks = load("src/content/local-ac-pilot.ts").publishedLocalAcLinks;
-  assert.deepEqual(plain(cityLinks.map(link => link.path)), ["/air-conditioner-cleaning/petah-tikva"]);
+  assert.deepEqual(plain(cityLinks.map(link => link.path)), cityPaths);
+  const { PublishedAcCityLinks } = load("src/components/PublishedAcCityLinks.tsx");
+  const hubLinks = elementTree(PublishedAcCityLinks()).map(node => node.props.href).filter(Boolean);
+  assert.deepEqual(hubLinks, cityPaths);
+
   const citySitemap = async read => (await read("src/app/sitemap.ts").default())
     .map(item => item.url).filter(url => url.includes("/air-conditioner-cleaning/"));
-  assert.deepEqual(plain(await citySitemap(load)), ["https://www.cleanbrothers.co.il/air-conditioner-cleaning/petah-tikva"]);
-  const preview = createSourceLoader({ env: { VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_REF: "review/ac-mini-central-whatsapp-rc" } });
+  assert.deepEqual(plain(await citySitemap(load)), cityPaths.map(path => siteUrl + path));
+  const preview = createSourceLoader({ env: { VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_REF: "release/ac-city-pages" } });
   assert.deepEqual(plain(await citySitemap(preview)), []);
-  assert.equal((await preview("src/app/(site)/air-conditioner-cleaning/[city]/page.tsx").generateMetadata(props)).robots.index, false);
-  for (const city of ["rosh-haayin", "herzliya", "tel-aviv"]) {
-    await assert.rejects(route.default({ params: Promise.resolve({ city }) }), /404/);
+  const previewRoute = preview("src/app/(site)/air-conditioner-cleaning/[city]/page.tsx");
+  for (const [index, city] of cities.entries()) {
+    const props = { params: Promise.resolve({ city }) };
+    const path = cityPaths[index];
+    const nodes = elementTree(await route.default(props));
+    assert.ok(nodes.some(node => node.type === "a" && node.props.href.startsWith("tel:")));
+    assert.ok(nodes.some(node => node.type === "a" && node.props.href.startsWith("https://wa.me/") &&
+      node.props["data-whatsapp-service"] === "air-conditioner-cleaning"));
+    assert.ok(nodes.some(node => node.type.name === "ContactForm" && node.props.initialService));
+    const links = nodes.map(node => node.props.href).filter(Boolean);
+    assert.ok(links.includes("/air-conditioner-cleaning"));
+    assert.ok(!links.includes(path));
+    assert.ok(cityPaths.filter(other => other !== path).every(other => links.includes(other)));
+    const metadata = await route.generateMetadata(props);
+    assert.equal(metadata.robots, undefined);
+    assert.equal(metadata.alternates.canonical, siteUrl + path);
+    const service = nodes.find(node => node.props.id === "local-ac-service").props.data;
+    assert.deepEqual(plain(service.areaServed), { "@type": "City", name: cityLinks[index].name });
+    const breadcrumbs = nodes.find(node => node.props.id === "local-ac-breadcrumbs").props.data;
+    assert.equal(breadcrumbs.itemListElement.at(-1).item, siteUrl + path);
+    assert.equal((await previewRoute.generateMetadata(props)).robots.index, false);
+    const previewNodes = elementTree(await previewRoute.default(props));
+    assert.ok(!previewNodes.some(node => node.type === "a" && /^(?:tel:|https:\/\/wa\.me\/)/.test(node.props.href)));
   }
+  const telAviv = await route.generateMetadata({ params: Promise.resolve({ city: "tel-aviv" }) });
+  assert.match(telAviv.description, /אישור הגעה ומחיר סופי לפי הכתובת/);
+  await assert.rejects(route.default({ params: Promise.resolve({ city: "unknown" }) }), /404/);
 });
 
 test("old CMS copy, guide amounts and AC-only promotional offers are aligned in the public presentation", () => {

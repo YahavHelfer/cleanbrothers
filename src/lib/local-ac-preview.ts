@@ -16,5 +16,7 @@ export function isAcPriceAlignmentPreview() {
 
 export function isLocalAcPreview() {
   return isAcPriceAlignmentPreview() || (isSiteReview() &&
-    (process.env.VERCEL_GIT_COMMIT_REF === "review/local-ac-seo" || process.env.LOCAL_AC_PREVIEW_MODE === "1"));
+    (process.env.VERCEL_GIT_COMMIT_REF === "review/local-ac-seo" ||
+      process.env.VERCEL_GIT_COMMIT_REF === "release/ac-city-pages" ||
+      process.env.LOCAL_AC_PREVIEW_MODE === "1"));
 }

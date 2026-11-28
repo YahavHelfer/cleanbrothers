@@ -57,7 +57,6 @@ export default async function LocalAcPage(props: LocalPageProps) {
 
   return (
     <article className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
-      {city.name === "תל אביב" && <p className="mb-5 rounded-xl border p-3 text-sm font-bold">דף לבדיקה בלבד. פרסום תלוי באישור כיסוי ותנאי הגעה בעיר.</p>}
       <JsonLd id="local-ac-service" data={{
         ...serviceSchema,
         areaServed: { "@type": "City", name: city.name },
@@ -112,7 +111,6 @@ export default async function LocalAcPage(props: LocalPageProps) {
           <summary className="cursor-pointer font-bold">{city.question}</summary>
           <p className="mt-2 leading-7">{city.answer}</p>
         </details>
-
       </section>
 
       <section aria-labelledby="local-ac-prices" className="mt-8 max-w-3xl space-y-4">
