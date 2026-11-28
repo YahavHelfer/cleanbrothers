@@ -4,6 +4,7 @@ import { dirname, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { getWhatsAppPilotHref, isWhatsAppPilotWindowOpen } from "../src/lib/whatsapp-measurement-pilot.ts";
 
 const src = fileURLToPath(new URL("../src/", import.meta.url));
 const token = "Abcdefghijkl1234567890";
@@ -15,13 +16,21 @@ const attribution = {
   utm_content: "829563936387",
   gclid: "synthetic_click_id",
 };
+const telAvivService = "air-conditioner-cleaning";
+const telAviv = {
+  ...attribution,
+  utm_campaign: "23984473561",
+  utm_content: "833071999096",
+  landing_page: "/air-conditioner-cleaning/tel-aviv",
+};
 
-function harness({ ageDays = 1, review = false, response, logFailure = false, secret = "synthetic_secret" } = {}) {
+function harness({ ageDays = 1, review = false, response, logFailure = false, secret = "synthetic_secret", telAvivStart } = {}) {
   const logs = [];
   const requests = [];
   const env = {
     VERCEL_ENV: review ? "preview" : "production",
     WHATSAPP_MINI_CENTRAL_PILOT_START_AT: new Date(Date.now() - ageDays * 86400000).toISOString(),
+    WHATSAPP_TEL_AVIV_PILOT_START_AT: telAvivStart,
     CRM_WEBHOOK_SECRET: secret,
   };
   const cache = new Map();
@@ -58,11 +67,11 @@ function harness({ ageDays = 1, review = false, response, logFailure = false, se
   const route = load(resolve(src, "app/api/whatsapp/pilot/route.ts"));
   return {
     logs, requests,
-    run({ consent = "accepted", marker = attribution, headers, method = "GET" } = {}) {
+    run({ consent = "accepted", marker = attribution, headers, method = "GET", requestedService = service } = {}) {
       return route.GET({
         method,
         headers: new Headers(headers),
-        nextUrl: new URL(`https://site.invalid/api/whatsapp/pilot?service=${service}`),
+        nextUrl: new URL(`https://site.invalid/api/whatsapp/pilot?service=${requestedService}`),
         cookies: {
           get(name) {
             if (name === "cb_analytics_consent") return consent ? { value: consent } : undefined;
@@ -84,6 +93,83 @@ function readObservation(logs) {
 }
 
 const success = () => Response.json({ token });
+
+test("Tel Aviv is scoped to the exact ad, campaign, service and landing page", () => {
+  assert.equal(getWhatsAppPilotHref(telAvivService, telAviv), "/api/whatsapp/pilot?service=air-conditioner-cleaning");
+  for (const overrides of [
+    { utm_content: "833071999097" }, { utm_campaign: "24326429732" },
+    { google_ads_campaign_id: "24326429732" }, { landing_page: "/air-conditioner-cleaning" },
+    { utm_source: "other" },
+  ]) assert.equal(getWhatsAppPilotHref(telAvivService, { ...telAviv, ...overrides }), null);
+  assert.equal(getWhatsAppPilotHref(service, telAviv), null);
+});
+
+test("the Tel Aviv window is opt-in, UTC, and ends exactly after 14 days", () => {
+  const value = "2026-12-10T07:00:00Z";
+  const start = Date.parse(value);
+  const settings = { WHATSAPP_TEL_AVIV_PILOT_START_AT: value };
+  const open = (env, at) => isWhatsAppPilotWindowOpen(env, at, telAvivService, telAviv.utm_content);
+  assert.equal(open({}, start), false);
+  assert.equal(open({ WHATSAPP_TEL_AVIV_PILOT_START_AT: "2026-02-30T07:00:00Z" }, Date.parse("2026-03-02T07:00:00Z")), false);
+  assert.equal(open(settings, start - 1), false);
+  assert.equal(open(settings, start), true);
+  assert.equal(open(settings, start + 14 * 86_400_000 - 1), true);
+  assert.equal(open(settings, start + 14 * 86_400_000), false);
+});
+
+test("configuring Tel Aviv does not change routing or windows for the six existing ads", () => {
+  const now = Date.parse("2026-12-10T07:00:00Z");
+  const existing = {
+    WHATSAPP_ATTRIBUTION_PILOT_ENABLED: "1",
+    WHATSAPP_ATTRIBUTION_PILOT_START_AT: "2026-12-09T07:00:00Z",
+    WHATSAPP_ATTRIBUTION_PILOT_END_AT: "2026-12-11T07:00:00Z",
+    WHATSAPP_WALL_WASH_PILOT_START_AT: "2026-12-09T07:00:00Z",
+    WHATSAPP_MINI_CENTRAL_PILOT_START_AT: "2026-12-09T07:00:00Z",
+  };
+  const withTelAviv = { ...existing, WHATSAPP_TEL_AVIV_PILOT_START_AT: "2026-12-10T07:00:00Z" };
+  for (const [destination, campaign, content] of [
+    [telAvivService, telAviv.utm_campaign, "cb_wa_site_pilot_ac_829688140730"],
+    [telAvivService, telAviv.utm_campaign, "cb_wa_site_pilot_ac_wash_20261119"],
+    [telAvivService, telAviv.utm_campaign, "cb_wa_site_pilot_ac_831708035924"],
+    [service, attribution.utm_campaign, "832970587188"],
+    [service, attribution.utm_campaign, "832970559246"],
+  ]) {
+    assert.equal(getWhatsAppPilotHref(destination, { ...attribution, utm_campaign: campaign, utm_content: content }),
+      `/api/whatsapp/pilot?service=${destination}`);
+    for (const at of [now, now + 14 * 86_400_000]) {
+      assert.equal(isWhatsAppPilotWindowOpen(withTelAviv, at, destination, content),
+        isWhatsAppPilotWindowOpen(existing, at, destination, content));
+    }
+  }
+  // The sixth ad has no pilot suffix; ordinary navigation remains direct.
+  assert.equal(getWhatsAppPilotHref(telAvivService, {}), null);
+});
+
+test("Tel Aviv redirects with one reference only on a consented, eligible click", async () => {
+  const utcStart = days => new Date(Date.now() - days * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+  for (const [options, input, eligible] of [
+    [{ telAvivStart: utcStart(1), response: success }, {}, true],
+    [{ telAvivStart: utcStart(1) }, { consent: "rejected" }, false],
+    [{ telAvivStart: utcStart(1) }, { marker: { ...telAviv, gclid: "", gbraid: "synthetic_braid" } }, false],
+    [{ telAvivStart: utcStart(14) }, {}, false],
+    [{}, {}, false],
+    [{ telAvivStart: utcStart(1) }, { marker: { ...telAviv, landing_page: "/air-conditioner-cleaning/another-city" } }, false],
+  ]) {
+    const probe = harness(options);
+    const response = await probe.run({ marker: telAviv, requestedService: telAvivService, ...input });
+    assert.equal(response.status, 307);
+    const destination = new URL(response.headers.get("location"));
+    assert.equal(destination.hostname, "wa.me");
+    assert.equal(destination.searchParams.get("text").split(token).length - 1, eligible ? 1 : 0);
+    assert.equal(probe.requests.length, eligible ? 1 : 0);
+    if (eligible) {
+      const payload = JSON.parse(probe.requests[0].options.body);
+      assert.deepEqual(payload.marketingAttribution, { ...telAviv, google_ads_campaign_id: "23984473561" });
+      assert.equal(payload.consentSnapshot.adUserData, "granted");
+      assert.equal(readObservation(probe.logs).cohort, "tel_aviv");
+    }
+  }
+});
 
 test("a consented GCLID request returns the existing redirect and emits one category-only record", async () => {
   const testCase = harness({ response: success });

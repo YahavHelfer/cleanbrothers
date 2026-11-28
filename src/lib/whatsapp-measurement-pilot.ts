@@ -11,6 +11,8 @@ export const WHATSAPP_PILOT = {
 const wallAcPilotContents = new Set(["cb_wa_site_pilot_ac_wash_20261119", "cb_wa_site_pilot_ac_831708035924"]);
 const MINI_CENTRAL_SERVICE = "mini-central-air-conditioner-cleaning";
 const MINI_CENTRAL_CAMPAIGN = "24326429732";
+const TEL_AVIV_CREATIVE = "833071999096";
+const TEL_AVIV_LANDING = "/air-conditioner-cleaning/tel-aviv";
 const miniCentralCreatives = new Set([
   "829563936387",
   "828718026646",
@@ -19,7 +21,7 @@ const miniCentralCreatives = new Set([
 ]);
 const maximumPilotDuration = 14 * 86400000;
 
-export type WhatsAppPilotCohort = "mini_central" | "wall_wash" | "original_ac";
+export type WhatsAppPilotCohort = "mini_central" | "wall_wash" | "original_ac" | "tel_aviv";
 export type WhatsAppPilotGate =
   | "campaign_not_approved"
   | "pilot_closed_or_disabled"
@@ -28,6 +30,13 @@ export type WhatsAppPilotGate =
   | "eligible";
 
 export function isWhatsAppPilotWindowOpen(env: Record<string, string | undefined>, now = Date.now(), service?: string, content?: string) {
+  if (service === WHATSAPP_PILOT.service && content === TEL_AVIV_CREATIVE) {
+    const setting = env.WHATSAPP_TEL_AVIV_PILOT_START_AT ?? "";
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(setting)) return false;
+    const start = Date.parse(setting);
+    return Number.isFinite(start) && new Date(start).toISOString() === setting.replace(/Z$/, ".000Z") &&
+      now >= start && now < start + maximumPilotDuration;
+  }
   const wallWash = service === WHATSAPP_PILOT.service && wallAcPilotContents.has(content ?? "");
   if (service === MINI_CENTRAL_SERVICE || wallWash) {
     if (wallWash && env.WHATSAPP_ATTRIBUTION_PILOT_ENABLED !== "1") return false;
@@ -51,6 +60,7 @@ function getWhatsAppPilotCohort(service: unknown, attribution: MarketingAttribut
     return campaign === MINI_CENTRAL_CAMPAIGN && miniCentralCreatives.has(content) ? "mini_central" : null;
   }
   if (service !== WHATSAPP_PILOT.service || campaign !== WHATSAPP_PILOT.campaign) return null;
+  if (content === TEL_AVIV_CREATIVE && attribution.landing_page === TEL_AVIV_LANDING) return "tel_aviv";
   if (content === WHATSAPP_PILOT.content) return "original_ac";
   return wallAcPilotContents.has(content) ? "wall_wash" : null;
 }

@@ -1,5 +1,6 @@
 import { buildDirectWhatsAppLink } from "./whatsapp";
 import { getWhatsAppPilotHref } from "./whatsapp-measurement-pilot";
+import type { MarketingAttribution } from "./marketing-attribution-shared";
 import { getWhatsAppNavigationMessage, isWhatsAppService, resolveWhatsAppService } from "./whatsapp-messages";
 
 export const whatsappButtonLocations = ["header", "footer", "floating", "hero", "promotion", "quote", "sticky", "contact", "content"] as const;
@@ -38,7 +39,7 @@ export function getWhatsAppClickContext(anchor: HTMLAnchorElement, pathname: str
 }
 
 // Preserve native link navigation (including new tabs); no awaited request or window.open.
-export function prepareWhatsAppNavigation(anchor: HTMLAnchorElement, service: unknown, attribution: { utm_source?: string; utm_medium?: string; utm_campaign?: string; utm_content?: string } = {}) {
+export function prepareWhatsAppNavigation(anchor: HTMLAnchorElement, service: unknown, attribution: MarketingAttribution = {}) {
   const destination = new URL(anchor.href);
   const legacy = destination.origin === window.location.origin && (destination.pathname === "/api/whatsapp" || destination.pathname === "/api/whatsapp/pilot");
   const direct = destination.protocol === "https:" && destination.hostname === "wa.me";
