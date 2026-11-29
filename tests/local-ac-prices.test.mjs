@@ -6,6 +6,19 @@ import { createSourceLoader, elementTree, plain } from "./helpers/source-module.
 const require = createRequire(import.meta.url);
 const { tryToParsePath } = require("next/dist/lib/try-to-parse-path");
 const buildEnv = { VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_REF: "review/local-ac-seo" };
+const approvedCities = [
+  "petah-tikva",
+  "rosh-haayin",
+  "herzliya",
+  "tel-aviv",
+  "kfar-saba",
+  "raanana",
+  "hod-hasharon",
+  "ramat-hasharon",
+  "kiryat-ono",
+  "ramat-gan",
+  "givatayim",
+];
 
 const approved = {
   "ביקור ובדיקת מזגן": 250,
@@ -55,8 +68,8 @@ test("every city agrees with the approved price matrix and keeps its own canonic
       assert.ok(copy.includes(text), text);
     }
   }
-  assert.equal(titles.size, 4);
-  assert.equal(descriptions.size, 4);
+  assert.equal(titles.size, approvedCities.length);
+  assert.equal(descriptions.size, approvedCities.length);
 });
 
 test("only the isolated preview redirects legacy pages and preserves city, API and asset routes", async () => {
@@ -101,8 +114,7 @@ test("the attribution release candidate uses the isolated price review routes on
 test("the approved city pages are canonical, discoverable and use the shared contact affordances", async () => {
   const load = createSourceLoader({ env: { VERCEL_ENV: "production" } });
   const route = load("src/app/(site)/air-conditioner-cleaning/[city]/page.tsx");
-  const cities = ["petah-tikva", "rosh-haayin", "herzliya", "tel-aviv"];
-  const cityPaths = cities.map(city => `/air-conditioner-cleaning/${city}`);
+  const cityPaths = approvedCities.map(city => `/air-conditioner-cleaning/${city}`);
   const siteUrl = "https://www.cleanbrothers.co.il";
   const cityLinks = load("src/content/local-ac-pilot.ts").publishedLocalAcLinks;
   assert.deepEqual(plain(cityLinks.map(link => link.path)), cityPaths);
@@ -116,7 +128,7 @@ test("the approved city pages are canonical, discoverable and use the shared con
   const preview = createSourceLoader({ env: { VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_REF: "release/ac-city-pages" } });
   assert.deepEqual(plain(await citySitemap(preview)), []);
   const previewRoute = preview("src/app/(site)/air-conditioner-cleaning/[city]/page.tsx");
-  for (const [index, city] of cities.entries()) {
+  for (const [index, city] of approvedCities.entries()) {
     const props = { params: Promise.resolve({ city }) };
     const path = cityPaths[index];
     const nodes = elementTree(await route.default(props));
