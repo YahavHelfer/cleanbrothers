@@ -11,10 +11,6 @@ export const WHATSAPP_PILOT = {
 const wallAcPilotContents = new Set(["cb_wa_site_pilot_ac_wash_20261119", "cb_wa_site_pilot_ac_831708035924"]);
 const MINI_CENTRAL_SERVICE = "mini-central-air-conditioner-cleaning";
 const MINI_CENTRAL_CAMPAIGN = "24326429732";
-const SOFA_CAMPAIGN = "23993295754";
-const upperLandingCreatives = new Set(["832923789588", "832923789726", "833059095512", "832975518463"]);
-const businessLandingCreative = "830161574376";
-const sofaLandingCreatives = new Set(["828633435253", "828633435487", "831317194280"]);
 const TEL_AVIV_CREATIVE = "833071999096";
 const TEL_AVIV_LANDING = "/air-conditioner-cleaning/tel-aviv";
 const miniCentralCreatives = new Set([
@@ -25,7 +21,7 @@ const miniCentralCreatives = new Set([
 ]);
 const maximumPilotDuration = 14 * 86400000;
 
-export type WhatsAppPilotCohort = "mini_central" | "wall_wash" | "original_ac" | "tel_aviv" | "landing_ads";
+export type WhatsAppPilotCohort = "mini_central" | "wall_wash" | "original_ac" | "tel_aviv";
 export type WhatsAppPilotGate =
   | "campaign_not_approved"
   | "pilot_closed_or_disabled"
@@ -39,14 +35,6 @@ export function isWhatsAppPilotWindowOpen(env: Record<string, string | undefined
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(setting)) return false;
     const start = Date.parse(setting);
     return Number.isFinite(start) && new Date(start).toISOString() === setting.replace(/Z$/, ".000Z") &&
-      now >= start && now < start + maximumPilotDuration;
-  }
-  if (content && landingCreativeMatchesService(service, content)) {
-    const startAt = env.WHATSAPP_LANDING_ADS_PILOT_START_AT ?? "";
-    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(startAt)) return false;
-    const start = Date.parse(startAt);
-    return Number.isFinite(start) &&
-      new Date(start).toISOString() === startAt.replace(/Z$/, ".000Z") &&
       now >= start && now < start + maximumPilotDuration;
   }
   const wallWash = service === WHATSAPP_PILOT.service && wallAcPilotContents.has(content ?? "");
@@ -63,12 +51,6 @@ export function isWhatsAppPilotWindowOpen(env: Record<string, string | undefined
     end > start && end - start <= maximumPilotDuration && now >= start && now < end;
 }
 
-function landingCreativeMatchesService(service: unknown, content: string) {
-  if (service === "sofa-cleaning") return sofaLandingCreatives.has(content);
-  if (service === "business-ac-cleaning") return content === businessLandingCreative;
-  return service === WHATSAPP_PILOT.service && upperLandingCreatives.has(content);
-}
-
 function getWhatsAppPilotCohort(service: unknown, attribution: MarketingAttribution): WhatsAppPilotCohort | null {
   if (attribution.utm_source !== "google" || attribution.utm_medium !== "cpc") return null;
   const campaign = attribution.utm_campaign;
@@ -76,11 +58,6 @@ function getWhatsAppPilotCohort(service: unknown, attribution: MarketingAttribut
   const content = attribution.utm_content ?? "";
   if (service === MINI_CENTRAL_SERVICE) {
     return campaign === MINI_CENTRAL_CAMPAIGN && miniCentralCreatives.has(content) ? "mini_central" : null;
-  }
-  if (landingCreativeMatchesService(service, content) &&
-      campaign === (service === "sofa-cleaning" ? SOFA_CAMPAIGN : WHATSAPP_PILOT.campaign) &&
-      attribution.landing_page === `/${service}`) {
-    return "landing_ads";
   }
   if (service !== WHATSAPP_PILOT.service || campaign !== WHATSAPP_PILOT.campaign) return null;
   if (content === TEL_AVIV_CREATIVE && attribution.landing_page === TEL_AVIV_LANDING) return "tel_aviv";
