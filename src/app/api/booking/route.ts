@@ -137,6 +137,7 @@ export async function POST(request: Request) {
         conditions.some(value => !["ניקוי תקופתי","ריח לא נעים","סימני עובש","טפטוף","קירור חלש"].includes(value)) ||
         typeof access !== "string" || access.length > 320) return json({},400);
     const payload = {
+      ...(source.retentionWhatsApp === true ? { retentionWhatsApp: true } : {}),
       ...(conditions.length ? {conditions: [...new Set(conditions)].sort()} : {}),
       ...(access.trim() ? {access: access.trim()} : {}),
       name: name.trim(),

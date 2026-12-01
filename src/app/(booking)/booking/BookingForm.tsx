@@ -157,6 +157,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
         address: f.get("address"),
         phone: f.get("phone"),
         conditions, access: f.get("access"),
+        retentionWhatsApp: f.get("retentionWhatsApp") === "on",
       }),
     );
     const photo = f.get("photo");
@@ -404,6 +405,10 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
             {seats>0 && <p>לספה תישלח הצעת מחיר לאחר בדיקה</p>}
             {city} · {options.slots.filter(w=>w.id===slot).map(w=>new Date(w.start).toLocaleString("he-IL",{timeZone:"Asia/Jerusalem",dateStyle:"short",timeStyle:"short"}))}
           </div>}
+          <label className="flex items-start gap-2 py-3 text-sm">
+            <input className="mt-1" type="checkbox" name="retentionWhatsApp" />
+            <span>אני מסכים/ה לקבל מקלין ברדרס תזכורת ב־WhatsApp כחצי שנה אחרי ניקוי המזגן או הספה. אפשר לבטל בכל עת בהודעת ״הסר״.</span>
+          </label>
           </fieldset>
           <div className={styles.actions}>{step>1 && <button type="button" disabled={busy} onClick={()=>navigate(step-1)}>חזרה</button>}
           {step<3 ? <button type="submit" className={button} disabled={step===1 ? !options || (!ac && !seats) || (acOnly && ac>8) : !slot}> {step===1 ? "לבחירת מועד" : "לפרטי ההזמנה"} ←</button> :
