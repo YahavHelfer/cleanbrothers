@@ -11,6 +11,7 @@ const legacyDuct = /(?:תעל[ו]?[תה].{0,80}(?:100|150|250)|(?:100|150|250)\s
 export function alignAcPriceCopy(value: string, scope: "home" | "wall" | "mini" | "guide"): string {
   value = value.replace(/מיני[־– -]מרכזי\s+(?:החל מ[־– -]?\s*|ב[־– -]?)?600\s*₪/g, `מיני מרכזי ${miniCentralStartingPrice}`);
   value = value.replace(/((?:מזגן עילי|מזגנים עיליים|ניקוי מזגנים)\s+)החל מ[־–-]?\s*250\s*₪/g, "$1" + wallAcStartingPrice);
+  value = value.replace("היקף ניקוי התעלות והמחיר נקבעים לאחר בדיקת גישה ומוסכמים לפני התיאום.", acDuctPricingNotice);
   if (scope === "home") {
     return value
       .replace(/מזגן עד 2 כ[״"]ס[: ]+199\s*₪,? מעל 2 כ[״"]ס[: ]+249\s*₪/g, `מזגן עילי ${wallAcStartingPrice}`)
