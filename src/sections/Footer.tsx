@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CookiePreferencesButton } from "@/components/CookiePreferencesButton";
 import { GoogleCallTrackingNumber } from "@/components/GoogleCallTrackingNumber";
+import { groupServiceAreas } from "@/config/service-areas";
 import { businessConfig } from "@/config/business";
 import { siteFooterBaseline, siteSettingsBaseline } from "@/cms/site/baseline";
 import type { SiteFooter, SiteSettings } from "@/cms/site/model";
@@ -134,16 +135,14 @@ export function Footer({ settings = siteSettingsBaseline, content = siteFooterBa
           <div className="sm:order-4">
             <FooterLinkGroup label="אזורי שירות">
               <p className="mb-2 text-xs text-white/70">הזמינות משתנה לפי השירות והיישוב.</p>
-              <div className="flex max-w-md flex-wrap gap-1 sm:gap-1.5">
-                {settings.serviceAreas.map((area) => (
-                  <span
-                    key={area}
-                    className="rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-xs font-bold leading-5 text-white/64"
-                  >
-                    {area}
-                  </span>
+              <ul className="grid max-w-md gap-2">
+                {groupServiceAreas(settings.serviceAreas).map(({ name, areas }) => (
+                  <li key={name} className="text-xs leading-5 text-white/70">
+                    <span className="font-bold text-white">{name}</span>
+                    <p>{areas.join(" · ")}</p>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </FooterLinkGroup>
           </div>
         </div>

@@ -342,12 +342,10 @@ export function ServiceLandingView({
           </div>
         </div>
       </section>
-      {(miniCentral || sofaCleaning) && (
-        <ServiceAreas
-          content={{ ...serviceAreasContent, title: `אזורי שירות עבור ${config.serviceName}` }}
-          areas={miniCentral ? miniCentralServiceAreas : sofaServiceAreas}
-        />
-      )}
+      <ServiceAreas
+        content={{ ...serviceAreasContent, title: `אזורי שירות עבור ${config.serviceName}` }}
+        areas={miniCentral ? miniCentralServiceAreas : sofaCleaning ? sofaServiceAreas : undefined}
+      />
       {sofaCleaning && !preview ? <GuideLinks topic="sofa" /> : null}
       {miniCentral && !preview ? <GuideLinks /> : null}
       {propertyCleaning && !preview ? <GuideLinks topic="property" /> : null}
