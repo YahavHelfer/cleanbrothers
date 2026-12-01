@@ -12,7 +12,15 @@ export function isLocalBookingLab() {
   );
 }
 
+export function productionBookingEnabled() {
+  return process.env.VERCEL_ENV === "production" &&
+    process.env.BOOKING_PILOT_ENABLED === "1" &&
+    process.env.BOOKING_PILOT_SUPABASE_REF === "qokukjfnlmjtggbddhkm" &&
+    Boolean(process.env.BOOKING_PILOT_SERVICE_KEY);
+}
+
 export function bookingPreviewEnabled() {
+  if (productionBookingEnabled()) return true;
   return (
     process.env.BOOKING_PREVIEW_ENABLED === "1" &&
     (isLocalBookingLab() ||

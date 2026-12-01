@@ -3,11 +3,17 @@ import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 import {
   bookingPreviewEnabled,
+  productionBookingEnabled,
   isLocalBookingLab,
   localBookingDatabase,
 } from "@/lib/booking-preview";
 
 function database() {
+  if (productionBookingEnabled()) {
+    return createClient("https://qokukjfnlmjtggbddhkm.supabase.co", process.env.BOOKING_PILOT_SERVICE_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  }
   const ref = process.env.BOOKING_PREVIEW_SUPABASE_REF;
   const key = process.env.BOOKING_PREVIEW_SERVICE_KEY;
   if (isLocalBookingLab() && key) {
