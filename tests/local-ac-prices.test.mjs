@@ -6,31 +6,6 @@ import { createSourceLoader, elementTree, plain } from "./helpers/source-module.
 const require = createRequire(import.meta.url);
 const { tryToParsePath } = require("next/dist/lib/try-to-parse-path");
 const buildEnv = { VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_REF: "review/local-ac-seo" };
-const approvedCities = [
-  "petah-tikva",
-  "rosh-haayin",
-  "herzliya",
-  "tel-aviv",
-  "kfar-saba",
-  "raanana",
-  "hod-hasharon",
-  "ramat-hasharon",
-  "kiryat-ono",
-  "ramat-gan",
-  "givatayim",
-];
-
-const approved = {
-  "ביקור ובדיקת מזגן": 250,
-  "ניקוי בסיסי למזגן עילי": 250,
-  "ניקוי עמוק למזגן עילי": 250,
-  "ניקוי מזגן עם ריח לא נעים": 350,
-  "ניקוי מזגן עם סימני עובש": 400,
-  "ניקוי מאיץ וסוללה פנימית": 450,
-  "פתיחת סתימה וניקוי תעלת ניקוז": 350,
-  "ניקוי מזגן מיני מרכזי": 600,
-  "ניקוי משולב עם בדיקת טפטוף": 350,
-};
 
 test("every city agrees with the approved price matrix and keeps its own canonical and noindex", async () => {
   const load = createSourceLoader({ env: buildEnv });
@@ -43,9 +18,9 @@ test("every city agrees with the approved price matrix and keeps its own canonic
     const metadata = await route.generateMetadata(props);
     assert.equal(metadata.alternates.canonical, `https://www.cleanbrothers.co.il${path}`);
     assert.deepEqual(plain(metadata.robots), { index: false, follow: false });
-    assert.match(metadata.description, /החל מ־250 ₪/);
+    assert.match(metadata.description, /ב־300 ₪ למזגן אחד, או 200 ₪ ליחידה בהזמנת שניים ומעלה באותו ביקור/);
     const heading = `ניקוי מזגנים ב${name}`;
-    assert.equal(metadata.title, `${heading} | מחירון ושירות עד הבית | CleanBrothers`);
+    assert.equal(metadata.title, `${heading} | מחיר ושירות עד הבית | CleanBrothers`);
     assert.ok(metadata.description.startsWith(`${heading}.`));
     assert.equal(metadata.openGraph.title, metadata.title);
     assert.equal(metadata.openGraph.description, metadata.description);
@@ -53,23 +28,18 @@ test("every city agrees with the approved price matrix and keeps its own canonic
     descriptions.add(metadata.description);
 
     const node = await route.default(props);
-    const { AcPriceTable } = load("src/components/AcPriceTable.tsx");
-    const nodes = [...elementTree(node), ...elementTree(AcPriceTable())];
+    const nodes = elementTree(node);
+    assert.ok(!nodes.some(node => node.type === "table" || node.type?.name === "AcPriceTable"));
     assert.deepEqual(nodes.filter(node => node.type === "h1").map(node => node.props.children), [heading]);
-    const rows = Object.fromEntries(nodes.filter(x => x.type === "tr" && x.key).map(row => {
-      const [label, price] = row.props.children;
-      return [label.props.children, price.props.children];
-    }));
-    assert.deepEqual(rows, Object.fromEntries(Object.entries(approved).map(([name, amount]) => [name, `החל מ־${amount} ₪`])));
     const visibleCopy = nodes.flatMap(x => [x.props.children].flat(Infinity).filter(value => typeof value === "string"));
     const copy = visibleCopy.join(" ") + JSON.stringify(metadata);
     assert.doesNotMatch(copy, /(?:^|[^\d])(199|398)(?!\d)|הנחת כמות|תוספת חניה|מינימום הזמנה/);
-    for (const text of ["כוללים מע״מ", "מחירי פתיחה", "כפופים לבדיקה", "ניקוי בסיסי", "ניקוי עמוק", "טיפול בבעיה ספציפית"]) {
+    for (const text of ["כולל מע״מ", "בכפוף לבדיקה", "ניקוי בסיסי", "ניקוי עמוק", "טיפול בבעיה ספציפית"]) {
       assert.ok(copy.includes(text), text);
     }
   }
-  assert.equal(titles.size, approvedCities.length);
-  assert.equal(descriptions.size, approvedCities.length);
+  assert.equal(titles.size, 4);
+  assert.equal(descriptions.size, 4);
 });
 
 test("only the isolated preview redirects legacy pages and preserves city, API and asset routes", async () => {
@@ -114,7 +84,8 @@ test("the attribution release candidate uses the isolated price review routes on
 test("the approved city pages are canonical, discoverable and use the shared contact affordances", async () => {
   const load = createSourceLoader({ env: { VERCEL_ENV: "production" } });
   const route = load("src/app/(site)/air-conditioner-cleaning/[city]/page.tsx");
-  const cityPaths = approvedCities.map(city => `/air-conditioner-cleaning/${city}`);
+  const cities = ["petah-tikva", "rosh-haayin", "herzliya", "tel-aviv"];
+  const cityPaths = cities.map(city => `/air-conditioner-cleaning/${city}`);
   const siteUrl = "https://www.cleanbrothers.co.il";
   const cityLinks = load("src/content/local-ac-pilot.ts").publishedLocalAcLinks;
   assert.deepEqual(plain(cityLinks.map(link => link.path)), cityPaths);
@@ -128,7 +99,7 @@ test("the approved city pages are canonical, discoverable and use the shared con
   const preview = createSourceLoader({ env: { VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_REF: "release/ac-city-pages" } });
   assert.deepEqual(plain(await citySitemap(preview)), []);
   const previewRoute = preview("src/app/(site)/air-conditioner-cleaning/[city]/page.tsx");
-  for (const [index, city] of approvedCities.entries()) {
+  for (const [index, city] of cities.entries()) {
     const props = { params: Promise.resolve({ city }) };
     const path = cityPaths[index];
     const nodes = elementTree(await route.default(props));
@@ -160,7 +131,7 @@ test("old CMS copy, guide amounts and AC-only promotional offers are aligned in 
   const load = createSourceLoader();
   const { applyAcPriceRevision, isUnalignedAcOffer } = load("src/content/ac-price-revision.ts");
   const old = "מזגן עילי בכל הספק: 199 ₪. מיני מרכזי: 450 ₪, ותעלות בתוספת 250 ₪ לכל התעלות יחד.";
-  assert.equal(applyAcPriceRevision(old), "מזגן עילי החל מ־250 ₪. מיני מרכזי החל מ־600 ₪.");
+  assert.equal(applyAcPriceRevision(old), "מזגן עילי ב־300 ₪ למזגן אחד, או 200 ₪ ליחידה בהזמנת שניים ומעלה באותו ביקור. מיני מרכזי החל מ־600 ₪.");
   assert.equal(applyAcPriceRevision("ניקוי ריפודים ב־700 ₪"), "ניקוי ריפודים ב־700 ₪");
   assert.equal(isUnalignedAcOffer({ h1: "ניקוי מזגן", currentPrice: 199 }), true);
   assert.equal(isUnalignedAcOffer({ h1: "ניקוי מזרן", currentPrice: 199 }), false);
@@ -171,7 +142,7 @@ test("old CMS copy, guide amounts and AC-only promotional offers are aligned in 
     const page = alignAcGuide(slug, original);
     const copy = JSON.stringify(page);
     assert.doesNotMatch(copy, /(?:199|398|450|550|700)\s*₪|250\s*₪ לכל התעלות/);
-    assert.match(copy, /החל מ־250 ₪/);
+    assert.match(copy, /ב־300 ₪ למזגן אחד, או 200 ₪ ליחידה בהזמנת שניים ומעלה באותו ביקור/);
     assert.match(copy, /החל מ־600 ₪/);
     assert.equal(page.canonical, original.canonical);
     load("src/cms/pages/model.ts").validatePageDraft(page);

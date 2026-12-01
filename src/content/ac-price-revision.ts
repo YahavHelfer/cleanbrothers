@@ -1,7 +1,7 @@
 import { acDuctPricingNotice, miniCentralStartingPrice, wallAcStartingPrice } from "./local-ac-prices";
 
 export const homeAcPriceSummary = `ניקוי מזגן עילי ${wallAcStartingPrice}, ומיני מרכזי ${miniCentralStartingPrice}. כולל מע״מ ובכפוף לבדיקה.`;
-export const wallAcMultipleQuote = "לכמה מזגנים, שולחים תמונה של כל יחידה. ההצעה נקבעת לאחר בדיקת סוג העבודה והגישה לכל יחידה.";
+export const wallAcMultipleQuote = "בהזמנת שני מזגנים עיליים ומעלה באותו ביקור, המחיר הוא 200 ₪ לכל מזגן.";
 
 const legacyWall = /(?<!\d)(?:199|249)\s*(?:₪|ש[״"׳']?ח)(?!\d)/;
 const legacyMini = /(?<!\d)(?:450|550)\s*(?:₪|ש[״"׳']?ח)(?!\d)/;
@@ -9,6 +9,7 @@ const legacyBundle = /(?<!\d)(?:398|700)\s*(?:₪|ש[״"׳']?ח)(?!\d)/;
 const legacyDuct = /(?:תעל[ו]?[תה].{0,80}(?:100|150|250)|(?:100|150|250)\s*(?:₪|ש[״"׳']?ח).{0,45}תעל[ו]?[תה])/;
 
 export function alignAcPriceCopy(value: string, scope: "home" | "wall" | "mini" | "guide"): string {
+  value = value.replace(/((?:מזגן עילי|מזגנים עיליים|ניקוי מזגנים)\s+)החל מ[־–-]?\s*250\s*₪/g, "$1" + wallAcStartingPrice);
   if (scope === "home") {
     return value
       .replace(/מזגן עד 2 כ[״"]ס[: ]+199\s*₪,? מעל 2 כ[״"]ס[: ]+249\s*₪/g, `מזגן עילי ${wallAcStartingPrice}`)

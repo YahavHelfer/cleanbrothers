@@ -1,7 +1,7 @@
 export const localAcPrices = {
   visit: { service: "ביקור ובדיקת מזגן", amount: 250 },
-  basic: { service: "ניקוי בסיסי למזגן עילי", amount: 250 },
-  deep: { service: "ניקוי עמוק למזגן עילי", amount: 250 },
+  basic: { service: "ניקוי בסיסי למזגן עילי", amount: 300 },
+  deep: { service: "ניקוי עמוק למזגן עילי", amount: 300 },
   odor: { service: "ניקוי מזגן עם ריח לא נעים", amount: 350 },
   mold: { service: "ניקוי מזגן עם סימני עובש", amount: 400 },
   blower: { service: "ניקוי מאיץ וסוללה פנימית", amount: 450 },
@@ -16,6 +16,6 @@ export function formatLocalAcPrice(amount: number) {
   return `החל מ־${amount} ₪`;
 }
 
-export const wallAcStartingPrice = formatLocalAcPrice(localAcPrices.basic.amount);
+export const wallAcStartingPrice = `ב־${localAcPrices.basic.amount} ₪ למזגן אחד, או 200 ₪ ליחידה בהזמנת שניים ומעלה באותו ביקור`;
 export const miniCentralStartingPrice = formatLocalAcPrice(localAcPrices.miniCentral.amount);
 export const acDuctPricingNotice = "היקף ניקוי התעלות והמחיר נקבעים לאחר בדיקת גישה ומוסכמים לפני התיאום.";
