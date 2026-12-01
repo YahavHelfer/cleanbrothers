@@ -1,0 +1,323 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+type Options = {
+  cities: string[];
+  single: number;
+  multi: number;
+  slots: { id: string; start: string; end: string }[];
+};
+type Receipt = {
+  id: string;
+  status: string;
+  acTotal: number;
+  sofaTotal: number | null;
+  holdUntil: string;
+};
+const statusLabels: Record<string, string> = {
+  requested: "הבקשה ממתינה לבדיקת הצוות",
+  offered: "הצעת המחיר מוכנה לאישורך",
+  accepted: "המחיר אושר. הבקשה ממתינה לשיבוץ הצוות",
+  scheduled: "העבודה אושרה ושובצה ביומן",
+  declined: "הבקשה נסגרה",
+};
+const field =
+  "block w-full rounded-xl border border-slate-300 bg-white p-3 text-slate-900";
+const button =
+  "rounded-xl bg-sky-800 px-5 py-3 font-bold text-white disabled:opacity-50";
+export default function BookingForm({ sofa }: { sofa: boolean }) {
+  const [ac, setAc] = useState(sofa ? 0 : 1),
+    [seats, setSeats] = useState(sofa ? 3 : 0),
+    [city, setCity] = useState(""),
+    [slot, setSlot] = useState("");
+  const [options, setOptions] = useState<Options | null>(null),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [revision, refresh] = useState(0);
+  const [receipt, setReceipt] = useState<Receipt | null>(null),
+    [sent, setSent] = useState(false);
+  const keys = useRef({ key: "", secret: "" });
+  useEffect(() => {
+    const controller = new AbortController();
+    setSlot("");
+    setOptions(null);
+    setError("");
+    fetch(
+      "/api/booking?" +
+        new URLSearchParams({ ac: String(ac), seats: String(seats), city }),
+      { signal: controller.signal, cache: "no-store" },
+    )
+      .then(async (r) => {
+        if (!r.ok) throw Error();
+        setOptions(await r.json());
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError("לא ניתן לטעון זמינות כרגע.");
+      });
+    return () => controller.abort();
+  }, [ac, seats, city, revision]);
+  const total = options ? ac * (ac >= 2 ? options.multi : options.single) : 0;
+  async function readReceipt(accept = false) {
+    const f = new FormData();
+    f.set("action", accept ? "accept" : "receipt");
+    f.set("key", keys.current.key);
+    f.set("secret", keys.current.secret);
+    if (accept && receipt)
+      f.set("amount", String(receipt.acTotal + (receipt.sofaTotal ?? 0)));
+    const r = await fetch("/api/booking", { method: "POST", body: f });
+    if (!r.ok) throw Error();
+    setReceipt(await r.json());
+  }
+  useEffect(() => {
+    const match = /^#request=([a-f0-9-]{36})\.([a-f0-9]{64})$/.exec(
+      location.hash,
+    );
+    if (!match) return;
+    keys.current = { key: match[1], secret: match[2] };
+    setSent(true);
+    readReceipt().catch(() => setError("לא ניתן להציג את הבקשה כרגע."));
+    // Restore a receipt only on initial navigation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy || !options || !slot) return;
+    const f = new FormData(e.currentTarget);
+    setBusy(true);
+    setError("");
+    if (!keys.current.key)
+      keys.current = {
+        key: crypto.randomUUID(),
+        secret: Array.from(crypto.getRandomValues(new Uint8Array(32)), (v) =>
+          v.toString(16).padStart(2, "0"),
+        ).join(""),
+      };
+    const body = new FormData();
+    body.set("key", keys.current.key);
+    body.set("secret", keys.current.secret);
+    body.set(
+      "payload",
+      JSON.stringify({
+        ac,
+        seats,
+        city,
+        slot,
+        acTotal: total,
+        name: f.get("name"),
+        address: f.get("address"),
+        phone: f.get("phone"),
+      }),
+    );
+    const photo = f.get("photo");
+    if (photo instanceof File && photo.size) body.set("photo", photo);
+    try {
+      const r = await fetch("/api/booking", { method: "POST", body });
+      if (!r.ok) {
+        if (r.status === 409) {
+          refresh((x) => x + 1);
+          throw Error("המחיר או הזמינות דורשים בדיקה חוזרת. בחרו מועד מחדש.");
+        }
+        throw Error(
+          "לא הצלחנו לקלוט את הבקשה. בדקו את הפרטים ואת גודל התמונה ונסו שוב.",
+        );
+      }
+      const data = await r.json();
+      setReceipt({
+        id: data.id,
+        status: "requested",
+        acTotal: total,
+        sofaTotal: null,
+        holdUntil: "",
+      });
+      history.replaceState(
+        null,
+        "",
+        "#request=" + keys.current.key + "." + keys.current.secret,
+      );
+      setSent(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "השליחה נכשלה");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function update(accept = false) {
+    setBusy(true);
+    try {
+      await readReceipt(accept);
+      setError("");
+    } catch {
+      setError("הבקשה השתנתה או שהחלון פג. רעננו את הסטטוס.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <main
+      dir="rtl"
+      className="mx-auto max-w-xl space-y-5 px-5 py-10 text-slate-900"
+    >
+      <h1 className="text-3xl font-black">
+        {sent ? "מעקב אחר הבקשה" : "הזמנת ניקוי אונליין"}
+      </h1>
+      {error && <p role="alert">{error}</p>}
+      {sent ? (
+        <section className="space-y-4" aria-live="polite">
+          {receipt && (
+            <>
+              <strong>{statusLabels[receipt.status]}</strong>
+              <p>
+                מספר בקשה <bdi>{receipt.id}</bdi>
+              </p>
+              {receipt.sofaTotal !== null && (
+                <p>סכום ההצעה הכולל: {receipt.acTotal + receipt.sofaTotal} ₪</p>
+              )}
+            </>
+          )}
+          <p>אפשר לחזור לבקשה מהקישור הנוכחי. שמרו אותו לשימושכם.</p>
+          <button disabled={busy} className={button} onClick={() => update()}>
+            רענון סטטוס
+          </button>{" "}
+          {receipt?.status === "offered" && (
+            <button
+              className={button}
+              disabled={busy}
+              onClick={() => update(true)}
+            >
+              אישור המחיר המוצע
+            </button>
+          )}
+        </section>
+      ) : (
+        <form className="space-y-5" onSubmit={submit}>
+          <p>בוחרים שירות ומועד מבוקש. הצוות יבדוק את הבקשה ויאשר את הביקור.</p>
+          <fieldset className="grid grid-cols-2 gap-3">
+            <legend className="pb-2 font-bold">מה מנקים באותו ביקור?</legend>
+            <label>
+              מזגנים עיליים
+              <input
+                className={field}
+                type="number"
+                min="0"
+                max="40"
+                value={ac}
+                onChange={(e) => setAc(Number(e.target.value))}
+              />
+            </label>
+            <label>
+              מושבי ספה
+              <input
+                className={field}
+                type="number"
+                min="0"
+                max="30"
+                value={seats}
+                onChange={(e) => setSeats(Number(e.target.value))}
+              />
+            </label>
+          </fieldset>
+          <div aria-live="polite" className="rounded-xl bg-sky-50 p-4">
+            {ac > 0 && (
+              <p>ניקוי מזגנים: {options ? total + " ₪" : "טוען מחיר…"}</p>
+            )}
+            {seats > 0 && <p>ניקוי ספה: הצעת מחיר לאחר בדיקה</p>}
+            {!ac && !seats && "בחרו לפחות שירות אחד"}
+          </div>
+          <label className="block">
+            עיר
+            <select
+              className={field}
+              required
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+            >
+              <option value="">בחרו עיר</option>
+              {(options?.cities ?? (city ? [city] : [])).map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            חלון הגעה מבוקש
+            <select
+              className={field}
+              required
+              value={slot}
+              onChange={(e) => setSlot(e.target.value)}
+            >
+              <option value="">בחרו מועד</option>
+              {options?.slots.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {new Date(w.start).toLocaleString("he-IL", {
+                    timeZone: "Asia/Jerusalem",
+                    day: "numeric",
+                    month: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}{" "}
+                  עד{" "}
+                  {new Date(w.end).toLocaleTimeString("he-IL", {
+                    timeZone: "Asia/Jerusalem",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </option>
+              ))}
+            </select>
+          </label>
+          {city && options && !options.slots.length && (
+            <p role="status">אין כרגע חלון מתאים לעיר ולהרכב שבחרתם.</p>
+          )}
+          <label className="block">
+            שם מלא
+            <input
+              name="name"
+              className={field}
+              required
+              minLength={2}
+              maxLength={80}
+              autoComplete="name"
+            />
+          </label>
+          <label className="block">
+            טלפון נייד
+            <input
+              name="phone"
+              className={field}
+              required
+              type="tel"
+              pattern="05[0-9]{8}"
+              placeholder="05XXXXXXXX"
+              autoComplete="tel-national"
+            />
+          </label>
+          <label className="block">
+            רחוב ומספר בית
+            <input
+              name="address"
+              className={field}
+              required
+              minLength={3}
+              maxLength={160}
+              autoComplete="street-address"
+            />
+          </label>
+          {seats > 0 && (
+            <label className="block">
+              תמונה מלאה של הספה (אפשר להשלים בהמשך)
+              <input
+                className={field}
+                type="file"
+                name="photo"
+                accept="image/jpeg,image/png,image/webp"
+              />
+              עד 3.5MB
+            </label>
+          )}
+          <button className={button} disabled={!options || !slot || busy}>
+            {busy ? "הבקשה נשלחת…" : "שליחת בקשת הזמנה"}
+          </button>
+        </form>
+      )}
+    </main>
+  );
+}

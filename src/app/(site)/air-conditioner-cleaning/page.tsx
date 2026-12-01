@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { bookingPreviewEnabled } from "@/lib/booking-preview";
 import { AcPriceTable } from "@/components/AcPriceTable";
 import { PublishedAcCityLinks } from "@/components/PublishedAcCityLinks";
 import { isAcPriceAlignmentPreview } from "@/lib/local-ac-preview";
@@ -25,7 +27,7 @@ export default async function AirConditionerCleaningPage() {
   const { content, media, images } = await getPublicSpecialService("air-conditioner-cleaning");
   if (content.schemaVersion !== 4) throw new Error("Invalid AC content");
   const active = isAcPriceAlignmentPreview() ? null : await getPublicActivePromotion("service", "air-conditioner-cleaning");
-  const page = <>
+  const contentPage = <>
    <AirConditionerCleaningLandingPage content={content} media={media} serviceImages={images} />
    <section className="section-container max-w-3xl space-y-4 py-8" aria-labelledby="ac-service-pricing">
      <h2 id="ac-service-pricing" className="text-2xl font-black">מחירון ניקוי מזגנים</h2>
@@ -33,5 +35,6 @@ export default async function AirConditionerCleaningPage() {
    </section>
    <PublishedAcCityLinks />
  </>;
+  const page = bookingPreviewEnabled() ? <><div className="section-container py-3"><Link className="inline-block rounded-xl bg-sky-800 px-5 py-3 font-bold text-white" href="/booking?service=ac">הזמנת ניקוי אונליין</Link></div>{contentPage}</> : contentPage;
   return active ? <><PublicScheduledPromotion active={active} />{page}</> : page;
 }
