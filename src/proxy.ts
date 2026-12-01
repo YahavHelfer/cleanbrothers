@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createCmsClient } from "@/cms/client";
 import { isCmsCookie } from "@/cms/config";
 import { newPagePublicAllowed } from "@/cms/pages/new-environment";
+import { bookingPreviewEnabled } from "@/lib/booking-preview";
 import { isPublicPagePath } from "@/lib/public-routes";
 import { guideUsesCms } from "@/content/guide-environment";
 
@@ -29,6 +30,7 @@ async function localNewPageRoute(request: NextRequest, slug: string): Promise<Ne
 }
 
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === "/booking" && bookingPreviewEnabled()) return NextResponse.next();
   if (process.env.SITE_REVIEW_MODE === "1" && request.nextUrl.pathname.startsWith("/admin")) {
     return new NextResponse("סביבת סקירת עיצוב — ניהול תוכן אינו זמין כאן.", { status: 403 });
   }

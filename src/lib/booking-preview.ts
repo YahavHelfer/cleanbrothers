@@ -1,4 +1,7 @@
-export const localBookingDatabase = "http://127.0.0.1:57321";
+export const localBookingDatabase =
+  process.env.BOOKING_FULL_LAB === "1" && isLocalBookingLab()
+    ? "http://127.0.0.1:57421"
+    : "http://127.0.0.1:57321";
 
 export function isLocalBookingLab() {
   return (
