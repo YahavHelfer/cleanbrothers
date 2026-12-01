@@ -53,8 +53,8 @@ export const miniCentralServiceAreas = [
 
 export const publicServiceAreas = [...new Set([...wallMountedAcServiceAreas, ...miniCentralServiceAreas])];
 
-// Display groups for the existing wall-mounted AC coverage.
-export const wallMountedAcServiceRegions = [
+// Display order for the public service areas.
+const serviceRegions = [
   {
     name: "מרכז וגוש דן",
     areas: ["תל אביב-יפו", "רמת גן", "גבעתיים", "בני ברק", "בת ים", "חולון"],
@@ -69,6 +69,20 @@ export const wallMountedAcServiceRegions = [
   },
   {
     name: "השפלה ומודיעין",
-    areas: ["ראשון לציון", "נס ציונה", "רחובות", "באר יעקב", "מודיעין-מכבים-רעות"],
+    areas: ["ראשון לציון", "נס ציונה", "רחובות", "באר יעקב", "מודיעין-מכבים-רעות", "גן רווה", "יבנה"],
   },
 ] as const;
+
+export function groupServiceAreas(areas: readonly string[]) {
+  const remaining = new Set(areas);
+  const groups: { name: string; areas: string[] }[] = serviceRegions.flatMap(({ name, areas: regionAreas }) => {
+    const matches = regionAreas.flatMap((area) => {
+      const nameOnPage = area === "תל אביב-יפו" && !remaining.has(area) ? "תל אביב" : area;
+      return remaining.delete(nameOnPage) ? [nameOnPage] : [];
+    });
+    return matches.length ? [{ name, areas: matches }] : [];
+  });
+
+  if (remaining.size) groups.push({ name: "יישובים נוספים", areas: [...remaining] });
+  return groups;
+}

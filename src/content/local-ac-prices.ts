@@ -19,4 +19,5 @@ export function formatLocalAcPrice(amount: number) {
 export const wallAcMultiUnitPrice = 200;
 export const wallAcStartingPrice = `ב־${localAcPrices.basic.amount} ₪ למזגן אחד, או ${wallAcMultiUnitPrice} ₪ ליחידה בהזמנת שניים ומעלה באותו ביקור`;
 export const miniCentralStartingPrice = formatLocalAcPrice(localAcPrices.miniCentral.amount);
-export const acDuctPricingNotice = "היקף ניקוי התעלות והמחיר נקבעים לאחר בדיקת גישה ומוסכמים לפני התיאום.";
+export const acDuctCleaningPrice = 120;
+export const acDuctPricingNotice = `ניקוי תעלות הוא תוספת בעלות ${acDuctCleaningPrice} ₪ לתעלה. במהלך הביקור נבדוק אם התעלות דורשות ניקוי ואם אפשר לגשת אליהן. נאשר איתכם את מספר התעלות ואת הסכום הכולל לפני הניקוי.`;

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ServiceAreas, serviceAreasContent } from "@/sections/ServiceAreas";
 import { businessConfig } from "@/config/business";
 import { ContactForm } from "@/components/ContactForm";
 import { getWhatsAppMessage } from "@/lib/whatsapp-messages";
@@ -44,6 +45,9 @@ export default function BusinessAcCleaningPage() {
         <p className="mt-4 max-w-3xl leading-8">שלחו לנו את סוג העסק, היישוב, מספר המזגנים, סוגי המערכות ותמונות אם אפשר. ציינו אם מדובר בניקוי חד-פעמי או בשירות תקופתי, ונחזור עם הצעה בהתאם לפרטי העבודה.</p>
         <a className="mt-6 inline-block rounded-xl bg-sky-700 px-6 py-4 font-bold text-white hover:bg-sky-800" href={whatsapp} target="_blank" rel="noopener noreferrer">שליחת פרטי העסק בוואטסאפ</a>
       </section>
+      <ServiceAreas
+        content={{ ...serviceAreasContent, title: "אזורי שירות לניקוי מזגנים לעסקים" }}
+      />
       <section id="business-contact" className="scroll-mt-24 pb-8" aria-label="פנייה עסקית לניקוי מזגנים">
         <ContactForm initialService="ניקוי מזגנים" businessAc />
       </section>

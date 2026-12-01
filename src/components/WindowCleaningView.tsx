@@ -1,3 +1,4 @@
+import { ServiceAreas, serviceAreasContent } from "@/sections/ServiceAreas";
 import { ServiceHero, ServiceIntroduction } from "@/components/ServiceHero";
 import type { SharedServiceImage } from "@/cms/service-images/model";
 import type { ReactNode } from "react";
@@ -147,6 +148,8 @@ const serviceJsonLd = {
           </div>
         </div>
       </section>
+
+      <ServiceAreas content={{ ...serviceAreasContent, title: "אזורי שירות לניקוי חלונות" }} />
 
       <section id="contact-form" className="scroll-mt-24 section-block theme-section-clean pb-28 sm:pb-20">
         <div className="section-container grid items-start gap-7 lg:grid-cols-[0.78fr_1.22fr] lg:gap-10">

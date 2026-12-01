@@ -10,7 +10,7 @@ import { BeforeAfterCard } from "@/components/BeforeAfterCard";
 import { Icon } from "@/components/Icon";
 import { SectionHeading } from "@/components/SectionHeading";
 import { ServiceImageCarousel } from "@/components/ServiceImageCarousel";
-import { miniCentralStartingPrice } from "@/content/local-ac-prices";
+import { acDuctCleaningPrice, miniCentralStartingPrice } from "@/content/local-ac-prices";
 import type { ServiceLandingConfig } from "@/content/service-landing";
 import { getPrimaryServiceImage, getServiceImages } from "@/lib/service-images";
 
@@ -185,6 +185,31 @@ export function ServiceLandingView({
           </div>
         </div>
       </section>
+      {miniCentral && (
+        <section id="duct-cleaning" aria-labelledby="duct-cleaning-title" className="section-block scroll-mt-24 theme-section-clean">
+          <div className="section-container">
+            <div className="grid gap-6 rounded-3xl border theme-card p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-center">
+              <div className="max-w-2xl">
+                <h2 id="duct-cleaning-title" className="text-2xl font-black leading-tight sm:text-3xl">
+                  מתי צריך לנקות תעלות מיזוג?
+                </h2>
+                <p className="mt-3 leading-7 theme-muted">
+                  כדאי לבדוק את התעלות אם רואים הצטברות משמעותית של אבק או לכלוך בתוכן, או אם חלקיקי אבק יוצאים מהפתחים כשהמזגן עובד. אבק על התריס עצמו לא בהכרח מצביע על לכלוך בתוך התעלה.
+                </p>
+                <p className="mt-3 leading-7 theme-muted">
+                  במהלך הביקור נבדוק את החלקים הנגישים ונראה אם יש צורך בניקוי ואם ניתן לבצע אותו. אם נמליץ על ניקוי, נאשר איתכם את מספר התעלות ואת המחיר הכולל לפני שמתחילים.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-turquoise/25 bg-turquoise/[0.08] p-4 sm:p-5">
+                <p className="text-sm font-bold">תוספת לניקוי המערכת לפי הצורך</p>
+                <p className="mt-1 font-bold">
+                  <bdi className="text-3xl font-black text-turquoise-dark sm:text-4xl">{acDuctCleaningPrice} ₪</bdi>{" "}לתעלה
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
       {miniCentral && config.resultsHidden !== true && serviceImages.length > 0 && config.mediaPresentation && <section data-service-results className="section-block theme-section-clean">
         <div className="section-container grid items-center gap-7 lg:grid-cols-2">
           <SectionHeading eyebrow={copy?.resultEyebrow || "תיעוד מהשטח"} title={copy?.resultTitle || config.serviceName} description={config.resultDescription} tone="light" align="start" />
@@ -317,12 +342,10 @@ export function ServiceLandingView({
           </div>
         </div>
       </section>
-      {(miniCentral || sofaCleaning) && (
-        <ServiceAreas
-          content={{ ...serviceAreasContent, title: `אזורי שירות עבור ${config.serviceName}` }}
-          areas={miniCentral ? miniCentralServiceAreas : sofaServiceAreas}
-        />
-      )}
+      <ServiceAreas
+        content={{ ...serviceAreasContent, title: `אזורי שירות עבור ${config.serviceName}` }}
+        areas={miniCentral ? miniCentralServiceAreas : sofaCleaning ? sofaServiceAreas : undefined}
+      />
       {sofaCleaning && !preview ? <GuideLinks topic="sofa" /> : null}
       {miniCentral && !preview ? <GuideLinks /> : null}
       {propertyCleaning && !preview ? <GuideLinks topic="property" /> : null}

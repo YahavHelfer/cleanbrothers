@@ -55,7 +55,7 @@ function HomeBlockView({ block, media, promotions, preview, revisionId, reviews,
       <GoogleReviewsCarousel content={p as GoogleReviewsPresentation} source={reviews} preview={preview} /> : null;
     case "homePricing": return <PricingGuide content={p as typeof pricingGuideContent} preview={preview} />;
     case "homeEstimate": return <QuickPriceEstimate content={p as typeof quickEstimateContent} preview={preview} />;
-    case "homeAreas": return <ServiceAreas content={p as typeof serviceAreasContent} areas={serviceAreas} />;
+    case "homeAreas": return <ServiceAreas content={p as typeof serviceAreasContent} areas={serviceAreas} linkAcCities={!preview} />;
     case "homeFaq": return <FAQ content={p as typeof faqContent} />;
     case "homeFinalCta": return <FinalCTA content={p as typeof finalCtaContent} preview={preview} />;
     default: return <BlockView block={block as PageBlock} media={media} promotions={promotions}

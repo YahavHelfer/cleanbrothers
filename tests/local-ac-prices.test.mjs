@@ -98,13 +98,17 @@ test("the approved city pages are canonical, discoverable and use the shared con
   const cityLinks = load("src/content/local-ac-pilot.ts").publishedLocalAcLinks;
   assert.deepEqual(plain(cityLinks.map(link => link.path)), cityPaths);
   const { PublishedAcCityLinks } = load("src/components/PublishedAcCityLinks.tsx");
-  const hubLinks = elementTree(PublishedAcCityLinks()).map(node => node.props.href).filter(Boolean);
+  const hubLinks = [...renderToStaticMarkup(PublishedAcCityLinks()).matchAll(/href="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(hubLinks.sort(), [...cityPaths].sort());
-  const { wallMountedAcServiceAreas, wallMountedAcServiceRegions } = load("src/config/service-areas.ts");
-  assert.deepEqual(
-    plain(wallMountedAcServiceRegions.flatMap(({ areas }) => areas).sort()),
-    plain([...wallMountedAcServiceAreas].sort()),
-  );
+  const { wallMountedAcServiceAreas, miniCentralServiceAreas, sofaServiceAreas, publicServiceAreas, groupServiceAreas } = load("src/config/service-areas.ts");
+  for (const areas of [wallMountedAcServiceAreas, miniCentralServiceAreas, sofaServiceAreas, publicServiceAreas]) {
+    const groups = groupServiceAreas(areas);
+    assert.deepEqual(
+      plain(groups.flatMap(group => group.areas).sort()),
+      plain([...areas].sort()),
+    );
+    assert.ok(groups.every(group => group.name !== "יישובים נוספים"));
+  }
 
   const citySitemap = async read => (await read("src/app/sitemap.ts").default())
     .map(item => item.url).filter(url => url.includes("/air-conditioner-cleaning/"));
@@ -122,8 +126,10 @@ test("the approved city pages are canonical, discoverable and use the shared con
     assert.ok(nodes.some(node => node.type.name === "ContactForm" && node.props.initialService));
     const related = nodes.find(node => node.type?.name === "PublishedAcCityLinks");
     assert.ok(related);
-    const links = [...nodes, ...elementTree(PublishedAcCityLinks(related.props))]
-      .map(node => node.props.href).filter(Boolean);
+    const links = [
+      ...nodes.map(node => node.props.href).filter(Boolean),
+      ...[...renderToStaticMarkup(PublishedAcCityLinks(related.props)).matchAll(/href="([^"]+)"/g)].map(match => match[1]),
+    ];
     assert.ok(links.includes("/air-conditioner-cleaning"));
     assert.ok(!links.includes(path));
     assert.ok(cityPaths.filter(other => other !== path).every(other => links.includes(other)));
