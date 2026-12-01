@@ -16,6 +16,7 @@ import { specialMedia } from "@/cms/content/special-view";
 import { PreviewContact } from "@/cms/content/PreviewContact";
 import { AcPromotionContent } from "@/components/AcPromotionContent";
 import { serviceRegistry } from "@/content/service-registry";
+import { wallAcMultiUnitPrice } from "@/content/local-ac-prices";
 import { wallMountedAcServiceAreas } from "@/config/service-areas";
 
 function buildStructuredData(content: AirConditionerCleaningContent) {
@@ -68,7 +69,11 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
   const { trustItems, intentSignals, cleaningAreas, processSteps, faqs, promotion } = content;
   const hero = serviceImages ?? specialMedia(content, "hero", media);
   const includedAreas = cleaningAreas.slice(0, 3).map(area => area.title).join(", ");
-  const displayedPrice = promotion.startingPrice;
+  const pricingPackages = [
+    { units: 1, label: "מזגן אחד", price: promotion.startingPrice },
+    { units: 2, label: "2 מזגנים", price: 2 * wallAcMultiUnitPrice },
+    { units: 4, label: "4 מזגנים", price: 4 * wallAcMultiUnitPrice },
+  ];
   const structuredData = buildStructuredData(content);
 
   return (
@@ -220,26 +225,66 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
         </div>
       </section>
 
-      <section id="ac-pricing" className="scroll-mt-24 section-block theme-section-soft">
-        <div className="section-container grid gap-5 lg:grid-cols-2">
-          <div className="rounded-[1.5rem] border theme-card p-5 sm:rounded-[2rem] sm:p-8">
-            <p className="text-sm font-black text-turquoise-dark">{content.copy.pricingEyebrow}</p>
-            <h2 className="mt-2 text-3xl font-black leading-tight">{content.copy.pricingTitle}</h2>
-            <div className="mt-4 rounded-2xl border border-turquoise/25 bg-turquoise/[0.08] p-4">
-              <p className="text-xl font-black sm:text-2xl">
-                {promotion.pricePrefix}<span className="text-turquoise-dark">{displayedPrice} ₪</span>{" "}
+      <section id="ac-pricing" aria-labelledby="ac-pricing-title" className="scroll-mt-24 section-block theme-section-soft">
+        <div className="section-container">
+          <div className="mx-auto max-w-4xl">
+            <div className="text-center">
+              <h2 id="ac-pricing-title" className="text-3xl font-black tracking-tight sm:text-4xl">{content.copy.pricingTitle}</h2>
+              <p className="mt-2 text-sm leading-6 theme-muted sm:text-base">
+                מהזמנת 2 מזגנים באותו ביקור, {wallAcMultiUnitPrice} ₪ למזגן עילי.
               </p>
-              {promotion.enabled && promotion.bundleEnabled && <p className="mt-2 font-black">
-                מנקים 5 מזגנים? המזגן ה־6 עלינו.
-              </p>}
             </div>
-            <p className="mt-4 leading-7 theme-muted sm:text-lg sm:leading-8">{content.copy.pricingDescription}</p>
-            <a data-whatsapp-location="quote" href={preview ? undefined : whatsappHref} aria-disabled={preview || undefined} className="btn-primary mt-5 inline-flex">{content.copy.pricingCta}</a>
-            <p className="mt-4 text-xs leading-5 theme-muted">
+
+            <ul className="mt-8 grid grid-cols-2 gap-x-2.5 gap-y-4 sm:grid-cols-3 sm:gap-4">
+              {pricingPackages.map(({ units, label, price }) => {
+                const featured = units === 2;
+                return (
+                  <li key={units} className={`theme-card relative flex min-w-0 flex-col items-center rounded-3xl border px-2.5 pb-4 pt-6 text-center sm:p-6 ${featured ? "ring-1 ring-blue-500" : ""}`}>
+                    {featured && (
+                      <span className="absolute -top-3 rounded-full bg-blue-700 px-3 py-1 text-xs font-black text-white">
+                        מחיר מוזל
+                      </span>
+                    )}
+                    <div aria-hidden="true" className="relative mb-4 h-10 w-16 sm:h-12 sm:w-[5.25rem]">
+                      <div className="relative h-6 rounded-lg border border-sky-200 bg-gradient-to-b from-white to-sky-100 shadow-[0_4px_10px_#3b82f633] sm:h-7">
+                        <div className="absolute end-2 top-1.5 h-1 w-1 rounded-full bg-blue-400" />
+                        <div className="absolute inset-x-1 bottom-1 h-1.5 rounded-full bg-gradient-to-r from-sky-400 to-blue-700" />
+                      </div>
+                      <div className="absolute inset-x-3 bottom-0 flex justify-around">
+                        {[1, 2, 3].map((line) => (
+                          <span key={line} className="h-3 w-1 rotate-12 rounded-full bg-gradient-to-b from-sky-400 to-transparent" />
+                        ))}
+                      </div>
+                    </div>
+                    <h3 className="text-sm font-black sm:text-lg">{label}</h3>
+                    <p className="mt-1 text-3xl font-black tabular-nums sm:text-4xl">
+                      {price} <span className="text-lg">₪</span>
+                    </p>
+                    <p className="mt-1 text-xs font-bold theme-muted sm:text-sm">
+                      {units === 1 ? "מזגן עילי" : `${wallAcMultiUnitPrice} ₪ למזגן`}
+                    </p>
+                    <a
+                      data-whatsapp-location="quote"
+                      href={preview ? undefined : units === 1 ? whatsappHref : multipleUnitsHref ?? whatsappHref}
+                      aria-disabled={preview || undefined}
+                      aria-label={`תיאום בוואטסאפ — ${label}`}
+                      className={`mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-full border px-1.5 py-2 text-center text-xs font-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:w-auto sm:gap-2 sm:px-4 sm:text-sm ${featured ? "border-green-700 bg-green-700 text-white hover:bg-green-800" : "border-sky-200 bg-sky-50 text-sky-950 hover:bg-sky-100"}`}
+                    >
+                      <Icon name="whatsapp" className="h-4 w-4 shrink-0" />
+                      תיאום בוואטסאפ
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+            {promotion.enabled && promotion.bundleEnabled && (
+              <p className="mt-4 text-center font-black">מנקים 5 מזגנים? המזגן ה־6 עלינו.</p>
+            )}
+            <p className="mt-4 text-center text-xs leading-5 theme-muted sm:text-sm">
               {promotion.priceTerms}{promotion.enabled && promotion.bundleEnabled ? ` ${promotion.bundleTerms}` : ""}
             </p>
           </div>
-          <div className="rounded-[1.5rem] border border-turquoise/25 bg-[radial-gradient(circle_at_85%_0%,_rgba(39,211,195,0.16),_transparent_45%)] p-5 sm:rounded-[2rem] sm:p-8">
+          <div className="mx-auto mt-8 max-w-4xl rounded-[1.5rem] border border-turquoise/25 bg-[radial-gradient(circle_at_85%_0%,_rgba(39,211,195,0.16),_transparent_45%)] p-5 sm:rounded-[2rem] sm:p-8">
             <p className="text-sm font-black text-turquoise-dark">{content.copy.multipleEyebrow}</p>
             <h2 className="mt-2 text-3xl font-black leading-tight">{content.copy.multipleTitle}</h2>
             <p className="mt-4 leading-7 theme-muted sm:text-lg sm:leading-8">{content.copy.multipleDescription}</p>

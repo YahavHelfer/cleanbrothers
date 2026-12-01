@@ -16,6 +16,7 @@ export function formatLocalAcPrice(amount: number) {
   return `החל מ־${amount} ₪`;
 }
 
-export const wallAcStartingPrice = `ב־${localAcPrices.basic.amount} ₪ למזגן אחד, או 200 ₪ ליחידה בהזמנת שניים ומעלה באותו ביקור`;
+export const wallAcMultiUnitPrice = 200;
+export const wallAcStartingPrice = `ב־${localAcPrices.basic.amount} ₪ למזגן אחד, או ${wallAcMultiUnitPrice} ₪ ליחידה בהזמנת שניים ומעלה באותו ביקור`;
 export const miniCentralStartingPrice = formatLocalAcPrice(localAcPrices.miniCentral.amount);
 export const acDuctPricingNotice = "היקף ניקוי התעלות והמחיר נקבעים לאחר בדיקת גישה ומוסכמים לפני התיאום.";
