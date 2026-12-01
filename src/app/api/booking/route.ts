@@ -1,6 +1,8 @@
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
+import { buildConsentSnapshotFromCookie } from "@/lib/consent";
+import { ATTRIBUTION_COOKIE_NAME, CONSENT_COOKIE_NAME, CAMPAIGN_ATTRIBUTION_FIELDS, sanitizeMarketingAttribution } from "@/lib/marketing-attribution-shared";
 import {
   bookingPreviewEnabled,
   productionBookingEnabled,
@@ -9,11 +11,6 @@ import {
 } from "@/lib/booking-preview";
 
 function database() {
-  if (productionBookingEnabled()) {
-    return createClient("https://qokukjfnlmjtggbddhkm.supabase.co", process.env.BOOKING_PILOT_SERVICE_KEY!, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-  }
   const ref = process.env.BOOKING_PREVIEW_SUPABASE_REF;
   const key = process.env.BOOKING_PREVIEW_SERVICE_KEY;
   if (isLocalBookingLab() && key) {
@@ -40,6 +37,42 @@ const json = (value: unknown, status = 200) =>
       "X-Robots-Tag": "noindex",
     },
   });
+async function bookingRpc(request: Request, operation: string, args: Record<string, unknown>) {
+  if (!productionBookingEnabled()) return database().rpc(operation, args);
+  const token = process.env.BOOKING_SITE_TOKEN!;
+  const address = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (!address) throw Error("offline");
+  const client = createHmac("sha256", token).update(address).digest("hex");
+  if (operation === "booking_pilot_submit") {
+    const cookies = new Map((request.headers.get("cookie") || "").split(/;\s*/).map(pair => {
+      const i = pair.indexOf("=");
+      return [pair.slice(0,i), pair.slice(i+1)] as const;
+    }));
+    const consent = buildConsentSnapshotFromCookie(cookies.get(CONSENT_COOKIE_NAME));
+    let campaign = {};
+    if (consent) {
+      try {
+        const source = sanitizeMarketingAttribution(JSON.parse(decodeURIComponent(cookies.get(ATTRIBUTION_COOKIE_NAME) || "{}")));
+        campaign = Object.fromEntries(CAMPAIGN_ATTRIBUTION_FIELDS.filter(key => source[key]).map(key => [key,source[key]]));
+      } catch { /* A malformed optional cookie must not interrupt a booking. */ }
+    }
+    args = { ...args, campaign, consent };
+  }
+  const r = await fetch("https://cleanbrothers-crm.vercel.app/api/integrations/booking", {
+    method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000),
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: JSON.stringify({ operation, args, client }),
+  });
+  if (r.status === 429) throw Error("rate_limited");
+  if (r.status === 409) return { data: null, error: { message: (await r.json()).code } };
+  if (!r.ok) throw Error("offline");
+  return { data: await r.json(), error: null };
+}
+function failure(err: unknown) {
+  if (err instanceof Error && err.message === "rate_limited") return json({},429);
+  if (err instanceof Error && ["offline","TimeoutError","fetch failed"].includes(err.message)) return json({},503);
+  return json({},400);
+}
 function count(value: unknown, max: number) {
   const n = Number(value);
   if (!Number.isInteger(n) || n < 0 || n > max) throw Error("invalid");
@@ -49,14 +82,14 @@ export async function GET(request: Request) {
   if (!bookingPreviewEnabled()) return json({}, 404);
   try {
     const q = new URL(request.url).searchParams;
-    const { data, error } = await database().rpc("booking_pilot_options", {
+    const { data, error } = await bookingRpc(request, "booking_pilot_options", {
       a: count(q.get("ac"), 40),
       s: count(q.get("seats"), 30),
       city_name: q.get("city") || "",
     });
     return error ? json({}, 503) : json(data);
-  } catch {
-    return json({}, 503);
+  } catch (err) {
+    return failure(err);
   }
 }
 export async function POST(request: Request) {
@@ -70,8 +103,7 @@ export async function POST(request: Request) {
   if (!Number.isSafeInteger(bytes) || bytes < 1 || bytes > 4_000_000)
     return json({}, 413);
   try {
-    const db = database(),
-      form = await request.formData();
+    const form = await request.formData();
     const key = String(form.get("key")),
       secret = String(form.get("secret"));
     if (!/^[a-f0-9-]{36}$/i.test(key) || !/^[a-f0-9]{64}$/.test(secret))
@@ -79,7 +111,7 @@ export async function POST(request: Request) {
     const digest = createHash("sha256").update(secret).digest("hex");
     const action = form.get("action");
     if (action === "receipt" || action === "accept") {
-      const { data, error } = await db.rpc("booking_pilot_receipt", {
+      const { data, error } = await bookingRpc(request, "booking_pilot_receipt", {
         k: key,
         digest,
         accept_amount:
@@ -109,6 +141,7 @@ export async function POST(request: Request) {
     if (!/^05\d{8}$/.test(payload.phone) || (!payload.ac && !payload.seats))
       return json({}, 400);
     const photo = form.get("photo");
+    if (productionBookingEnabled() && (payload.seats || payload.ac < 1 || payload.ac > 8 || photo)) return json({},400);
     if (photo instanceof File && photo.size) {
       if (photo.size > 3_500_000) return json({}, 413);
       const pipeline = sharp(Buffer.from(await photo.arrayBuffer()), {
@@ -129,7 +162,7 @@ export async function POST(request: Request) {
         .toBuffer();
       payload.photo =
         key + "/" + createHash("sha256").update(image).digest("hex") + ".jpg";
-      const { error } = await db.storage
+      const { error } = await database().storage
         .from("booking-preview-private")
         .upload(payload.photo, image, {
           contentType: "image/jpeg",
@@ -142,7 +175,7 @@ export async function POST(request: Request) {
       )
         return json({}, 503);
     }
-    const { data, error } = await db.rpc("booking_pilot_submit", {
+    const { data, error } = await bookingRpc(request, "booking_pilot_submit", {
       k: key,
       digest,
       p: payload,
@@ -158,7 +191,7 @@ export async function POST(request: Request) {
         409,
       );
     return json({ id: data });
-  } catch {
-    return json({}, 400);
+  } catch (err) {
+    return failure(err);
   }
 }

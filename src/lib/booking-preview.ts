@@ -15,8 +15,7 @@ export function isLocalBookingLab() {
 export function productionBookingEnabled() {
   return process.env.VERCEL_ENV === "production" &&
     process.env.BOOKING_PILOT_ENABLED === "1" &&
-    process.env.BOOKING_PILOT_SUPABASE_REF === "qokukjfnlmjtggbddhkm" &&
-    Boolean(process.env.BOOKING_PILOT_SERVICE_KEY);
+    Boolean(process.env.BOOKING_SITE_TOKEN);
 }
 
 export function bookingPreviewEnabled() {

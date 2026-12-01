@@ -40,7 +40,7 @@ function bookingRequestId() {
     hex.slice(20),
   ].join("-");
 }
-export default function BookingForm({ sofa }: { sofa: boolean }) {
+export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; acOnly?: boolean }) {
   const [ac, setAc] = useState(sofa ? 0 : 1),
     [seats, setSeats] = useState(sofa ? 3 : 0),
     [city, setCity] = useState(""),
@@ -219,7 +219,7 @@ export default function BookingForm({ sofa }: { sofa: boolean }) {
                 onChange={(e) => setAc(Number(e.target.value))}
               />
             </label>
-            <label>
+            {!acOnly && <label>
               מושבי ספה
               <input
                 className={field}
@@ -229,7 +229,7 @@ export default function BookingForm({ sofa }: { sofa: boolean }) {
                 value={seats}
                 onChange={(e) => setSeats(Number(e.target.value))}
               />
-            </label>
+            </label>}
           </fieldset>
           <div aria-live="polite" className="rounded-xl bg-sky-50 p-4">
             {ac > 0 && (
