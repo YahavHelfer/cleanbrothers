@@ -16,6 +16,8 @@ import { specialMedia } from "@/cms/content/special-view";
 import { PreviewContact } from "@/cms/content/PreviewContact";
 import { AcPromotionContent } from "@/components/AcPromotionContent";
 import { serviceRegistry } from "@/content/service-registry";
+import { AcPricingCards } from "@/components/AcPricingCards";
+import { PublishedAcCityLinks } from "@/components/PublishedAcCityLinks";
 import { wallMountedAcServiceAreas } from "@/config/service-areas";
 
 function buildStructuredData(content: AirConditionerCleaningContent) {
@@ -64,11 +66,10 @@ function buildStructuredData(content: AirConditionerCleaningContent) {
   };
 }
 
-export function AirConditionerCleaningView({ content = acBaseline, media, serviceImages, preview = false, contact, phone, popup, whatsappHref, multipleUnitsHref, phoneHref }: { content?: AirConditionerCleaningContent; media?: ResolvedMedia[]; serviceImages?: SharedServiceImage[]; preview?: boolean; contact?: ReactNode; phone?: ReactNode; popup?: ReactNode; whatsappHref?: string; multipleUnitsHref?: string; phoneHref?: string }) {
+export function AirConditionerCleaningView({ content = acBaseline, media, serviceImages, preview = false, contact, phone, popup, whatsappHref, multipleUnitsHref, phoneHref, bookingHref }: { content?: AirConditionerCleaningContent; media?: ResolvedMedia[]; serviceImages?: SharedServiceImage[]; preview?: boolean; contact?: ReactNode; phone?: ReactNode; popup?: ReactNode; whatsappHref?: string; multipleUnitsHref?: string; phoneHref?: string; bookingHref?: string }) {
   const { trustItems, intentSignals, cleaningAreas, processSteps, faqs, promotion } = content;
   const hero = serviceImages ?? specialMedia(content, "hero", media);
   const includedAreas = cleaningAreas.slice(0, 3).map(area => area.title).join(", ");
-  const displayedPrice = promotion.startingPrice;
   const structuredData = buildStructuredData(content);
 
   return (
@@ -87,20 +88,14 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
                 <li aria-current="page">{content.h1}</li>
               </ol>
             </nav>}
-        badge={<div className="text-start">
-          <p className="font-bold">{promotion.enabled ? promotion.heroLabel : content.copy.pricingEyebrow}</p>
-          <p className="mt-1 text-sm font-semibold leading-6">
-            {promotion.enabled ? promotion.description : content.copy.pricingDescription}
-          </p>
-        </div>}
-        actions={<>
-          <a data-whatsapp-location="hero" href={preview ? undefined : whatsappHref} aria-disabled={preview || undefined} target="_blank" rel="noreferrer" className="btn-whatsapp inline-flex">
-            <Icon name="whatsapp" className="h-5 w-5" />{content.copy.heroCta}
+        badge={promotion.enabled && promotion.bundleEnabled ? promotion.description : undefined}
+        actions={<div className={`col-span-full grid w-full gap-2 ${bookingHref ? "grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,1fr)]" : "grid-cols-2"}`}>
+          <a data-whatsapp-location="hero" href={preview ? undefined : whatsappHref} aria-disabled={preview || undefined} target="_blank" rel="noreferrer" className="btn-whatsapp justify-center text-center">
+            <Icon name="whatsapp" className="hidden h-5 w-5 shrink-0 xl:block" /><span>וואטסאפ</span>
           </a>
-          <a href={preview ? undefined : phoneHref} aria-disabled={preview || undefined} className="service-call-link"><Icon name="phone" className="h-5 w-5" />{content.copy.callCta}</a>
-          <a href="#contact-form" className="service-callback-link">השאירו פרטים לחזרה</a>
-          <a href="#ac-pricing" className="service-callback-link">מחיר ניקוי מזגן עילי</a>
-        </>}
+          {bookingHref && <Link href={bookingHref} className="flex items-center justify-center rounded-full bg-sky-700 px-2 text-center font-black text-white hover:bg-sky-800">הזמנת ניקוי אונליין</Link>}
+          <a href={preview ? undefined : phoneHref} aria-disabled={preview || undefined} className="service-call-link text-center"><Icon name="phone" className="hidden h-5 w-5 shrink-0 xl:block" />{content.copy.callCta}</a>
+        </div>}
         media={<div className="reveal stagger-2 relative aspect-[16/11] overflow-hidden rounded-[1.5rem] border border-white/15 bg-navy shadow-2xl sm:rounded-[2rem] lg:aspect-[4/3]">
             <ServiceImageCarousel
               images={hero.map(image => image.src)}
@@ -220,26 +215,11 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
         </div>
       </section>
 
-      <section id="ac-pricing" className="scroll-mt-24 section-block theme-section-soft">
-        <div className="section-container grid gap-5 lg:grid-cols-2">
-          <div className="rounded-[1.5rem] border theme-card p-5 sm:rounded-[2rem] sm:p-8">
-            <p className="text-sm font-black text-turquoise-dark">{content.copy.pricingEyebrow}</p>
-            <h2 className="mt-2 text-3xl font-black leading-tight">{content.copy.pricingTitle}</h2>
-            <div className="mt-4 rounded-2xl border border-turquoise/25 bg-turquoise/[0.08] p-4">
-              <p className="text-xl font-black sm:text-2xl">
-                {promotion.pricePrefix}<span className="text-turquoise-dark">{displayedPrice} ₪</span>{" "}
-              </p>
-              {promotion.enabled && promotion.bundleEnabled && <p className="mt-2 font-black">
-                מנקים 5 מזגנים? המזגן ה־6 עלינו.
-              </p>}
-            </div>
-            <p className="mt-4 leading-7 theme-muted sm:text-lg sm:leading-8">{content.copy.pricingDescription}</p>
-            <a data-whatsapp-location="quote" href={preview ? undefined : whatsappHref} aria-disabled={preview || undefined} className="btn-primary mt-5 inline-flex">{content.copy.pricingCta}</a>
-            <p className="mt-4 text-xs leading-5 theme-muted">
-              {promotion.priceTerms}{promotion.enabled && promotion.bundleEnabled ? ` ${promotion.bundleTerms}` : ""}
-            </p>
-          </div>
-          <div className="rounded-[1.5rem] border border-turquoise/25 bg-[radial-gradient(circle_at_85%_0%,_rgba(39,211,195,0.16),_transparent_45%)] p-5 sm:rounded-[2rem] sm:p-8">
+      <section id="ac-pricing" aria-labelledby="ac-pricing-title" className="scroll-mt-24 section-block theme-section-soft">
+        <div className="section-container">
+          <AcPricingCards title={content.copy.pricingTitle} promotion={promotion}
+            preview={preview} whatsappHref={whatsappHref} multipleUnitsHref={multipleUnitsHref} />
+          <div className="mx-auto mt-8 max-w-4xl rounded-[1.5rem] border border-turquoise/25 bg-[radial-gradient(circle_at_85%_0%,_rgba(39,211,195,0.16),_transparent_45%)] p-5 sm:rounded-[2rem] sm:p-8">
             <p className="text-sm font-black text-turquoise-dark">{content.copy.multipleEyebrow}</p>
             <h2 className="mt-2 text-3xl font-black leading-tight">{content.copy.multipleTitle}</h2>
             <p className="mt-4 leading-7 theme-muted sm:text-lg sm:leading-8">{content.copy.multipleDescription}</p>
@@ -249,24 +229,15 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
       </section>
 
       <section className="section-block theme-section-clean">
-        <div className="section-container grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
+        <div className="section-container">
           <SectionHeading
             align="start"
             eyebrow={content.copy.areasEyebrow}
             title={content.copy.areasTitle}
-            description="שלחו את שם היישוב לבדיקת זמינות."
+            description={content.copy.areasDescription}
             tone="light"
           />
-          <div className="flex flex-wrap gap-2" aria-label="אזורי שירות לניקוי מזגנים">
-            {wallMountedAcServiceAreas.map((area) => (
-              <span
-                key={area}
-                className="rounded-full border border-turquoise/20 bg-turquoise/[0.08] px-3 py-2 text-sm font-black"
-              >
-                {area}
-              </span>
-            ))}
-          </div>
+          <PublishedAcCityLinks preview={preview} />
         </div>
       </section>
 
@@ -327,11 +298,19 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
         aria-label="פעולות מהירות לניקוי מזגן"
         className="mobile-service-actions fixed inset-x-0 bottom-0 z-50 border-t border-white/15 bg-navy/96 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-12px_30px_rgba(8,19,31,0.22)] backdrop-blur sm:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
+        <div className={`mx-auto grid max-w-md gap-2 ${bookingHref ? "grid-cols-[1fr_1.25fr_1fr]" : "grid-cols-2"}`}>
           <a
             data-whatsapp-location="sticky" href={preview ? undefined : whatsappHref} aria-disabled={preview || undefined}
             className="flex min-h-12 items-center justify-center rounded-xl bg-[#22c55e] px-2 text-center text-xs font-black text-white focus:ring-2 focus:ring-white"
-          >{content.copy.contactCta}</a>
+          >ווטסאפ</a>
+          {bookingHref && (
+            <Link
+              href={bookingHref}
+              className="flex min-h-12 items-center justify-center rounded-xl bg-sky-700 px-1 text-center text-xs font-black leading-4 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              הזמנת ניקוי אונליין
+            </Link>
+          )}
           <a
             href={preview ? undefined : phoneHref} aria-disabled={preview || undefined}
             className="flex min-h-12 items-center justify-center rounded-xl border border-white/25 px-2 text-center text-xs font-black text-white focus:ring-2 focus:ring-turquoise"

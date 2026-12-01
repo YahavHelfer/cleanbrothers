@@ -52,3 +52,23 @@ export const miniCentralServiceAreas = [
 ];
 
 export const publicServiceAreas = [...new Set([...wallMountedAcServiceAreas, ...miniCentralServiceAreas])];
+
+// Display groups for the existing wall-mounted AC coverage.
+export const wallMountedAcServiceRegions = [
+  {
+    name: "מרכז וגוש דן",
+    areas: ["תל אביב-יפו", "רמת גן", "גבעתיים", "בני ברק", "בת ים", "חולון"],
+  },
+  {
+    name: "מזרח המרכז ובקעת אונו",
+    areas: ["פתח תקווה", "ראש העין", "קריית אונו", "אור יהודה", "יהוד-מונוסון", "סביון", "מגשימים", "נחלים", "שוהם"],
+  },
+  {
+    name: "השרון",
+    areas: ["הרצליה", "רמת השרון", "הוד השרון", "רעננה", "כפר סבא", "דרום השרון", "כוכב יאיר–צור יגאל", "נתניה", "כפר יונה", "אבן יהודה", "קדימה-צורן", "תל מונד", "חוף השרון"],
+  },
+  {
+    name: "השפלה ומודיעין",
+    areas: ["ראשון לציון", "נס ציונה", "רחובות", "באר יעקב", "מודיעין-מכבים-רעות"],
+  },
+] as const;
