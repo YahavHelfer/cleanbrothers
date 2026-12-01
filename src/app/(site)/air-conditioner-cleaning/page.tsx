@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { bookingPreviewEnabled } from "@/lib/booking-preview";
-import { AcPriceTable } from "@/components/AcPriceTable";
 import { PublishedAcCityLinks } from "@/components/PublishedAcCityLinks";
 import { isAcPriceAlignmentPreview } from "@/lib/local-ac-preview";
 import type { Metadata } from "next";
@@ -29,10 +28,7 @@ export default async function AirConditionerCleaningPage() {
   const active = isAcPriceAlignmentPreview() ? null : await getPublicActivePromotion("service", "air-conditioner-cleaning");
   const contentPage = <>
    <AirConditionerCleaningLandingPage content={content} media={media} serviceImages={images} />
-   <section className="section-container max-w-3xl space-y-4 py-8" aria-labelledby="ac-service-pricing">
-     <h2 id="ac-service-pricing" className="text-2xl font-black">מחירון ניקוי מזגנים</h2>
-     <AcPriceTable />
-   </section>
+
    <PublishedAcCityLinks />
  </>;
   const page = bookingPreviewEnabled() ? <><div className="section-container py-3"><p className="mb-2 font-bold">ניקוי מזגן עילי בהזמנה אונליין: 300 ₪ למזגן אחד, ומ־2 מזגנים 200 ₪ ליחידה באותו ביקור.</p><Link className="inline-block rounded-xl bg-sky-800 px-5 py-3 font-bold text-white" href="/booking?service=ac">הזמנת ניקוי אונליין</Link></div>{contentPage}</> : contentPage;

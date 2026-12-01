@@ -1,4 +1,3 @@
-import { AcPriceTable } from "@/components/AcPriceTable";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,7 +6,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { JsonLd } from "@/components/JsonLd";
 import { businessConfig } from "@/config/business";
 import { getLocalAcCity, isPublishedLocalAcCity, localAcBasePath, localAcCityLinks, publishedLocalAcLinks } from "@/content/local-ac-pilot";
-import { formatLocalAcPrice, localAcPrices } from "@/content/local-ac-prices";
+import { wallAcStartingPrice } from "@/content/local-ac-prices";
 import { serviceRegistry } from "@/content/service-registry";
 import { buildMetadata } from "@/lib/seo";
 import { isLocalAcPreview } from "@/lib/local-ac-preview";
@@ -40,8 +39,8 @@ export async function generateMetadata(props: LocalPageProps): Promise<Metadata>
 
   return {
     ...buildMetadata({
-      title: `${heading} | מחירון ושירות עד הבית | CleanBrothers`,
-      description: `${city.description} ניקוי עילי ${formatLocalAcPrice(localAcPrices.basic.amount)}, כולל מע״מ ובכפוף לבדיקה.`,
+      title: `${heading} | מחיר ושירות עד הבית | CleanBrothers`,
+      description: `${city.description} ניקוי עילי ${wallAcStartingPrice}, כולל מע״מ ובכפוף לבדיקה.`,
       path,
       image: servicePhoto,
     }),
@@ -82,7 +81,7 @@ export default async function LocalAcPage(props: LocalPageProps) {
       <section className="grid items-center gap-6 sm:grid-cols-2 sm:gap-10">
         <div>
           <h1 className="text-4xl leading-tight font-black sm:text-5xl">{heading}</h1>
-          <p className="mt-3 text-xl font-bold">ניקוי מזגן עילי {formatLocalAcPrice(localAcPrices.basic.amount)}</p>
+          <p className="mt-3 text-xl font-bold">ניקוי מזגן עילי {wallAcStartingPrice}</p>
           <p className="mt-1 text-sm">כולל מע״מ, בכפוף לבדיקה ולסוג העבודה בפועל.</p>
           <p className="mt-4 leading-7">ניקוי בבית הלקוח של הפילטרים, הסוללה והחלקים הנגישים ביחידה הפנימית, לפי מבנה המזגן והגישה אליו.</p>
           {preview ? <PreviewContactActions /> : <div className="mt-5 flex flex-wrap gap-2">
@@ -114,9 +113,7 @@ export default async function LocalAcPage(props: LocalPageProps) {
       </section>
 
       <section aria-labelledby="local-ac-prices" className="mt-8 max-w-3xl space-y-4">
-        <h2 id="local-ac-prices" className="text-2xl font-black">מחירון ניקוי מזגנים</h2>
-        <AcPriceTable />
-        <h3 className="text-xl font-bold">מה ההבדל בין סוגי הניקוי?</h3>
+        <h2 id="local-ac-prices" className="text-2xl font-black">מה ההבדל בין סוגי הניקוי?</h2>
         <ul className="list-disc space-y-2 ps-5 leading-7">
           <li><strong>ניקוי בסיסי</strong> מתאים ללכלוך שגרתי ומתמקד בפילטרים ובחלקים נגישים ביחידה.</li>
           <li><strong>ניקוי עמוק</strong> מתאים להצטברות משמעותית בתוך היחידה. ההיקף נקבע לפי מצבה והגישה לרכיבים פנימיים.</li>

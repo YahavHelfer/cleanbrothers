@@ -31,7 +31,7 @@ export const acBaseline: AirConditionerCleaningContent = {
     "galleryEyebrow": "עבודות מהשטח",
     "galleryTitle": "עבודות ניקוי מזגנים",
     "galleryDescription": "תמונות מעבודות שבוצעו על ידי CleanBrothers. איננו מציגים זוג לפני ואחרי כאשר אין תיעוד מלא מאותה עבודה.",
-    "pricingEyebrow": "מחיר פתיחה לניקוי מזגן עילי",
+    "pricingEyebrow": "מחיר לפי מספר המזגנים",
     "pricingTitle": "כמה עולה ניקוי מזגנים?",
     "pricingDescription": `ניקוי מזגן עילי ${wallAcStartingPrice}, כולל מע״מ ובכפוף לבדיקה ולהיקף העבודה.`,
     "pricingCta": "תאמו ניקוי מזגן",
@@ -53,7 +53,7 @@ export const acBaseline: AirConditionerCleaningContent = {
   },
   "trustItems": [
     "שירות עד הבית",
-    "מחיר פתיחה כולל מע״מ",
+    "המחיר כולל מע״מ",
     "זמינות מהירה באזור המרכז"
   ],
   "airConditionerServiceAreas": [
@@ -190,10 +190,10 @@ export const acBaseline: AirConditionerCleaningContent = {
     "bundleEnabled": false,
     "badge": "מחירי ניקוי מזגנים",
     "heroLabel": "מחירי ניקוי מזגנים",
-    "pricePrefix": "ניקוי מזגן עילי החל מ־",
+    "pricePrefix": "ניקוי מזגן עילי אחד ב־",
     "description": `ניקוי מזגן עילי ${wallAcStartingPrice}, כולל מע״מ ובכפוף לבדיקה ולהיקף העבודה.`,
     "cta": "שלחו תמונה לתיאום",
-    "priceTerms": localAcPriceTerms,
+    "priceTerms": "המחיר כולל מע״מ. הצוות יאשר את פרטי ההזמנה לפני הביקור.",
     "bundleTerms": localAcPriceTerms
   }
 };

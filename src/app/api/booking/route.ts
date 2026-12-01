@@ -38,7 +38,11 @@ const json = (value: unknown, status = 200) =>
     },
   });
 async function bookingRpc(request: Request, operation: string, args: Record<string, unknown>) {
-  if (!productionBookingEnabled()) return database().rpc(operation, args);
+  if (!productionBookingEnabled()) {
+    if (operation === "booking_pilot_submit" && args.images)
+      return database().rpc("booking_pilot_submit_media", { ...args, campaign: {}, consent: null });
+    return database().rpc(operation, args);
+  }
   const token = process.env.BOOKING_SITE_TOKEN!;
   const address = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
   if (!address) throw Error("offline");
@@ -127,7 +131,14 @@ export async function POST(request: Request) {
       )
     )
       return json({}, 400);
+    const conditions = source.conditions ?? [];
+    const access = source.access ?? "";
+    if (!Array.isArray(conditions) || conditions.length > 5 ||
+        conditions.some(value => !["ניקוי תקופתי","ריח לא נעים","סימני עובש","טפטוף","קירור חלש"].includes(value)) ||
+        typeof access !== "string" || access.length > 320) return json({},400);
     const payload = {
+      ...(conditions.length ? {conditions: [...new Set(conditions)].sort()} : {}),
+      ...(access.trim() ? {access: access.trim()} : {}),
       name: name.trim(),
       phone: phone.replace(/[ -]/g, ""),
       city,
@@ -140,6 +151,18 @@ export async function POST(request: Request) {
     };
     if (!/^05\d{8}$/.test(payload.phone) || (!payload.ac && !payload.seats))
       return json({}, 400);
+    const attachments = form.getAll("acPhoto");
+    if (attachments.length > 3 || (attachments.length && (!payload.ac || payload.seats))) return json({},400);
+    const images: string[] = [];
+    for (const file of attachments) {
+      if (!(file instanceof File) || !file.size || file.size > 850000) return json({},413);
+      const pipeline = sharp(Buffer.from(await file.arrayBuffer()), {limitInputPixels: 24_000_000});
+      const metadata = await pipeline.metadata();
+      if (!["jpeg","png","webp"].includes(metadata.format || "") || (metadata.pages ?? 1) > 1) return json({},415);
+      const bytes = await pipeline.rotate().resize({width:1200,height:1200,fit:"inside",withoutEnlargement:true}).jpeg({quality:75}).toBuffer();
+      if (bytes.length > 900000) return json({},413);
+      images.push(bytes.toString("base64"));
+    }
     const photo = form.get("photo");
     if (productionBookingEnabled() && (payload.seats || payload.ac < 1 || payload.ac > 8 || photo)) return json({},400);
     if (photo instanceof File && photo.size) {
@@ -179,6 +202,7 @@ export async function POST(request: Request) {
       k: key,
       digest,
       p: payload,
+      ...(images.length ? {images} : {}),
     });
     if (error)
       return json(
