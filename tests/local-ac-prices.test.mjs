@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
@@ -31,7 +32,14 @@ test("every city agrees with the approved price matrix and keeps its own canonic
     const nodes = elementTree(node);
     assert.ok(!nodes.some(node => node.type === "table" || node.type?.name === "AcPriceTable"));
     assert.deepEqual(nodes.filter(node => node.type === "h1").map(node => node.props.children), [heading]);
+    const pricing = nodes.find(node => node.type?.name === "AcPricingCards");
+    assert.ok(pricing);
+    const cards = renderToStaticMarkup(pricing);
+    for (const [label, price] of [["מזגן אחד", 300], ["2 מזגנים", 400], ["4 מזגנים", 800]]) {
+      assert.match(cards, new RegExp(`>${label}</h3><p[^>]*>${price} `));
+    }
     const visibleCopy = nodes.flatMap(x => [x.props.children].flat(Infinity).filter(value => typeof value === "string"));
+    assert.doesNotMatch(visibleCopy.join(" "), /ב־300 ₪ למזגן אחד/);
     const copy = visibleCopy.join(" ") + JSON.stringify(metadata);
     assert.doesNotMatch(copy, /(?:^|[^\d])(199|398)(?!\d)|הנחת כמות|תוספת חניה|מינימום הזמנה/);
     for (const text of ["כולל מע״מ", "בכפוף לבדיקה", "ניקוי בסיסי", "ניקוי עמוק", "טיפול בבעיה ספציפית"]) {
@@ -91,7 +99,12 @@ test("the approved city pages are canonical, discoverable and use the shared con
   assert.deepEqual(plain(cityLinks.map(link => link.path)), cityPaths);
   const { PublishedAcCityLinks } = load("src/components/PublishedAcCityLinks.tsx");
   const hubLinks = elementTree(PublishedAcCityLinks()).map(node => node.props.href).filter(Boolean);
-  assert.deepEqual(hubLinks, cityPaths);
+  assert.deepEqual(hubLinks.sort(), [...cityPaths].sort());
+  const { wallMountedAcServiceAreas, wallMountedAcServiceRegions } = load("src/config/service-areas.ts");
+  assert.deepEqual(
+    plain(wallMountedAcServiceRegions.flatMap(({ areas }) => areas).sort()),
+    plain([...wallMountedAcServiceAreas].sort()),
+  );
 
   const citySitemap = async read => (await read("src/app/sitemap.ts").default())
     .map(item => item.url).filter(url => url.includes("/air-conditioner-cleaning/"));
@@ -107,7 +120,10 @@ test("the approved city pages are canonical, discoverable and use the shared con
     assert.ok(nodes.some(node => node.type === "a" && node.props.href.startsWith("https://wa.me/") &&
       node.props["data-whatsapp-service"] === "air-conditioner-cleaning"));
     assert.ok(nodes.some(node => node.type.name === "ContactForm" && node.props.initialService));
-    const links = nodes.map(node => node.props.href).filter(Boolean);
+    const related = nodes.find(node => node.type?.name === "PublishedAcCityLinks");
+    assert.ok(related);
+    const links = [...nodes, ...elementTree(PublishedAcCityLinks(related.props))]
+      .map(node => node.props.href).filter(Boolean);
     assert.ok(links.includes("/air-conditioner-cleaning"));
     assert.ok(!links.includes(path));
     assert.ok(cityPaths.filter(other => other !== path).every(other => links.includes(other)));

@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AcPricingCards } from "@/components/AcPricingCards";
+import { PublishedAcCityLinks } from "@/components/PublishedAcCityLinks";
 import { ContactForm } from "@/components/ContactForm";
 import { JsonLd } from "@/components/JsonLd";
 import { businessConfig } from "@/config/business";
-import { getLocalAcCity, isPublishedLocalAcCity, localAcBasePath, localAcCityLinks, publishedLocalAcLinks } from "@/content/local-ac-pilot";
+import { getLocalAcCity, isPublishedLocalAcCity, localAcBasePath } from "@/content/local-ac-pilot";
 import { wallAcStartingPrice } from "@/content/local-ac-prices";
 import { serviceRegistry } from "@/content/service-registry";
 import { buildMetadata } from "@/lib/seo";
@@ -51,6 +53,8 @@ export async function generateMetadata(props: LocalPageProps): Promise<Metadata>
 
 export default async function LocalAcPage(props: LocalPageProps) {
   const { city, preview, path, heading } = await getPilotPage(props);
+  const whatsappHref = buildDirectWhatsAppLink(getWhatsAppMessage("air-conditioner-cleaning"));
+  const multipleUnitsHref = buildDirectWhatsAppLink(`היי, אשמח לתאם ניקוי מרוכז של כמה מזגנים ב${city.name}.`);
   const serviceName = serviceRegistry["air-conditioner-cleaning"].crmName;
   const serviceSchema = buildPageServiceJsonLd({ serviceName: heading, intro: city.description, path });
 
@@ -81,12 +85,10 @@ export default async function LocalAcPage(props: LocalPageProps) {
       <section className="grid items-center gap-6 sm:grid-cols-2 sm:gap-10">
         <div>
           <h1 className="text-4xl leading-tight font-black sm:text-5xl">{heading}</h1>
-          <p className="mt-3 text-xl font-bold">ניקוי מזגן עילי {wallAcStartingPrice}</p>
-          <p className="mt-1 text-sm">כולל מע״מ, בכפוף לבדיקה ולסוג העבודה בפועל.</p>
           <p className="mt-4 leading-7">ניקוי בבית הלקוח של הפילטרים, הסוללה והחלקים הנגישים ביחידה הפנימית, לפי מבנה המזגן והגישה אליו.</p>
           {preview ? <PreviewContactActions /> : <div className="mt-5 flex flex-wrap gap-2">
             <a className="btn-primary" data-whatsapp-service="air-conditioner-cleaning" data-whatsapp-location="hero"
-              href={buildDirectWhatsAppLink(getWhatsAppMessage("air-conditioner-cleaning"))}>תיאום ב־WhatsApp</a>
+              href={whatsappHref}>תיאום ב־WhatsApp</a>
             <a className="btn-secondary" href={`tel:${businessConfig.phoneDisplay.replace(/[^0-9+]/g, "")}`}>
               <span className="sr-only">התקשרו אלינו </span><GoogleCallTrackingNumber />
             </a>
@@ -112,6 +114,10 @@ export default async function LocalAcPage(props: LocalPageProps) {
         </details>
       </section>
 
+      <section id="ac-pricing" aria-labelledby="ac-pricing-title" className="mt-10 scroll-mt-24 rounded-2xl px-2 py-6 theme-section-soft sm:px-6">
+        <AcPricingCards preview={preview} whatsappHref={whatsappHref} multipleUnitsHref={multipleUnitsHref} />
+      </section>
+
       <section aria-labelledby="local-ac-prices" className="mt-8 max-w-3xl space-y-4">
         <h2 id="local-ac-prices" className="text-2xl font-black">מה ההבדל בין סוגי הניקוי?</h2>
         <ul className="list-disc space-y-2 ps-5 leading-7">
@@ -127,11 +133,10 @@ export default async function LocalAcPage(props: LocalPageProps) {
         <ContactForm initialService={serviceName} />
       </div>
 
-      <nav aria-label="אזורי שירות לניקוי מזגנים" className="mt-9 flex flex-wrap gap-4">
-        {(preview ? localAcCityLinks : publishedLocalAcLinks).filter(link => link.path !== path).map(link => (
-          <Link key={link.path} href={link.path} className="underline">ניקוי מזגנים ב{link.name}</Link>
-        ))}
-      </nav>
+      <section className="mt-9" aria-labelledby="local-ac-nearby-title">
+        <h2 id="local-ac-nearby-title" className="text-xl font-black">ניקוי מזגנים ביישובים נוספים</h2>
+        <PublishedAcCityLinks currentPath={path} preview={preview} />
+      </section>
     </article>
   );
 }
