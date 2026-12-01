@@ -26,11 +26,12 @@ export default async function AirConditionerCleaningPage() {
   const { content, media, images } = await getPublicSpecialService("air-conditioner-cleaning");
   if (content.schemaVersion !== 4) throw new Error("Invalid AC content");
   const active = isAcPriceAlignmentPreview() ? null : await getPublicActivePromotion("service", "air-conditioner-cleaning");
+  const bookingHref = bookingPreviewEnabled() ? "/booking?service=ac" : undefined;
   const contentPage = <>
-   <AirConditionerCleaningLandingPage content={content} media={media} serviceImages={images} />
+   <AirConditionerCleaningLandingPage content={content} media={media} serviceImages={images} bookingHref={bookingHref} />
 
    <PublishedAcCityLinks />
  </>;
-  const page = bookingPreviewEnabled() ? <><div className="section-container py-3"><p className="mb-2 font-bold">ניקוי מזגן עילי בהזמנה אונליין: 300 ₪ למזגן אחד, ומ־2 מזגנים 200 ₪ ליחידה באותו ביקור.</p><Link className="inline-block rounded-xl bg-sky-800 px-5 py-3 font-bold text-white" href="/booking?service=ac">הזמנת ניקוי אונליין</Link></div>{contentPage}</> : contentPage;
+  const page = bookingHref ? <><div className="section-container hidden py-3 sm:block"><p className="mb-2 font-bold">ניקוי מזגן עילי בהזמנה אונליין: 300 ₪ למזגן אחד, ומ־2 מזגנים 200 ₪ ליחידה באותו ביקור.</p><Link className="inline-block rounded-xl bg-sky-800 px-5 py-3 font-bold text-white" href={bookingHref}>הזמנת ניקוי אונליין</Link></div>{contentPage}</> : contentPage;
   return active ? <><PublicScheduledPromotion active={active} />{page}</> : page;
 }

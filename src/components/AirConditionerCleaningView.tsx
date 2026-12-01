@@ -65,7 +65,7 @@ function buildStructuredData(content: AirConditionerCleaningContent) {
   };
 }
 
-export function AirConditionerCleaningView({ content = acBaseline, media, serviceImages, preview = false, contact, phone, popup, whatsappHref, multipleUnitsHref, phoneHref }: { content?: AirConditionerCleaningContent; media?: ResolvedMedia[]; serviceImages?: SharedServiceImage[]; preview?: boolean; contact?: ReactNode; phone?: ReactNode; popup?: ReactNode; whatsappHref?: string; multipleUnitsHref?: string; phoneHref?: string }) {
+export function AirConditionerCleaningView({ content = acBaseline, media, serviceImages, preview = false, contact, phone, popup, whatsappHref, multipleUnitsHref, phoneHref, bookingHref }: { content?: AirConditionerCleaningContent; media?: ResolvedMedia[]; serviceImages?: SharedServiceImage[]; preview?: boolean; contact?: ReactNode; phone?: ReactNode; popup?: ReactNode; whatsappHref?: string; multipleUnitsHref?: string; phoneHref?: string; bookingHref?: string }) {
   const { trustItems, intentSignals, cleaningAreas, processSteps, faqs, promotion } = content;
   const hero = serviceImages ?? specialMedia(content, "hero", media);
   const includedAreas = cleaningAreas.slice(0, 3).map(area => area.title).join(", ");
@@ -372,11 +372,19 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
         aria-label="פעולות מהירות לניקוי מזגן"
         className="mobile-service-actions fixed inset-x-0 bottom-0 z-50 border-t border-white/15 bg-navy/96 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-12px_30px_rgba(8,19,31,0.22)] backdrop-blur sm:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
+        <div className={`mx-auto grid max-w-md gap-2 ${bookingHref ? "grid-cols-[1fr_1.25fr_1fr]" : "grid-cols-2"}`}>
           <a
             data-whatsapp-location="sticky" href={preview ? undefined : whatsappHref} aria-disabled={preview || undefined}
             className="flex min-h-12 items-center justify-center rounded-xl bg-[#22c55e] px-2 text-center text-xs font-black text-white focus:ring-2 focus:ring-white"
           >{content.copy.contactCta}</a>
+          {bookingHref && (
+            <Link
+              href={bookingHref}
+              className="flex min-h-12 items-center justify-center rounded-xl bg-sky-700 px-1 text-center text-xs font-black leading-4 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              הזמנת ניקוי אונליין
+            </Link>
+          )}
           <a
             href={preview ? undefined : phoneHref} aria-disabled={preview || undefined}
             className="flex min-h-12 items-center justify-center rounded-xl border border-white/25 px-2 text-center text-xs font-black text-white focus:ring-2 focus:ring-turquoise"
