@@ -35,6 +35,6 @@ export default async function AirConditionerCleaningPage() {
    </section>
    <PublishedAcCityLinks />
  </>;
-  const page = bookingPreviewEnabled() ? <><div className="section-container py-3"><Link className="inline-block rounded-xl bg-sky-800 px-5 py-3 font-bold text-white" href="/booking?service=ac">הזמנת ניקוי אונליין</Link></div>{contentPage}</> : contentPage;
+  const page = bookingPreviewEnabled() ? <><div className="section-container py-3"><p className="mb-2 font-bold">ניקוי מזגן עילי בהזמנה אונליין: 300 ₪ למזגן אחד, ומ־2 מזגנים 200 ₪ ליחידה באותו ביקור.</p><Link className="inline-block rounded-xl bg-sky-800 px-5 py-3 font-bold text-white" href="/booking?service=ac">הזמנת ניקוי אונליין</Link></div>{contentPage}</> : contentPage;
   return active ? <><PublicScheduledPromotion active={active} />{page}</> : page;
 }

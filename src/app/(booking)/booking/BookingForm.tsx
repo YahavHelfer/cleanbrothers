@@ -128,6 +128,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
     try {
       const r = await fetch("/api/booking", { method: "POST", body });
       if (!r.ok) {
+        if (r.status === 429) throw Error("התקבלו כמה בקשות ברצף. נסו שוב בעוד עשר דקות.");
         if (r.status === 409) {
           refresh((x) => x + 1);
           throw Error("המחיר או הזמינות דורשים בדיקה חוזרת. בחרו מועד מחדש.");
@@ -236,7 +237,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
               <p>ניקוי מזגנים: {options ? total + " ₪" : "טוען מחיר…"}</p>
             )}
             {ac >= 5 && ac <= 8 && !seats && <p>משך הניקוי המשוער: 3–4 שעות. נשריין עבורכם 4 שעות רצופות.</p>}
-            {ac > 8 && <p>לתיאום משך הביקור עבור 9 מזגנים ומעלה פנו לצוות.</p>}
+            {ac > 8 && <p>לתיאום ביקור עבור 9 מזגנים ומעלה <a className="underline" href="tel:0538981211">התקשרו לצוות</a>.</p>}
             {seats > 0 && <p>ניקוי ספה: הצעת מחיר לאחר בדיקה</p>}
             {!ac && !seats && "בחרו לפחות שירות אחד"}
           </div>
