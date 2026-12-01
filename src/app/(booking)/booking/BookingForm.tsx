@@ -24,6 +24,22 @@ const field =
   "block w-full rounded-xl border border-slate-300 bg-white p-3 text-slate-900";
 const button =
   "rounded-xl bg-sky-800 px-5 py-3 font-bold text-white disabled:opacity-50";
+// getRandomValues also works when testing from a phone over a local HTTP network.
+function bookingRequestId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
+    "",
+  );
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join("-");
+}
 export default function BookingForm({ sofa }: { sofa: boolean }) {
   const [ac, setAc] = useState(sofa ? 0 : 1),
     [seats, setSeats] = useState(sofa ? 3 : 0),
@@ -86,7 +102,7 @@ export default function BookingForm({ sofa }: { sofa: boolean }) {
     setError("");
     if (!keys.current.key)
       keys.current = {
-        key: crypto.randomUUID(),
+        key: bookingRequestId(),
         secret: Array.from(crypto.getRandomValues(new Uint8Array(32)), (v) =>
           v.toString(16).padStart(2, "0"),
         ).join(""),

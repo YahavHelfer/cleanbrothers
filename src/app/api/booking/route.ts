@@ -1,11 +1,20 @@
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
-import { bookingPreviewEnabled } from "@/lib/booking-preview";
+import {
+  bookingPreviewEnabled,
+  isLocalBookingLab,
+  localBookingDatabase,
+} from "@/lib/booking-preview";
 
 function database() {
   const ref = process.env.BOOKING_PREVIEW_SUPABASE_REF;
   const key = process.env.BOOKING_PREVIEW_SERVICE_KEY;
+  if (isLocalBookingLab() && key) {
+    return createClient(localBookingDatabase, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  }
   if (
     !ref ||
     !/^[a-z]{20}$/.test(ref) ||
@@ -46,8 +55,10 @@ export async function GET(request: Request) {
 }
 export async function POST(request: Request) {
   if (!bookingPreviewEnabled()) return json({}, 404);
-  if (request.headers.get("origin") !== new URL(request.url).origin)
-    return json({}, 403);
+  const expectedOrigin = isLocalBookingLab()
+    ? "http://" + request.headers.get("host")
+    : new URL(request.url).origin;
+  if (request.headers.get("origin") !== expectedOrigin) return json({}, 403);
   // Reject chunked and oversized bodies before parsing multipart data.
   const bytes = Number(request.headers.get("content-length"));
   if (!Number.isSafeInteger(bytes) || bytes < 1 || bytes > 4_000_000)
