@@ -2,11 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./booking.module.css";
 import { preparePhoto } from "./prepare-photo";
+type ArrivalSlot = { id: string; start: string; end: string };
+
 type Options = {
   cities: string[];
   single: number;
   multi: number;
-  slots: { id: string; start: string; end: string }[];
+  slots: ArrivalSlot[];
 };
 type Receipt = {
   id: string;
@@ -51,6 +53,120 @@ function PhotoPreview({file}:{file:File}) {
   },[file]);
   return url ? <img src={url} alt={"תצוגה מקדימה של "+file.name} width={84} height={64} className="h-16 w-20 rounded-lg object-cover" /> : null;
 }
+const weekdays = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
+const israelDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jerusalem", dateStyle: "short" });
+const israelTime = new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit" });
+const monthLabel = new Intl.DateTimeFormat("he-IL", { timeZone: "UTC", month: "long", year: "numeric" });
+const dateLabel = new Intl.DateTimeFormat("he-IL", { timeZone: "UTC", dateStyle: "full" });
+
+function normalizeCity(value: string) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").replace(/[\s־–-]+/g, " ").trim().toLowerCase();
+}
+
+function CityPicker({ cities, city, onChange }: { cities: string[]; city: string; onChange: (value: string) => void }) {
+  const [query, setQuery] = useState("");
+  const matching = cities.filter((name) => normalizeCity(name).includes(normalizeCity(query)));
+  const showMatches = city !== query || !city;
+  function select(name: string) {
+    setQuery(name);
+    onChange(name);
+  }
+  return (
+    <div>
+      <label className="block font-bold" htmlFor="booking-city">עיר</label>
+      <input
+        id="booking-city"
+        className={field}
+        type="search"
+        autoComplete="off"
+        placeholder="חפשו לפי שם העיר"
+        value={query}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          if (city) onChange("");
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter") return;
+          event.preventDefault();
+          if (showMatches && matching.length === 1) select(matching[0]);
+        }}
+      />
+      {showMatches && matching.length > 0 && (
+        <ul className={styles.cityResults} aria-label="ערים לבחירה">
+          {matching.map((name) => <li key={name}>
+            <button type="button" onClick={() => select(name)}>{name}</button>
+          </li>)}
+        </ul>
+      )}
+      {showMatches && cities.length > 0 && !matching.length && (
+        <p role="status" className="mt-2 text-sm">לא נמצאה עיר תואמת ברשימת אזורי השירות.</p>
+      )}
+      {city && <p role="status" className="mt-2 text-sm">העיר שנבחרה: {city}</p>}
+    </div>
+  );
+}
+
+function ArrivalCalendar({ slots, slot, onChange }: { slots: ArrivalSlot[]; slot: string; onChange: (id: string) => void }) {
+  const slotsByDay = new Map<string, ArrivalSlot[]>();
+  for (const window of slots) {
+    const day = israelDay.format(new Date(window.start));
+    const windows = slotsByDay.get(day);
+    if (windows) windows.push(window);
+    else slotsByDay.set(day, [window]);
+  }
+  const dates = [...slotsByDay.keys()].sort();
+  const firstMonth = dates[0].slice(0, 7);
+  const lastMonth = dates[dates.length - 1].slice(0, 7);
+  const [month, setMonth] = useState(firstMonth);
+  const [day, setDay] = useState("");
+  const first = new Date(month + "-01T00:00:00Z");
+  const lastDay = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+
+  function moveMonth(offset: number) {
+    setMonth(new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + offset, 1)).toISOString().slice(0, 7));
+  }
+
+  return (
+    <div className={styles.calendar}>
+      <div className={styles.calendarHeader}>
+        <button type="button" disabled={month === firstMonth} onClick={() => moveMonth(-1)} aria-label="לחודש הקודם">›</button>
+        <p role="status" className="font-bold">{monthLabel.format(first)}</p>
+        <button type="button" disabled={month === lastMonth} onClick={() => moveMonth(1)} aria-label="לחודש הבא">‹</button>
+      </div>
+      <div className={styles.monthGrid}>
+        {weekdays.map((label) => <span key={label} aria-hidden="true">{label}</span>)}
+        {Array.from({ length: first.getUTCDay() }, (_, i) => <span key={`blank-${i}`} aria-hidden="true" />)}
+        {Array.from({ length: lastDay }, (_, i) => {
+          const number = i + 1;
+          const date = `${month}-${String(number).padStart(2, "0")}`;
+          return (
+            <button
+              type="button" key={date} disabled={!slotsByDay.has(date)}
+              aria-label={dateLabel.format(new Date(date + "T00:00:00Z"))}
+              aria-pressed={day === date}
+              onClick={() => { if (day !== date) { setDay(date); onChange(""); } }}
+            >{number}</button>
+          );
+        })}
+      </div>
+      {day ? (
+        <div className="mt-4">
+          <p className="font-bold">{dateLabel.format(new Date(day + "T00:00:00Z"))}</p>
+          <ul className={styles.slotChoices} aria-label="חלונות הגעה זמינים">
+            {(slotsByDay.get(day) ?? []).map((window) => (
+              <li key={window.id}>
+                <button type="button" aria-pressed={slot === window.id} onClick={() => onChange(window.id)}>
+                  <bdi>{israelTime.format(new Date(window.start))}</bdi> עד <bdi>{israelTime.format(new Date(window.end))}</bdi>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : <p className="mt-3 text-sm">בחרו תאריך כדי לראות את חלונות ההגעה הזמינים.</p>}
+    </div>
+  );
+}
+
 export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; acOnly?: boolean }) {
   const [ac, setAc] = useState(sofa ? 0 : 1),
     [seats, setSeats] = useState(sofa ? 3 : 0),
@@ -60,6 +176,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [revision, refresh] = useState(0);
+  const [cities, setCities] = useState<string[]>([]);
   const [receipt, setReceipt] = useState<Receipt | null>(null),
     [sent, setSent] = useState(false);
   const [step,setStep] = useState(1);
@@ -98,13 +215,17 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
     )
       .then(async (r) => {
         if (!r.ok) throw Error();
-        setOptions(await r.json());
+        const nextOptions: Options = await r.json();
+        if (controller.signal.aborted) return;
+        setOptions(nextOptions);
+        setCities(nextOptions.cities);
       })
       .catch(() => {
         if (!controller.signal.aborted) setError("לא ניתן לטעון זמינות כרגע.");
       });
     return () => controller.abort();
   }, [ac, seats, city, revision]);
+  const selectedSlot = options?.slots.find((window) => window.id === slot);
   const total = options ? ac * (ac >= 2 ? options.multi : options.single) : 0;
   async function readReceipt(accept = false) {
     const f = new FormData();
@@ -130,8 +251,8 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
   }, []);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (step < 3) { if (step === 1 || slot) navigate(step + 1); return; }
-    if (busy || processing || !options || !slot) return;
+    if (step < 3) { if (step === 1 || (city && selectedSlot)) navigate(step + 1); return; }
+    if (busy || processing || !options || !city || !selectedSlot) return;
     const f = new FormData(e.currentTarget);
     setBusy(true);
     setError("");
@@ -298,51 +419,18 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
           {["ניקוי תקופתי","ריח לא נעים","סימני עובש","טפטוף","קירור חלש"].map(item=><button type="button" className={styles.tile} key={item} aria-pressed={conditions.includes(item)}
             onClick={()=>setConditions(old=>old.includes(item)?old.filter(v=>v!==item):[...old,item])}>{item}</button>)}</div></fieldset>}
           </section><section hidden={step !== 2} className="space-y-4">
-          <label className="block">
-            עיר
-            <select
-              className={field}
-              required={step===2}
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-            >
-              <option value="">בחרו עיר</option>
-              {(options?.cities ?? (city ? [city] : [])).map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            חלון הגעה מבוקש
-            <select
-              className={field}
-              required={step===2}
-              value={slot}
-              onChange={(e) => setSlot(e.target.value)}
-            >
-              <option value="">בחרו מועד</option>
-              {options?.slots.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {new Date(w.start).toLocaleString("he-IL", {
-                    timeZone: "Asia/Jerusalem",
-                    day: "numeric",
-                    month: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}{" "}
-                  עד{" "}
-                  {new Date(w.end).toLocaleTimeString("he-IL", {
-                    timeZone: "Asia/Jerusalem",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </option>
-              ))}
-            </select>
-          </label>
-          {city && options && !options.slots.length && (
-            <p role="status">אין כרגע חלון מתאים לעיר ולהרכב שבחרתם.</p>
-          )}
+          <CityPicker cities={cities} city={city} onChange={setCity} />
+          <fieldset>
+            <legend>חלון הגעה מבוקש</legend>
+            {!city && <p className="mt-2 text-sm">בחרו עיר כדי לראות את לוח הזמינות.</p>}
+            {city && !options && !error && <p role="status" className="mt-2 text-sm">טוענים זמינות…</p>}
+            {city && options && options.slots.length === 0 && (
+              <p role="status" className="mt-2 text-sm">אין כרגע חלון מתאים לעיר ולהרכב שבחרתם.</p>
+            )}
+            {city && options && options.slots.length > 0 && (
+              <ArrivalCalendar key={city + ":" + revision} slots={options.slots} slot={slot} onChange={setSlot} />
+            )}
+          </fieldset>
           </section><fieldset disabled={step !== 3} hidden={step !== 3} className="space-y-4">
           <label className="block">
             שם מלא
@@ -411,8 +499,8 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
           </label>
           </fieldset>
           <div className={styles.actions}>{step>1 && <button type="button" disabled={busy} onClick={()=>navigate(step-1)}>חזרה</button>}
-          {step<3 ? <button type="submit" className={button} disabled={step===1 ? !options || (!ac && !seats) || (acOnly && ac>8) : !slot}> {step===1 ? "לבחירת מועד" : "לפרטי ההזמנה"} ←</button> :
-          <button className={button} disabled={!options || !slot || busy || processing}>
+          {step<3 ? <button type="submit" className={button} disabled={step===1 ? !options || (!ac && !seats) || (acOnly && ac>8) : !city || !selectedSlot}> {step===1 ? "לבחירת מועד" : "לפרטי ההזמנה"} ←</button> :
+          <button className={button} disabled={!options || !city || !selectedSlot || busy || processing}>
             {busy ? "הבקשה נשלחת…" : "שליחת בקשת הזמנה"}
           </button>}</div>
         </form>
