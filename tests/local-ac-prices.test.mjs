@@ -131,7 +131,7 @@ test("old CMS copy, guide amounts and AC-only promotional offers are aligned in 
   const load = createSourceLoader();
   const { applyAcPriceRevision, isUnalignedAcOffer } = load("src/content/ac-price-revision.ts");
   const old = "מזגן עילי בכל הספק: 199 ₪. מיני מרכזי: 450 ₪, ותעלות בתוספת 250 ₪ לכל התעלות יחד.";
-  assert.equal(applyAcPriceRevision(old), "מזגן עילי ב־300 ₪ למזגן אחד, או 200 ₪ ליחידה בהזמנת שניים ומעלה באותו ביקור. מיני מרכזי החל מ־600 ₪.");
+  assert.equal(applyAcPriceRevision(old), "מזגן עילי ב־300 ₪ למזגן אחד, או 200 ₪ ליחידה בהזמנת שניים ומעלה באותו ביקור. מיני מרכזי החל מ־500 ₪.");
   assert.equal(applyAcPriceRevision("ניקוי ריפודים ב־700 ₪"), "ניקוי ריפודים ב־700 ₪");
   assert.equal(isUnalignedAcOffer({ h1: "ניקוי מזגן", currentPrice: 199 }), true);
   assert.equal(isUnalignedAcOffer({ h1: "ניקוי מזרן", currentPrice: 199 }), false);
@@ -143,7 +143,7 @@ test("old CMS copy, guide amounts and AC-only promotional offers are aligned in 
     const copy = JSON.stringify(page);
     assert.doesNotMatch(copy, /(?:199|398|450|550|700)\s*₪|250\s*₪ לכל התעלות/);
     assert.match(copy, /ב־300 ₪ למזגן אחד, או 200 ₪ ליחידה בהזמנת שניים ומעלה באותו ביקור/);
-    assert.match(copy, /החל מ־600 ₪/);
+    assert.match(copy, /החל מ־500 ₪/);
     assert.equal(page.canonical, original.canonical);
     load("src/cms/pages/model.ts").validatePageDraft(page);
   }

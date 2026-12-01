@@ -6,7 +6,7 @@ export const localAcPrices = {
   mold: { service: "ניקוי מזגן עם סימני עובש", amount: 400 },
   blower: { service: "ניקוי מאיץ וסוללה פנימית", amount: 450 },
   drainage: { service: "פתיחת סתימה וניקוי תעלת ניקוז", amount: 350 },
-  miniCentral: { service: "ניקוי מזגן מיני מרכזי", amount: 600 },
+  miniCentral: { service: "ניקוי מזגן מיני מרכזי", amount: 500 },
   drip: { service: "ניקוי משולב עם בדיקת טפטוף", amount: 350 },
 } as const;
 
