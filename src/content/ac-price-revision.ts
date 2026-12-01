@@ -9,6 +9,7 @@ const legacyBundle = /(?<!\d)(?:398|700)\s*(?:₪|ש[״"׳']?ח)(?!\d)/;
 const legacyDuct = /(?:תעל[ו]?[תה].{0,80}(?:100|150|250)|(?:100|150|250)\s*(?:₪|ש[״"׳']?ח).{0,45}תעל[ו]?[תה])/;
 
 export function alignAcPriceCopy(value: string, scope: "home" | "wall" | "mini" | "guide"): string {
+  value = value.replace(/מיני[־– -]מרכזי\s+(?:החל מ[־– -]?\s*|ב[־– -]?)?600\s*₪/g, `מיני מרכזי ${miniCentralStartingPrice}`);
   value = value.replace(/((?:מזגן עילי|מזגנים עיליים|ניקוי מזגנים)\s+)החל מ[־–-]?\s*250\s*₪/g, "$1" + wallAcStartingPrice);
   if (scope === "home") {
     return value

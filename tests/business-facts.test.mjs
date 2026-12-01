@@ -22,7 +22,7 @@ test('AC pricing does not display a fictitious regular-price discount, including
   for (const enabled of [true,false]) {
     const content = { ...acBaseline, promotion: { ...acBaseline.promotion, enabled } };
     const html = renderToStaticMarkup(createElement(AirConditionerCleaningView, { content, preview: true }));
-    for (const amount of ['600','300','200']) assert.ok(html.includes(amount));
+    for (const amount of ['500','300','200']) assert.ok(html.includes(amount));
     assert.doesNotMatch(html, /(?:199|249|250|398|700)\s*₪|לפי הספק המזגן|line-through/);
     assert.ok(!html.includes('המזגן ה־6'));
   }
@@ -30,7 +30,7 @@ test('AC pricing does not display a fictitious regular-price discount, including
 });
 test('mini-central price and separate duct cleaning derive from the validated CMS baseline', () => {
   const draft = load('src/cms/content/baseline.ts').serviceBaseline('mini-central-air-conditioner-cleaning');
-  assert.match(draft.seoDescription, /החל מ־600 ₪/);
+  assert.match(draft.seoDescription, /החל מ־500 ₪/);
   assert.doesNotMatch(draft.benefitsDescription, /(?:250|450|700) ₪/);
   assert.match(draft.benefitsDescription, /בדיקת גישה/);
   assert.ok(draft.faqs.some(faq => /כשעה וחצי עד שעתיים/.test(faq.answer)));
