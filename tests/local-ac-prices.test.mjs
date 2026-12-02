@@ -92,7 +92,11 @@ test("the attribution release candidate uses the isolated price review routes on
 test("the approved city pages are canonical, discoverable and use the shared contact affordances", async () => {
   const load = createSourceLoader({ env: { VERCEL_ENV: "production" } });
   const route = load("src/app/(site)/air-conditioner-cleaning/[city]/page.tsx");
-  const cities = ["petah-tikva", "rosh-haayin", "herzliya", "tel-aviv"];
+  const cities = [
+    "petah-tikva", "rosh-haayin", "herzliya", "tel-aviv",
+    "ramat-gan", "givatayim", "bnei-brak", "bat-yam", "holon", "ramat-hasharon",
+    "hod-hasharon", "raanana", "kfar-saba", "kiryat-ono", "rishon-lezion", "modiin-maccabim-reut",
+  ];
   const cityPaths = cities.map(city => `/air-conditioner-cleaning/${city}`);
   const siteUrl = "https://www.cleanbrothers.co.il";
   const cityLinks = load("src/content/local-ac-pilot.ts").publishedLocalAcLinks;
