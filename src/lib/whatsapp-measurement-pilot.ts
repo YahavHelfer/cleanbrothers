@@ -23,9 +23,15 @@ const miniCentralCreatives = new Set([
   "832970587188",
   "832970559246",
 ]);
+const PROPERTY_CLEANING_CAMPAIGN = "24316104947";
+const propertyCleaningCreatives = new Map([
+  ["833450102044", "before-occupancy-cleaning"],
+  ["833395742853", "after-renovation-cleaning"],
+  ["833450334937", "contractor-apartment-cleaning"],
+]);
 const maximumPilotDuration = 14 * 86400000;
 
-export type WhatsAppPilotCohort = "mini_central" | "wall_wash" | "original_ac" | "tel_aviv" | "landing_ads";
+export type WhatsAppPilotCohort = "mini_central" | "wall_wash" | "original_ac" | "tel_aviv" | "landing_ads" | "property_cleaning";
 export type WhatsAppPilotGate =
   | "campaign_not_approved"
   | "pilot_closed_or_disabled"
@@ -41,8 +47,12 @@ export function isWhatsAppPilotWindowOpen(env: Record<string, string | undefined
     return Number.isFinite(start) && new Date(start).toISOString() === setting.replace(/Z$/, ".000Z") &&
       now >= start && now < start + maximumPilotDuration;
   }
-  if (content && landingCreativeMatchesService(service, content)) {
-    const startAt = env.WHATSAPP_LANDING_ADS_PILOT_START_AT ?? "";
+  const propertyCleaning = content !== undefined && propertyCleaningCreatives.has(content) &&
+    propertyCleaningCreatives.get(content) === service;
+  if (propertyCleaning || (content && landingCreativeMatchesService(service, content))) {
+    const startAt = (propertyCleaning
+      ? env.WHATSAPP_PROPERTY_CLEANING_PILOT_START_AT
+      : env.WHATSAPP_LANDING_ADS_PILOT_START_AT) ?? "";
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(startAt)) return false;
     const start = Date.parse(startAt);
     return Number.isFinite(start) &&
@@ -74,6 +84,11 @@ function getWhatsAppPilotCohort(service: unknown, attribution: MarketingAttribut
   const campaign = attribution.utm_campaign;
   if (attribution.google_ads_campaign_id && attribution.google_ads_campaign_id !== campaign) return null;
   const content = attribution.utm_content ?? "";
+  if (campaign === PROPERTY_CLEANING_CAMPAIGN) {
+    const expectedService = propertyCleaningCreatives.get(content);
+    return expectedService && service === expectedService && attribution.landing_page === `/${expectedService}`
+      ? "property_cleaning" : null;
+  }
   if (service === MINI_CENTRAL_SERVICE) {
     return campaign === MINI_CENTRAL_CAMPAIGN && miniCentralCreatives.has(content) ? "mini_central" : null;
   }
