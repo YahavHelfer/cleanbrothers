@@ -9,6 +9,7 @@ import {
 const now = Date.parse("2026-12-01T08:00:00Z");
 const env = {
   WHATSAPP_LANDING_ADS_PILOT_START_AT: "2026-12-01T08:00:00Z",
+  WHATSAPP_MATTRESS_PILOT_START_AT: "2026-12-01T08:00:00Z",
   WHATSAPP_PROPERTY_CLEANING_PILOT_START_AT: "2026-12-01T08:00:00Z",
   WHATSAPP_MINI_CENTRAL_PILOT_START_AT: "2026-12-01T08:00:00Z",
 };
@@ -16,6 +17,7 @@ const cases = [
   ["air-conditioner-cleaning", "23984473561", ["832923789588", "832923789726", "833059095512", "832975518463"]],
   ["business-ac-cleaning", "23984473561", ["830161574376"]],
   ["sofa-cleaning", "23993295754", ["828633435253", "828633435487", "831317194280"]],
+  ["mattress-cleaning", "24321860077", ["828601551081"]],
   ["before-occupancy-cleaning", "24316104947", ["833450102044"]],
   ["after-renovation-cleaning", "24316104947", ["833395742853"]],
   ["contractor-apartment-cleaning", "24316104947", ["833450334937"]],
@@ -88,4 +90,17 @@ test("property cleaning uses an independent window and exact service, campaign a
     });
     assert.equal(result, "Synthetic");
   }
+});
+
+test("mattress tracking requires its independent window, creative and landing page", () => {
+  const service = "mattress-cleaning";
+  const campaign = "24321860077";
+  const creative = "828601551081";
+  const attribution = tagged(service, campaign, creative);
+  assert.equal(isWhatsAppPilotWindowOpen({ WHATSAPP_LANDING_ADS_PILOT_START_AT: env.WHATSAPP_LANDING_ADS_PILOT_START_AT }, now, service, creative), false);
+  assert.equal(isWhatsAppPilotWindowOpen(env, now + 14 * 86400000, service, creative), false);
+  assert.equal(getWhatsAppPilotHref(service, { ...attribution, landing_page: "/sofa-cleaning" }), null);
+  assert.equal(getWhatsAppPilotHref(service, { ...attribution, utm_campaign: "23993295754" }), null);
+  assert.equal(getWhatsAppPilotHref(service, { ...attribution, utm_content: "828633435253" }), null);
+  assert.equal(getWhatsAppPilotHref("sofa-cleaning", attribution), null);
 });
