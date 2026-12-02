@@ -23,6 +23,11 @@ const miniCentralCreatives = new Set([
   "832970587188",
   "832970559246",
 ]);
+const MATTRESS_PILOT = {
+  campaign: "24321860077",
+  creative: "828601551081",
+  service: "mattress-cleaning",
+} as const;
 const PROPERTY_CLEANING_CAMPAIGN = "24316104947";
 const propertyCleaningCreatives = new Map([
   ["833450102044", "before-occupancy-cleaning"],
@@ -31,7 +36,7 @@ const propertyCleaningCreatives = new Map([
 ]);
 const maximumPilotDuration = 14 * 86400000;
 
-export type WhatsAppPilotCohort = "mini_central" | "wall_wash" | "original_ac" | "tel_aviv" | "landing_ads" | "property_cleaning";
+export type WhatsAppPilotCohort = "mini_central" | "wall_wash" | "original_ac" | "tel_aviv" | "landing_ads" | "property_cleaning" | "mattress";
 export type WhatsAppPilotGate =
   | "campaign_not_approved"
   | "pilot_closed_or_disabled"
@@ -49,9 +54,11 @@ export function isWhatsAppPilotWindowOpen(env: Record<string, string | undefined
   }
   const propertyCleaning = content !== undefined && propertyCleaningCreatives.has(content) &&
     propertyCleaningCreatives.get(content) === service;
-  if (propertyCleaning || (content && landingCreativeMatchesService(service, content))) {
+  const mattress = service === MATTRESS_PILOT.service && content === MATTRESS_PILOT.creative;
+  if (propertyCleaning || mattress || (content && landingCreativeMatchesService(service, content))) {
     const startAt = (propertyCleaning
       ? env.WHATSAPP_PROPERTY_CLEANING_PILOT_START_AT
+      : mattress ? env.WHATSAPP_MATTRESS_PILOT_START_AT
       : env.WHATSAPP_LANDING_ADS_PILOT_START_AT) ?? "";
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(startAt)) return false;
     const start = Date.parse(startAt);
@@ -84,6 +91,10 @@ function getWhatsAppPilotCohort(service: unknown, attribution: MarketingAttribut
   const campaign = attribution.utm_campaign;
   if (attribution.google_ads_campaign_id && attribution.google_ads_campaign_id !== campaign) return null;
   const content = attribution.utm_content ?? "";
+  if (campaign === MATTRESS_PILOT.campaign) {
+    return service === MATTRESS_PILOT.service && content === MATTRESS_PILOT.creative &&
+      attribution.landing_page === `/${MATTRESS_PILOT.service}` ? "mattress" : null;
+  }
   if (campaign === PROPERTY_CLEANING_CAMPAIGN) {
     const expectedService = propertyCleaningCreatives.get(content);
     return expectedService && service === expectedService && attribution.landing_page === `/${expectedService}`
