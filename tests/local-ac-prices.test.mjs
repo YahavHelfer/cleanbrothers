@@ -46,8 +46,8 @@ test("every city agrees with the approved price matrix and keeps its own canonic
       assert.ok(copy.includes(text), text);
     }
   }
-  assert.equal(titles.size, 4);
-  assert.equal(descriptions.size, 4);
+  assert.equal(titles.size, localAcCityLinks.length);
+  assert.equal(descriptions.size, localAcCityLinks.length);
 });
 
 test("only the isolated preview redirects legacy pages and preserves city, API and asset routes", async () => {
