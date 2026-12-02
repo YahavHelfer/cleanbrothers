@@ -51,7 +51,11 @@ for (const file of pages) test(`${file.endsWith('/air-conditioner-cleaning/page.
   const original = renderToStaticMarkup(await oldPage.default());
   const current = renderToStaticMarkup(await newPage.default());
   const expected = file.endsWith('/post-renovation-cleaning/page.tsx') ? approvedPropertyCopy(original) :
-    file.endsWith('/services/page.tsx') ? approvedDuctCopy(original) : original;
+    file.endsWith('/services/page.tsx') ? approvedDuctCopy(original) :
+    file.endsWith('/contact/page.tsx') ? original.replace(
+      '<option value="after_renovation">ניקיון אחרי שיפוץ</option>',
+      '<option value="after_renovation">ניקיון אחרי שיפוץ</option><option value="contractor_apartment">ניקיון דירות מקבלן</option>',
+    ) : original;
   assert.equal(canonicalReactIds(current), canonicalReactIds(expected));
   const metadata = async page => plain(page.metadata ?? await page.generateMetadata());
   assert.deepEqual(await metadata(newPage), await metadata(oldPage));

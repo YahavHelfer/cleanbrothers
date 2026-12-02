@@ -1,3 +1,7 @@
+import { getPropertyCleaningService, propertyCleaningServices } from "../content/property-cleaning-services.ts";
+
+const [beforeOccupancy, afterRenovation, contractorApartment] = propertyCleaningServices;
+
 // Code-owned customer copy. WhatsApp messages contain no CRM reference.
 export const whatsappMessages = {
   "business-ac-cleaning": "היי, אשמח לקבל הצעת מחיר לניקוי מזגנים לעסק, למשרד או למוסד.",
@@ -7,6 +11,9 @@ export const whatsappMessages = {
   "sofa-cleaning": "היי, אשמח להצעת מחיר לניקוי ספה. היישוב שלי: ___. אשלח תמונה של הספה.",
   "mattress-cleaning": "היי, אשמח לקבל הצעת מחיר לניקוי מזרון",
   "post-renovation-cleaning": "היי, אשמח לקבל הצעת מחיר לניקיון אחרי שיפוץ",
+  [beforeOccupancy.key]: beforeOccupancy.whatsapp,
+  [afterRenovation.key]: afterRenovation.whatsapp,
+  [contractorApartment.key]: contractorApartment.whatsapp,
   "pre-occupancy-cleaning": "היי, אשמח לקבל הצעת מחיר לניקיון לפני אכלוס",
   "carpet-cleaning": "היי, אשמח לקבל הצעת מחיר לניקוי שטיח",
   "car-upholstery-cleaning": "היי, אשמח לקבל הצעת מחיר לניקוי ריפודי רכב אצלכם",
@@ -35,6 +42,8 @@ export function getWhatsAppNavigationMessage(service: WhatsAppService, attributi
 
 // Legacy CTAs and CMS messages are classified locally; their text never enters analytics.
 export function resolveWhatsAppService(pathname: string, message = ""): WhatsAppService {
+  const propertyCleaning = getPropertyCleaningService(pathname.replace(/\/$/, ""));
+  if (propertyCleaning) return propertyCleaning.key;
   if (pathname.replace(/\/$/, "") === "/business-ac-cleaning" ||
     /ניקוי מזגנים לעסק/.test(message)) return "business-ac-cleaning";
   const candidates: [RegExp, WhatsAppService][] = [

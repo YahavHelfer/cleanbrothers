@@ -18,6 +18,7 @@ const publicRoutes = [
   "/armchair-chair-cleaning", "/delicate-upholstery-cleaning",
   "/air-conditioner-cleaning", "/window-cleaning", "/post-renovation-cleaning", "/mini-central-air-conditioner-cleaning", "/privacy-policy",
   "/accessibility-statement", "/data-deletion", "/business-ac-cleaning",
+  "/before-occupancy-cleaning", "/after-renovation-cleaning", "/contractor-apartment-cleaning",
 ];
 const appDirectory = resolve(projectRoot, "src/app");
 

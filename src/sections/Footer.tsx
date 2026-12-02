@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CookiePreferencesButton } from "@/components/CookiePreferencesButton";
 import { GoogleCallTrackingNumber } from "@/components/GoogleCallTrackingNumber";
+import { propertyCleaningServices } from "@/content/property-cleaning-services";
 import { groupServiceAreas } from "@/config/service-areas";
 import { businessConfig } from "@/config/business";
 import { siteFooterBaseline, siteSettingsBaseline } from "@/cms/site/baseline";
@@ -118,7 +119,7 @@ export function Footer({ settings = siteSettingsBaseline, content = siteFooterBa
             <div className="sm:mt-4">
               <FooterLinkGroup label="שירותים">
                 <div className="grid gap-1.5 text-sm font-semibold text-white/66 sm:gap-2">
-                  {services.map((link) => (
+                  {[...services, ...propertyCleaningServices].map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}

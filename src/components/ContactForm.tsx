@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useRef, useState } from "react";
+import { propertyCleaningServices } from "@/content/property-cleaning-services";
 import { contactServiceOptions } from "@/data/site";
 import { parseContactLeadOutcome } from "@/lib/contact-lead-contract";
 import {
@@ -37,9 +38,10 @@ type ContactFormProps = {
 };
 
 export function ContactForm({ initialService = "", businessAc = false }: ContactFormProps) {
-  const propertyCleaning = initialService === "ניקיון אחרי שיפוץ ולפני אכלוס";
-  const availableServices = propertyCleaning
-    ? contactServiceOptions.filter(option => ["before_occupancy", "after_renovation"].includes(option.value))
+  const propertyCleaningHub = initialService === "ניקיון אחרי שיפוץ ולפני אכלוס";
+  const propertyCleaning = propertyCleaningServices.find(service => service.id === initialService || service.label === initialService);
+  const availableServices = propertyCleaningHub || propertyCleaning
+    ? propertyCleaningServices.map(({ id, label }) => ({ value: id, label }))
     : contactServiceOptions;
   const defaultService = contactServiceOptions.find(
     (option) => option.value === initialService || option.label === initialService,
@@ -216,8 +218,8 @@ export function ContactForm({ initialService = "", businessAc = false }: Contact
             ? "השאירו שם וטלפון לקבלת הצעת מחיר לעסק. אפשר לציין סוג עסק, מספר מזגנים וניקוי חד פעמי או תקופתי."
             : defaultService === "ניקוי מזגן מיני מרכזי"
             ? "אין צורך בתמונה כדי להשאיר פנייה. השאירו שם וטלפון ונחזור אליכם לתיאום; נבדוק יחד את הגישה למזגן ואת היקף הניקוי."
-            : propertyCleaning
-              ? "בחרו ניקיון אחרי שיפוץ או לפני אכלוס, השאירו שם וטלפון ונחזור לבירור היקף העבודה. אין חובה לצרף תמונה."
+            : propertyCleaningHub || propertyCleaning
+              ? "השאירו שם וטלפון ונחזור לבדיקת היקף העבודה והזמינות. אפשר לצרף תמונות בוואטסאפ."
               : "אפשר להשאיר פרטים כאן, אבל לקבלת הערכת מחיר מדויקת ומהירה יותר כדאי לשלוח תמונה בוואטסאפ."}
         </p>
       </div>
@@ -280,7 +282,7 @@ export function ContactForm({ initialService = "", businessAc = false }: Contact
             aria-describedby={errors.service ? "service-error" : undefined}
           >
             <option value="" disabled>
-              {propertyCleaning ? "אחרי שיפוץ או לפני אכלוס?" : "בחרו שירות"}
+              בחרו שירות
             </option>
             {availableServices.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
@@ -315,7 +317,7 @@ export function ContactForm({ initialService = "", businessAc = false }: Contact
             className="field min-h-32 resize-none"
             value={values.message}
             onChange={(event) => updateField("message", event.target.value)}
-            placeholder={businessAc ? "סוג העסק, מספר המזגנים, סוגי המערכות וניקוי חד פעמי או תקופתי" : defaultService === "ניקוי מזגן מיני מרכזי" ? "ציינו את היישוב, דגם המזגן ופרטים על פתח הגישה" : propertyCleaning ? "יישוב, גודל הנכס, מועד כניסה ומה בוצע בשיפוץ" : "כתבו בקצרה מה תרצו לנקות ומה מצב הריפוד"}
+            placeholder={businessAc ? "סוג העסק, מספר המזגנים, סוגי המערכות וניקוי חד פעמי או תקופתי" : defaultService === "ניקוי מזגן מיני מרכזי" ? "ציינו את היישוב, דגם המזגן ופרטים על פתח הגישה" : propertyCleaning ? propertyCleaning.quotePrompt : propertyCleaningHub ? "יישוב, גודל הנכס ומועד הניקיון המבוקש" : "כתבו בקצרה מה תרצו לנקות ומה מצב הריפוד"}
           />
         </label>
       </div>

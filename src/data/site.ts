@@ -1,3 +1,4 @@
+import { propertyCleaningServices } from "@/content/property-cleaning-services";
 import { businessConfig } from "@/config/business";
 import { miniCentralAirConditionerLanding as miniCentral } from "./miniCentralAirConditionerCopy";
 import { serviceImages, sofaImagePositions } from "@/data/serviceImages";
@@ -242,10 +243,7 @@ export const serviceOptions = services.map((service) => service.title);
 // serviceOptions for landing-page compatibility; the combined value is ambiguous.
 export const contactServiceOptions = serviceOptions.flatMap((label) =>
   label === "ניקיון אחרי שיפוץ ולפני אכלוס"
-    ? [
-        { value: "before_occupancy", label: "ניקיון לפני אכלוס" },
-        { value: "after_renovation", label: "ניקיון אחרי שיפוץ" },
-      ]
+    ? propertyCleaningServices.map(({ id, label }) => ({ value: id, label }))
     : [{ value: label, label }],
 );
 

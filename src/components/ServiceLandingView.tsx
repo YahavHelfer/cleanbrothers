@@ -2,6 +2,8 @@ import { ServiceHero, ServiceIntroduction } from "@/components/ServiceHero";
 import { GuideLinks } from "@/components/GuideLinks";
 import { miniCentralServiceAreas, sofaServiceAreas } from "@/config/service-areas";
 import { ServiceAreas, serviceAreasContent } from "@/sections/ServiceAreas";
+import { getPropertyCleaningService } from "@/content/property-cleaning-services";
+import type { WhatsAppService } from "@/lib/whatsapp-messages";
 import { PropertyCleaningDetails } from "@/components/PropertyCleaningDetails";
 import type { ReactNode } from "react";
 import Image from "next/image";
@@ -57,13 +59,14 @@ const serviceQuoteCopy: Record<string, { summary?: string; useIntro?: boolean; r
 };
 
 export function ServiceLandingView({
-  config, contact, phoneNumber, phoneHref, whatsappHref, jsonLd, video, preview = false,
+  config, contact, phoneNumber, phoneHref, whatsappHref, whatsappService, jsonLd, video, preview = false,
 }: {
   config: ServiceLandingConfig;
   contact: ReactNode;
   phoneNumber: ReactNode;
   phoneHref?: string;
   whatsappHref?: string;
+  whatsappService?: WhatsAppService;
   jsonLd?: ReactNode;
   video?: ReactNode;
   preview?: boolean;
@@ -72,7 +75,12 @@ export function ServiceLandingView({
   const miniCentral = config.path === "/mini-central-air-conditioner-cleaning";
   const propertyCleaning = config.path === "/post-renovation-cleaning";
   const sofaCleaning = config.path === "/sofa-cleaning";
-  const quote = serviceQuoteCopy[config.path];
+  const dedicatedPropertyService = getPropertyCleaningService(config.path);
+  const quote = dedicatedPropertyService ? {
+    useIntro: true,
+    request: `כתבו לנו את היישוב ואת פרטי הנכס. כדאי לציין ${dedicatedPropertyService.quotePrompt}.`,
+    cta: "בקשת הצעת מחיר בוואטסאפ",
+  } : serviceQuoteCopy[config.path];
   const heroSummary = quote?.useIntro ? config.intro : quote?.summary;
   const NavLink = preview ? DisabledLink : Link;
   const serviceImages = getServiceImages(config);
@@ -102,7 +110,7 @@ export function ServiceLandingView({
             </nav>}
         badge={quote && !quote.useIntro ? <p>{quote.request}</p> : undefined}
         actions={<>
-          <a data-whatsapp-location="hero" href={whatsappHref} aria-disabled={preview || undefined} className="btn-whatsapp inline-flex">
+          <a data-whatsapp-location="hero" data-whatsapp-service={whatsappService} href={whatsappHref} aria-disabled={preview || undefined} className="btn-whatsapp inline-flex">
             <Icon name="whatsapp" className="h-5 w-5" />{quote?.cta || copy?.whatsappCta || "שלחו לנו WhatsApp"}
           </a>
           <a href={phoneHref} aria-disabled={preview || undefined} className="service-call-link">
@@ -148,7 +156,7 @@ export function ServiceLandingView({
       </>}>
         {miniCentral && <p>{config.benefitsDescription}</p>}
       </ServiceIntroduction>
-      {propertyCleaning && <PropertyCleaningDetails />}
+      {propertyCleaning && <PropertyCleaningDetails preview={preview} />}
       {sofaCleaning && <section id="office-upholstery" className="section-block scroll-mt-24 theme-section-clean">
         <div className="section-container">
           <h2 className="text-2xl font-black sm:text-3xl">ניקוי ספות וריפודים לעסקים</h2>
@@ -355,10 +363,10 @@ export function ServiceLandingView({
             <p className="text-sm font-black text-turquoise-dark">{copy?.contactEyebrow || `הצעת מחיר עבור ${config.serviceName}`}</p>
             <h2 className="mt-2 text-3xl font-black leading-tight sm:text-4xl">{copy?.contactTitle || "השאירו פרטים ונחזור אליכם"}</h2>
             <p className="mt-4 text-base leading-8 theme-muted">
-              {preview ? "תצוגה מקדימה בלבד — הטופס ופעולות יצירת הקשר מושבתים." : propertyCleaning ? "בחרו בטופס ניקיון אחרי שיפוץ או לפני אכלוס. השאירו פרטים ונחזור לבירור מצב הנכס, ההיקף והמועד המבוקש." : copy?.contactDescription || "השירות כבר מסומן בטופס. הפרטים נשלחים דרך טופס האתר הקיים ישירות לצוות CleanBrothers."}
+              {preview ? "תצוגה מקדימה בלבד — הטופס ופעולות יצירת הקשר מושבתים." : propertyCleaning ? "בחרו בטופס את סוג הניקיון המתאים לנכס. השאירו פרטים ונחזור לבירור מצב הנכס, ההיקף והמועד המבוקש." : copy?.contactDescription || "השירות כבר מסומן בטופס. הפרטים נשלחים דרך טופס האתר הקיים ישירות לצוות CleanBrothers."}
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row lg:flex-col">
-              <a data-whatsapp-location="contact" href={whatsappHref} aria-disabled={preview || undefined} className="btn-primary inline-flex">{copy?.contactWhatsappCta || "שלחו תמונה ב-WhatsApp"}</a>
+              <a data-whatsapp-location="contact" data-whatsapp-service={whatsappService} href={whatsappHref} aria-disabled={preview || undefined} className="btn-primary inline-flex">{copy?.contactWhatsappCta || "שלחו תמונה ב-WhatsApp"}</a>
               <a href={phoneHref} aria-disabled={preview || undefined} className="btn-secondary inline-flex">
                 התקשרו: {phoneNumber}
               </a>
@@ -372,7 +380,7 @@ export function ServiceLandingView({
         className="mobile-service-actions fixed inset-x-0 bottom-0 z-50 border-t border-white/15 bg-navy/96 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-12px_30px_rgba(8,19,31,0.22)] backdrop-blur sm:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-3 gap-2">
-          <a data-whatsapp-location="sticky" href={whatsappHref} aria-disabled={preview || undefined} className={`flex min-h-11 items-center justify-center rounded-xl bg-[#22c55e] px-2 text-center text-xs font-black ${miniCentral ? "text-navy" : "text-white"} focus:ring-2 focus:ring-white`}>
+          <a data-whatsapp-location="sticky" data-whatsapp-service={whatsappService} href={whatsappHref} aria-disabled={preview || undefined} className={`flex min-h-11 items-center justify-center rounded-xl bg-[#22c55e] px-2 text-center text-xs font-black ${miniCentral ? "text-navy" : "text-white"} focus:ring-2 focus:ring-white`}>
             WhatsApp
           </a>
           <a href={phoneHref} aria-disabled={preview || undefined} className="flex min-h-11 items-center justify-center rounded-xl border border-white/25 px-2 text-center text-xs font-black text-white focus:ring-2 focus:ring-turquoise">

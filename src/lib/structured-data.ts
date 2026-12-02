@@ -1,5 +1,6 @@
 import { businessConfig } from "@/config/business";
-import { miniCentralServiceAreas, sofaServiceAreas } from "@/config/service-areas";
+import { getPropertyCleaningService } from "@/content/property-cleaning-services";
+import { miniCentralServiceAreas, publicServiceAreas, sofaServiceAreas } from "@/config/service-areas";
 import { siteSettingsBaseline } from "@/cms/site/baseline";
 import type { SiteSettings } from "@/cms/site/model";
 import { faqs, services } from "@/data/site";
@@ -40,7 +41,8 @@ export const serviceJsonLd = buildServiceJsonLd();
 
 export function buildPageServiceJsonLd(service: { serviceName: string; intro: string; path: string }) {
   const areas = service.path === "/mini-central-air-conditioner-cleaning" ? miniCentralServiceAreas
-    : service.path === "/sofa-cleaning" ? sofaServiceAreas : undefined;
+    : service.path === "/sofa-cleaning" ? sofaServiceAreas
+    : getPropertyCleaningService(service.path) ? publicServiceAreas : undefined;
   return {
     "@context": "https://schema.org", "@type": "Service",
     "@id": `${businessConfig.siteUrl}${service.path}#service`,

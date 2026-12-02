@@ -1,4 +1,5 @@
 import { getPublicService } from "@/cms/content/public-source";
+import { PropertyCleaningLinks } from "@/components/PropertyCleaningLinks";
 import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
 import { ServiceImageCarousel } from "@/components/ServiceImageCarousel";
@@ -13,12 +14,12 @@ import { getWhatsAppLink } from "@/lib/whatsapp";
 export const metadata = buildMetadata({
   title: "שירותי ניקיון לבית, לעסק ולרכב | CleanBrothers",
   description:
-    "שירותי ניקיון אחרי שיפוץ ולפני אכלוס, ניקוי ספות, מזרנים, שטיחים, ריפודי רכב, מזגנים וחלונות באזור המרכז מבית CleanBrothers.",
+    "ניקיון לפני אכלוס, אחרי שיפוץ ודירות מקבלן, ניקוי ספות, מזרנים, שטיחים, ריפודי רכב, מזגנים וחלונות באזור המרכז מבית CleanBrothers.",
   path: "/services",
 });
 
 export default async function ServicesPage() {
-  const rows = await Promise.all(services.map(async service => {
+  const rows = await Promise.all(services.filter(service => service.landingPath !== "/post-renovation-cleaning").map(async service => {
     const key = requireServiceKey(service.landingPath.slice(1));
     const source = key === "mini-central-air-conditioner-cleaning" ? await getPublicService(key) : null;
     return { ...service, ...(source ? { title: source.page.displayTitle, details: source.page.content.signsDescription } : {}), key, sharedImages: await getPublicServiceImages(key) };
@@ -51,6 +52,13 @@ export default async function ServicesPage() {
                 </div>
               ),
             )}
+          </div>
+
+          <div className="mb-10">
+            <PropertyCleaningLinks />
+            <Link href="/post-renovation-cleaning" className="mt-4 inline-block font-bold underline underline-offset-4">
+              השוואה בין שירותי הניקיון לדירה
+            </Link>
           </div>
 
           <div className="grid gap-5 sm:gap-7">
