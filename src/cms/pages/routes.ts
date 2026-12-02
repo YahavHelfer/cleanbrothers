@@ -1,3 +1,5 @@
+import { propertyCleaningServices } from "@/content/property-cleaning-services";
+
 // Route ownership is also enforced by the forward SQL migration. Keep the
 // application check stricter than the public dynamic segment parser.
 export const reservedPageSlugs = [
@@ -7,6 +9,7 @@ export const reservedPageSlugs = [
   "sofa-cleaning", "mattress-cleaning", "carpet-cleaning", "delicate-upholstery-cleaning",
   "car-upholstery-cleaning", "armchair-chair-cleaning", "air-conditioner-cleaning", "window-cleaning",
   "post-renovation-cleaning", "mini-central-air-conditioner-cleaning",
+  ...propertyCleaningServices.map(service => service.key),
 ] as const;
 
 export class PageSlugError extends Error {

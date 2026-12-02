@@ -1,18 +1,11 @@
-export function PropertyCleaningDetails() {
+import { PropertyCleaningLinks } from "@/components/PropertyCleaningLinks";
+
+export function PropertyCleaningDetails({ preview = false }: { preview?: boolean }) {
   return <section className="section-block theme-section-clean" aria-labelledby="property-scope-title">
     <div className="section-container">
       <p className="text-sm font-black text-turquoise-dark">מתאמים היקף ברור לפני שמתחילים</p>
       <h2 id="property-scope-title" className="mt-2 text-3xl font-black">איזה ניקיון הנכס שלכם צריך?</h2>
-      <div className="mt-6 grid gap-5 md:grid-cols-2">
-        <div className="rounded-2xl border theme-card p-6">
-          <h3 className="text-xl font-black">ניקיון אחרי שיפוץ</h3>
-          <p className="mt-3 leading-8 theme-muted">ממקדים את ההצעה באבק ובלכלוך שנותרו אחרי עבודת בעלי המקצוע, במשטחים ובאזורים שדורשים טיפול. שאריות צבע, רובה או דבק נבדקות לפי סוג החומר והמשטח; לא מבטיחים הסרה מלאה לפני הבדיקה.</p>
-        </div>
-        <div className="rounded-2xl border theme-card p-6">
-          <h3 className="text-xl font-black">ניקיון לפני אכלוס ודירה חדשה מקבלן</h3>
-          <p className="mt-3 leading-8 theme-muted">מתכננים ניקיון לדירה חדשה מקבלן או לדירה יד שנייה לפני כניסה. מציינים אם הנכס ריק, אילו אזורים נגישים ומה חשוב לנקות לפני הכנסת רהיטים וחפצים.</p>
-        </div>
-      </div>
+      <div className="mt-6"><PropertyCleaningLinks preview={preview} /></div>
       <div className="mt-5 rounded-2xl border theme-card p-6">
         <h3 className="text-xl font-black">מה מבררים בהצעת המחיר?</h3>
         <ul className="mt-3 grid list-disc gap-3 ps-5 leading-8 md:grid-cols-2">

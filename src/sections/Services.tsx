@@ -1,3 +1,4 @@
+import { PropertyCleaningLinks } from "@/components/PropertyCleaningLinks";
 import { ServiceImageCarousel } from "@/components/ServiceImageCarousel";
 import { SectionHeading } from "@/components/SectionHeading";
 import { WindowCleaningVisual } from "@/components/WindowCleaningVisual";
@@ -80,7 +81,7 @@ function ServiceAccentIcon({ title }: { title: string }) {
 }
 
 export function Services({ content = servicesContent, media = {}, preview = false }: { content?: typeof servicesContent; media?: BlockMedia; preview?: boolean } = {}) {
-  const primaryServices = content.serviceKeys.map(key => {
+  const primaryServices = content.serviceKeys.filter(key => key !== "post-renovation-cleaning").map(key => {
     const service = services.find(row => row.landingPath === `/${key}`);
     const copy = content.cards[key];
     if (!service || !copy) throw new Error("Unsupported homepage service identity");
@@ -169,6 +170,8 @@ export function Services({ content = servicesContent, media = {}, preview = fals
             </article>
           ))}
         </div>
+
+        <div className="mt-10"><PropertyCleaningLinks preview={preview} /></div>
 
         <p className="theme-glass mx-auto mt-5 max-w-3xl rounded-2xl border px-4 py-3 text-center text-sm font-bold theme-muted sm:mt-7 sm:rounded-full sm:px-5">
           {content.note}

@@ -6,6 +6,7 @@ const WebsiteChat = dynamic(() => import("@/components/WebsiteChat").then(module
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { businessConfig } from "@/config/business";
+import { getPropertyCleaningService } from "@/content/property-cleaning-services";
 import { isManagedServiceKey, serviceRegistry } from "@/content/service-registry";
 import { getWhatsAppMessage, resolveWhatsAppService } from "@/lib/whatsapp-messages";
 import { getWhatsAppLink } from "@/lib/whatsapp";
@@ -19,7 +20,9 @@ export function ContactAvatar({ pathname, chatEnabled = false }: { pathname: str
   const panel = useRef<HTMLDivElement>(null);
   const key = pathname.replace(/^\//, "");
   const managed = isManagedServiceKey(key);
-  const serviceName = managed ? serviceRegistry[key].crmName : undefined;
+  const propertyCleaning = getPropertyCleaningService(pathname);
+  const hasServiceActions = managed || Boolean(propertyCleaning);
+  const serviceName = propertyCleaning?.label ?? (managed ? serviceRegistry[key].crmName : undefined);
   const service = resolveWhatsAppService(pathname);
   const contactHref = serviceName ? `/contact?service=${encodeURIComponent(serviceName)}` : "/contact";
 
@@ -38,8 +41,8 @@ export function ContactAvatar({ pathname, chatEnabled = false }: { pathname: str
   }, [open]);
 
   return <>
-    {!managed && <a className="mobile-phone-action" href={`tel:${businessConfig.phoneDisplay.replace(/\D/g, "")}`}>התקשרו עכשיו</a>}
-    <div ref={root} className="contact-avatar" data-service-page={managed ? "true" : "false"}>
+    {!hasServiceActions && <a className="mobile-phone-action" href={`tel:${businessConfig.phoneDisplay.replace(/\D/g, "")}`}>התקשרו עכשיו</a>}
+    <div ref={root} className="contact-avatar" data-service-page={hasServiceActions ? "true" : "false"}>
       {open && <div ref={panel} tabIndex={-1} id={id} role="dialog" aria-modal="false" aria-labelledby={`${id}-title`} className="contact-avatar-panel">
         <div className="contact-avatar-heading">
           <Image src="/images/mascots/cleanbrothers-mascots.png" alt="" width={96} height={64} />
@@ -52,7 +55,7 @@ export function ContactAvatar({ pathname, chatEnabled = false }: { pathname: str
           <div hidden={chatEnabled && chat}>
           {serviceName && <p className="contact-avatar-service">{serviceName}</p>}
           <p>יש שאלה או רוצים הצעת מחיר? אפשר לשלוח לנו תמונה בוואטסאפ או להשאיר פרטים.</p>
-          <a data-whatsapp-location="floating" data-whatsapp-service={service} href={getWhatsAppLink(getWhatsAppMessage(service))}
+          <a data-whatsapp-location="floating" data-whatsapp-service={service} href={getWhatsAppLink(getWhatsAppMessage(service), pathname)}
             className="btn-whatsapp inline-flex" onClick={() => setOpen(false)}>דברו איתנו בוואטסאפ <span aria-hidden="true">↗</span></a>
           <Link className="contact-avatar-form-link" href={contactHref} onClick={() => setOpen(false)}>השאירו פרטים ונחזור אליכם</Link>
           </div>
