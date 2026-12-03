@@ -117,7 +117,8 @@ function ArrivalCalendar({ slots, slot, onChange }: { slots: ArrivalSlot[]; slot
   const dates = [...slotsByDay.keys()].sort();
   const firstMonth = dates[0].slice(0, 7);
   const lastMonth = dates[dates.length - 1].slice(0, 7);
-  const [month, setMonth] = useState(firstMonth);
+  const [chosenMonth, setMonth] = useState(firstMonth);
+  const month = chosenMonth < firstMonth ? firstMonth : chosenMonth > lastMonth ? lastMonth : chosenMonth;
   const [day, setDay] = useState("");
   const first = new Date(month + "-01T00:00:00Z");
   const lastDay = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
@@ -149,7 +150,7 @@ function ArrivalCalendar({ slots, slot, onChange }: { slots: ArrivalSlot[]; slot
           );
         })}
       </div>
-      {day ? (
+      {slotsByDay.has(day) && day.startsWith(month) ? (
         <div className="mt-4">
           <p className="font-bold">{dateLabel.format(new Date(day + "T00:00:00Z"))}</p>
           <ul className={styles.slotChoices} aria-label="חלונות הגעה זמינים">
@@ -174,6 +175,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
     [slot, setSlot] = useState("");
   const [options, setOptions] = useState<Options | null>(null),
     [error, setError] = useState(""),
+    [availabilityError, setAvailabilityError] = useState(""),
     [busy, setBusy] = useState(false),
     [revision, refresh] = useState(0);
   const [cities, setCities] = useState<string[]>([]);
@@ -185,7 +187,11 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
   const [processing,setProcessing] = useState(false);
   const [photoError,setPhotoError] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
+  const activeStep = useRef(1);
   function navigate(next: number) {
+    activeStep.current = next;
+    if (next === 2) refresh((value) => value + 1);
+    setError("");
     setStep(next);
     requestAnimationFrame(() => heading.current?.focus());
   }
@@ -207,23 +213,42 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
     const controller = new AbortController();
     setSlot("");
     setOptions(null);
-    setError("");
-    fetch(
-      "/api/booking?" +
-        new URLSearchParams({ ac: String(ac), seats: String(seats), city }),
-      { signal: controller.signal, cache: "no-store" },
-    )
-      .then(async (r) => {
+    setAvailabilityError("");
+    let loading = false;
+    const url = "/api/booking?" + new URLSearchParams({ ac: String(ac), seats: String(seats), city });
+
+    async function loadOptions() {
+      if (loading) return;
+      loading = true;
+      try {
+        const r = await fetch(url, { signal: controller.signal, cache: "no-store" });
         if (!r.ok) throw Error();
         const nextOptions: Options = await r.json();
         if (controller.signal.aborted) return;
         setOptions(nextOptions);
         setCities(nextOptions.cities);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setError("לא ניתן לטעון זמינות כרגע.");
-      });
-    return () => controller.abort();
+        setAvailabilityError("");
+      } catch {
+        if (controller.signal.aborted) return;
+        setOptions(null);
+        setAvailabilityError("לא ניתן לטעון זמינות כרגע.");
+      } finally {
+        loading = false;
+      }
+    }
+
+    function refreshCalendar() {
+      if (city && activeStep.current === 2 && document.visibilityState === "visible") void loadOptions();
+    }
+
+    void loadOptions();
+    const timer = window.setInterval(refreshCalendar, 30_000);
+    document.addEventListener("visibilitychange", refreshCalendar);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshCalendar);
+    };
   }, [ac, seats, city, revision]);
   const selectedSlot = options?.slots.find((window) => window.id === slot);
   const total = options ? ac * (ac >= 2 ? options.multi : options.single) : 0;
@@ -290,7 +315,6 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
         if (r.status === 429) throw Error("התקבלו כמה בקשות ברצף. נסו שוב בעוד עשר דקות.");
         if (r.status === 409) {
           navigate(2);
-          refresh((x) => x + 1);
           throw Error("המחיר או הזמינות דורשים בדיקה חוזרת. בחרו מועד מחדש.");
         }
         throw Error(
@@ -339,7 +363,10 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
       </h1>
       {!sent && <p className="mt-2">בוחרים מועד לניקוי בבית. הצוות יעבור על הפרטים ויאשר את הביקור.</p>}</header>
       <div className={styles.body}>
-      {error && <p role="alert">{error} {!options && !sent && <button className="underline" type="button" onClick={()=>refresh(x=>x+1)}>טעינה מחדש</button>}</p>}
+      {error && <p role="alert">{error}</p>}
+      {!sent && availabilityError && (
+        <p role="alert">{availabilityError} <button className="underline" type="button" onClick={() => refresh((value) => value + 1)}>טעינה מחדש</button></p>
+      )}
       {sent ? (
         <section className="space-y-4" aria-live="polite">
           {receipt && (
@@ -423,7 +450,10 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
           <fieldset>
             <legend>חלון הגעה מבוקש</legend>
             {!city && <p className="mt-2 text-sm">בחרו עיר כדי לראות את לוח הזמינות.</p>}
-            {city && !options && !error && <p role="status" className="mt-2 text-sm">טוענים זמינות…</p>}
+            {city && !options && !availabilityError && <p role="status" className="mt-2 text-sm">טוענים זמינות…</p>}
+            {city && options && slot && !selectedSlot && (
+              <p role="status" className="mt-2 text-sm">חלון ההגעה שבחרתם כבר אינו זמין. בחרו מועד אחר.</p>
+            )}
             {city && options && options.slots.length === 0 && (
               <p role="status" className="mt-2 text-sm">אין כרגע חלון מתאים לעיר ולהרכב שבחרתם.</p>
             )}
