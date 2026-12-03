@@ -71,7 +71,12 @@ export function isWhatsAppPilotWindowOpen(env: Record<string, string | undefined
     if (wallWash && env.WHATSAPP_ATTRIBUTION_PILOT_ENABLED !== "1") return false;
     const startAt = wallWash ? env.WHATSAPP_WALL_WASH_PILOT_START_AT : env.WHATSAPP_MINI_CENTRAL_PILOT_START_AT;
     const start = Date.parse(startAt ?? "");
-    return now >= start && now < start + maximumPilotDuration;
+    const originalEnd = start + maximumPilotDuration;
+    const extensionStart = Date.parse(env.WHATSAPP_MINI_CENTRAL_PILOT_EXTENSION_START_AT ?? "");
+    const end = !wallWash && extensionStart === originalEnd
+      ? originalEnd + maximumPilotDuration
+      : originalEnd;
+    return now >= start && now < end;
   }
   const start = Date.parse(env.WHATSAPP_ATTRIBUTION_PILOT_START_AT ?? "");
   const end = Date.parse(env.WHATSAPP_ATTRIBUTION_PILOT_END_AT ?? "");
