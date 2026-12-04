@@ -19,14 +19,15 @@ export async function GET(request: NextRequest) {
   const consent = request.cookies.get("cb_analytics_consent")?.value;
   const speculative = [request.headers.get("sec-purpose"), request.headers.get("purpose")]
     .some((header) => header && /\b(?:prefetch|prerender)\b/i.test(header));
-  const observe = request.method === "GET" && consent === "accepted" && !speculative;
+  const isNavigation = request.method === "GET" && !speculative;
+  const observe = isNavigation && consent === "accepted";
   const observation: {
     gate: WhatsAppPilotGate | null;
     cohort: WhatsAppPilotCohort | null;
     token_request: WhatsAppTokenRequestOutcome | "not_attempted";
   } = { gate: null, cohort: null, token_request: "not_attempted" };
   const message = await buildWhatsAppPilotMessage({
-    enabled: isWhatsAppPilotWindowOpen(process.env, Date.now(), service, attribution.utm_content),
+    enabled: isNavigation && isWhatsAppPilotWindowOpen(process.env, Date.now(), service, attribution.utm_content),
     service, attribution, humanMessage,
     consent,
     onGate: observe ? (gate, cohort) => {

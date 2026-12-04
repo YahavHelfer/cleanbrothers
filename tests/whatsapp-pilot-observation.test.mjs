@@ -230,9 +230,12 @@ test("preview, explicit prefetch, prerender and HEAD generate no measurement", a
     { method: "HEAD" },
   ]) {
     const testCase = harness({ response: success });
-    assert.equal((await testCase.run(input)).status, 307);
+    const response = await testCase.run(input);
+    assert.equal(response.status, 307);
+    const fallback = await harness().run({ consent: "declined" });
+    assert.equal(response.headers.get("location"), fallback.headers.get("location"));
     assert.deepEqual(testCase.logs, []);
-    assert.equal(testCase.requests.length, 1);
+    assert.deepEqual(testCase.requests, []);
   }
 });
 
