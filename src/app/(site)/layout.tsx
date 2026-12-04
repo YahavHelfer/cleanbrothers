@@ -60,8 +60,10 @@ export default async function RootLayout({
   const contactReview = isLocalAcPreview();
   const reviewLinks = [...(isAcPriceAlignmentPreview() ? acPriceReviewPages : []),
     ...localAcCityLinks.map(({ name, path }) => ({ label: name, href: path }))];
-  const chrome = await getPublicSiteChrome();
-  const globalPromotion = contactReview ? null : await getPublicActivePromotion("global", "site");
+  const [chrome, globalPromotion] = await Promise.all([
+    getPublicSiteChrome(),
+    contactReview ? null : getPublicActivePromotion("global", "site"),
+  ]);
   return (
     <html
       lang="he"

@@ -31,13 +31,16 @@ export const getPublicService = cache(async (key: SharedServiceKey) => {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store", signal: AbortSignal.timeout(8000) }) },
   });
-  const { data, error } = await (key === PILOT_KEY ? client.rpc("cms_read_published_pilot") : client.rpc("cms_read_published_service", { target_key: key }));
+  const [{ data, error }, images] = await Promise.all([
+    key === PILOT_KEY ? client.rpc("cms_read_published_pilot") : client.rpc("cms_read_published_service", { target_key: key }),
+    getPublicServiceImages(key),
+  ]);
   if (error || !data) throw new Error("Published CMS service unavailable");
   const media = data.payload.schemaVersion >= 2 ? (() => {
     requireMediaReadEnvironment();
     return resolveMediaProjection(data.media, "public");
   })() : undefined;
-  const page = withSharedServiceImages(toServiceLanding(key, data.payload, media), await getPublicServiceImages(key));
+  const page = withSharedServiceImages(toServiceLanding(key, data.payload, media), images);
   return { revisionId: parseRevisionId(data.revisionId), page: key === "mini-central-air-conditioner-cleaning" ? { ...page, content: { ...applyAcPriceRevision(page.content, "mini"),
     h1: miniCentralAirConditionerLanding.h1, metaDescription: miniCentralAirConditionerLanding.metaDescription,
     signsTitle: miniCentralAirConditionerLanding.signsTitle, signsDescription: miniCentralAirConditionerLanding.signsDescription,
@@ -96,7 +99,10 @@ export const getPublicSpecialService = cache(async (key: SpecialServiceKey) => {
   const { url, key: publishableKey } = getCmsConfig();
   const client = createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store", signal: AbortSignal.timeout(8000) }) } });
-  const { data, error } = await client.rpc("cms_read_published_service", { target_key: key });
+  const [{ data, error }, images] = await Promise.all([
+    client.rpc("cms_read_published_service", { target_key: key }),
+    getPublicServiceImages(key),
+  ]);
   if (error || !data) throw new Error("Published CMS service unavailable");
   const content = validateSpecialContent(key, data.payload);
   const publicContent = content.schemaVersion === 4 ? applyPublishedWallAcPrice(applyAcPriceRevision(content, "wall")) : content;
@@ -105,5 +111,5 @@ export const getPublicSpecialService = cache(async (key: SpecialServiceKey) => {
     h1: acBaseline.h1, seoTitle: acBaseline.seoTitle, seoDescription: acBaseline.seoDescription,
     copy: { ...publicContent.copy, signsTitle: acBaseline.copy.signsTitle, cleaningTitle: acBaseline.copy.cleaningTitle,
       processTitle: acBaseline.copy.processTitle, pricingTitle: acBaseline.copy.pricingTitle, faqTitle: acBaseline.copy.faqTitle },
-  } : publicContent, media: resolveMediaProjection(data.media, "public"), images: await getPublicServiceImages(key) };
+  } : publicContent, media: resolveMediaProjection(data.media, "public"), images };
 });

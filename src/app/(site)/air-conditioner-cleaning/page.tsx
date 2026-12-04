@@ -21,9 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 }
 export default async function AirConditionerCleaningPage() {
-  const { content, media, images } = await getPublicSpecialService("air-conditioner-cleaning");
+  const [{ content, media, images }, active] = await Promise.all([
+    getPublicSpecialService("air-conditioner-cleaning"),
+    isAcPriceAlignmentPreview() ? null : getPublicActivePromotion("service", "air-conditioner-cleaning"),
+  ]);
   if (content.schemaVersion !== 4) throw new Error("Invalid AC content");
-  const active = isAcPriceAlignmentPreview() ? null : await getPublicActivePromotion("service", "air-conditioner-cleaning");
   const bookingHref = bookingPreviewEnabled() ? "/booking?service=ac" : undefined;
   const page = <AirConditionerCleaningLandingPage content={content} media={media} serviceImages={images} bookingHref={bookingHref} />;
   return active ? <><PublicScheduledPromotion active={active} />{page}</> : page;
