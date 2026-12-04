@@ -1,0 +1,1314 @@
+{
+  "deployments": {
+    "base": "cleanbrothers-eag2gdy4y-yahavs-projects-6b5e850f.vercel.app",
+    "candidate": "cleanbrothers-pgta0t6l1-yahavs-projects-6b5e850f.vercel.app"
+  },
+  "unit": "ms",
+  "round_zero": "first observation, excluded; instance cold start unknown",
+  "samples": [
+    {
+      "round": 0,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:56:23.339331+00:00",
+      "ttfb_ms": 2584.82,
+      "total_ms": 2690.39,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 0,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:57:07.667892+00:00",
+      "ttfb_ms": 2194.33,
+      "total_ms": 2315.77,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 0,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:57:11.356920+00:00",
+      "ttfb_ms": 740.67,
+      "total_ms": 843.96,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 0,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:57:13.635505+00:00",
+      "ttfb_ms": 742.81,
+      "total_ms": 798.82,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 0,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:57:15.840745+00:00",
+      "ttfb_ms": 780.8,
+      "total_ms": 900.12,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 0,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:57:18.114421+00:00",
+      "ttfb_ms": 731.11,
+      "total_ms": 835.01,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 1,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:57:20.286033+00:00",
+      "ttfb_ms": 745.6,
+      "total_ms": 781.04,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 1,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:57:22.535761+00:00",
+      "ttfb_ms": 709.41,
+      "total_ms": 765.21,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 1,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:57:24.794971+00:00",
+      "ttfb_ms": 593.0,
+      "total_ms": 680.4,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 1,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:57:26.786943+00:00",
+      "ttfb_ms": 600.95,
+      "total_ms": 718.59,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 1,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:57:28.866946+00:00",
+      "ttfb_ms": 547.26,
+      "total_ms": 615.39,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 1,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:57:30.819836+00:00",
+      "ttfb_ms": 706.62,
+      "total_ms": 818.49,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 2,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:57:32.941142+00:00",
+      "ttfb_ms": 539.29,
+      "total_ms": 594.59,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 2,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:57:35.254104+00:00",
+      "ttfb_ms": 571.09,
+      "total_ms": 663.24,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 2,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:57:37.340675+00:00",
+      "ttfb_ms": 666.21,
+      "total_ms": 770.68,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 2,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:57:39.480394+00:00",
+      "ttfb_ms": 623.28,
+      "total_ms": 710.6,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 2,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:57:41.528792+00:00",
+      "ttfb_ms": 608.75,
+      "total_ms": 631.88,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 2,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:57:43.615846+00:00",
+      "ttfb_ms": 560.65,
+      "total_ms": 618.07,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 3,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:57:45.580922+00:00",
+      "ttfb_ms": 592.55,
+      "total_ms": 679.45,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 3,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:57:47.675302+00:00",
+      "ttfb_ms": 597.97,
+      "total_ms": 655.25,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 3,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:57:50.104850+00:00",
+      "ttfb_ms": 564.98,
+      "total_ms": 679.31,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 3,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:57:52.093224+00:00",
+      "ttfb_ms": 617.77,
+      "total_ms": 665.76,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 3,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:57:54.028949+00:00",
+      "ttfb_ms": 534.2,
+      "total_ms": 637.61,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 3,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:57:55.949336+00:00",
+      "ttfb_ms": 591.87,
+      "total_ms": 663.68,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 4,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:57:58.000481+00:00",
+      "ttfb_ms": 551.58,
+      "total_ms": 592.8,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 4,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:57:59.914965+00:00",
+      "ttfb_ms": 666.85,
+      "total_ms": 771.7,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 4,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:58:02.104146+00:00",
+      "ttfb_ms": 556.88,
+      "total_ms": 642.43,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 4,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:58:04.050507+00:00",
+      "ttfb_ms": 619.83,
+      "total_ms": 665.05,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 4,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:58:06.062050+00:00",
+      "ttfb_ms": 544.39,
+      "total_ms": 605.0,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 4,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:58:08.078488+00:00",
+      "ttfb_ms": 592.73,
+      "total_ms": 622.71,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 5,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:58:10.044089+00:00",
+      "ttfb_ms": 552.4,
+      "total_ms": 678.56,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 5,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:58:12.145681+00:00",
+      "ttfb_ms": 662.22,
+      "total_ms": 684.97,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 5,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:58:14.327603+00:00",
+      "ttfb_ms": 600.05,
+      "total_ms": 737.46,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 5,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:58:16.500822+00:00",
+      "ttfb_ms": 634.46,
+      "total_ms": 782.46,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 5,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:58:18.602388+00:00",
+      "ttfb_ms": 529.24,
+      "total_ms": 586.48,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 5,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:58:20.800251+00:00",
+      "ttfb_ms": 607.73,
+      "total_ms": 631.57,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 6,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:58:22.732847+00:00",
+      "ttfb_ms": 591.23,
+      "total_ms": 627.4,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 6,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:58:24.692618+00:00",
+      "ttfb_ms": 654.07,
+      "total_ms": 751.13,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 6,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:58:26.904276+00:00",
+      "ttfb_ms": 573.13,
+      "total_ms": 665.55,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 6,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:58:29.019024+00:00",
+      "ttfb_ms": 567.11,
+      "total_ms": 660.84,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 6,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:58:31.071228+00:00",
+      "ttfb_ms": 592.45,
+      "total_ms": 645.75,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 6,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:58:33.109761+00:00",
+      "ttfb_ms": 580.22,
+      "total_ms": 625.16,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 7,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:58:35.146759+00:00",
+      "ttfb_ms": 518.95,
+      "total_ms": 575.84,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 7,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:58:37.090638+00:00",
+      "ttfb_ms": 577.46,
+      "total_ms": 672.68,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 7,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:58:39.683187+00:00",
+      "ttfb_ms": 695.33,
+      "total_ms": 880.54,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 7,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:58:42.093457+00:00",
+      "ttfb_ms": 539.38,
+      "total_ms": 597.58,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 7,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:58:44.128139+00:00",
+      "ttfb_ms": 570.7,
+      "total_ms": 712.66,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 7,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:58:46.201393+00:00",
+      "ttfb_ms": 570.28,
+      "total_ms": 743.8,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 8,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:58:48.383203+00:00",
+      "ttfb_ms": 592.68,
+      "total_ms": 620.76,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 8,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:58:50.388617+00:00",
+      "ttfb_ms": 544.26,
+      "total_ms": 727.27,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 8,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:58:52.407958+00:00",
+      "ttfb_ms": 594.25,
+      "total_ms": 629.28,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 8,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:58:54.490266+00:00",
+      "ttfb_ms": 659.2,
+      "total_ms": 788.41,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 8,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:58:56.812847+00:00",
+      "ttfb_ms": 588.74,
+      "total_ms": 668.42,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 8,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:58:58.931011+00:00",
+      "ttfb_ms": 694.86,
+      "total_ms": 716.8,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 9,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:59:01.340213+00:00",
+      "ttfb_ms": 590.54,
+      "total_ms": 777.25,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 9,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:59:03.445540+00:00",
+      "ttfb_ms": 549.08,
+      "total_ms": 654.55,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 9,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:59:05.489673+00:00",
+      "ttfb_ms": 504.43,
+      "total_ms": 563.48,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 9,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:59:07.449045+00:00",
+      "ttfb_ms": 694.4,
+      "total_ms": 716.38,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 9,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:59:09.528022+00:00",
+      "ttfb_ms": 523.85,
+      "total_ms": 582.68,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 9,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:59:11.546098+00:00",
+      "ttfb_ms": 590.82,
+      "total_ms": 746.12,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 10,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:59:13.759129+00:00",
+      "ttfb_ms": 588.96,
+      "total_ms": 682.31,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 10,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:59:16.050883+00:00",
+      "ttfb_ms": 660.85,
+      "total_ms": 681.52,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 10,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:59:18.016605+00:00",
+      "ttfb_ms": 597.12,
+      "total_ms": 620.88,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 10,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:59:20.078704+00:00",
+      "ttfb_ms": 580.14,
+      "total_ms": 613.09,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 10,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:59:22.035153+00:00",
+      "ttfb_ms": 626.45,
+      "total_ms": 685.79,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 10,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:59:24.141145+00:00",
+      "ttfb_ms": 594.19,
+      "total_ms": 646.58,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 11,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:59:26.251671+00:00",
+      "ttfb_ms": 529.61,
+      "total_ms": 635.89,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 11,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:59:28.389231+00:00",
+      "ttfb_ms": 544.32,
+      "total_ms": 603.45,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 11,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:59:30.300396+00:00",
+      "ttfb_ms": 560.93,
+      "total_ms": 616.1,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 11,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:59:32.297344+00:00",
+      "ttfb_ms": 612.67,
+      "total_ms": 752.43,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 11,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:59:34.834253+00:00",
+      "ttfb_ms": 534.26,
+      "total_ms": 593.92,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 11,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:59:36.837894+00:00",
+      "ttfb_ms": 618.98,
+      "total_ms": 642.05,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 12,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:59:38.818242+00:00",
+      "ttfb_ms": 590.16,
+      "total_ms": 625.87,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 12,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:59:40.773046+00:00",
+      "ttfb_ms": 687.88,
+      "total_ms": 719.56,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 12,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:59:42.808293+00:00",
+      "ttfb_ms": 595.67,
+      "total_ms": 617.68,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 12,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:59:45.261592+00:00",
+      "ttfb_ms": 544.15,
+      "total_ms": 602.88,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 12,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:59:47.307139+00:00",
+      "ttfb_ms": 556.24,
+      "total_ms": 751.1,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 12,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:59:49.383616+00:00",
+      "ttfb_ms": 601.49,
+      "total_ms": 748.55,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 13,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:59:51.428928+00:00",
+      "ttfb_ms": 529.54,
+      "total_ms": 624.11,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 13,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:59:53.336009+00:00",
+      "ttfb_ms": 749.6,
+      "total_ms": 851.9,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 13,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T12:59:55.783276+00:00",
+      "ttfb_ms": 718.79,
+      "total_ms": 912.9,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 13,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T12:59:58.389343+00:00",
+      "ttfb_ms": 555.34,
+      "total_ms": 652.49,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 13,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:00:00.390074+00:00",
+      "ttfb_ms": 615.95,
+      "total_ms": 810.04,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 13,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:00:02.858594+00:00",
+      "ttfb_ms": 593.02,
+      "total_ms": 687.0,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 14,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:00:05.002312+00:00",
+      "ttfb_ms": 556.63,
+      "total_ms": 615.89,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 14,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:00:06.955726+00:00",
+      "ttfb_ms": 671.24,
+      "total_ms": 693.17,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 14,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:00:09.012583+00:00",
+      "ttfb_ms": 593.6,
+      "total_ms": 717.31,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 14,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:00:11.368412+00:00",
+      "ttfb_ms": 578.92,
+      "total_ms": 767.46,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 14,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:00:13.806924+00:00",
+      "ttfb_ms": 526.73,
+      "total_ms": 585.28,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 14,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:00:15.733600+00:00",
+      "ttfb_ms": 592.88,
+      "total_ms": 693.07,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 15,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:00:17.715365+00:00",
+      "ttfb_ms": 538.15,
+      "total_ms": 606.67,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 15,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:00:19.654836+00:00",
+      "ttfb_ms": 566.38,
+      "total_ms": 751.4,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 15,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:00:21.953527+00:00",
+      "ttfb_ms": 556.18,
+      "total_ms": 612.91,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 15,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:00:23.910001+00:00",
+      "ttfb_ms": 670.37,
+      "total_ms": 698.94,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 15,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:00:25.926092+00:00",
+      "ttfb_ms": 617.89,
+      "total_ms": 756.47,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 15,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:00:27.982536+00:00",
+      "ttfb_ms": 605.52,
+      "total_ms": 632.15,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 16,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:00:29.919797+00:00",
+      "ttfb_ms": 582.29,
+      "total_ms": 621.98,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 16,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:00:31.861528+00:00",
+      "ttfb_ms": 592.34,
+      "total_ms": 614.45,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 16,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:00:33.908956+00:00",
+      "ttfb_ms": 592.12,
+      "total_ms": 731.7,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 16,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:00:36.167295+00:00",
+      "ttfb_ms": 624.81,
+      "total_ms": 647.72,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 16,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:00:38.105855+00:00",
+      "ttfb_ms": 589.93,
+      "total_ms": 661.69,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 16,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:00:40.100864+00:00",
+      "ttfb_ms": 556.29,
+      "total_ms": 739.33,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 17,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:00:42.213227+00:00",
+      "ttfb_ms": 592.17,
+      "total_ms": 662.47,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 17,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:00:44.292357+00:00",
+      "ttfb_ms": 591.46,
+      "total_ms": 631.33,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 17,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:00:46.520334+00:00",
+      "ttfb_ms": 665.4,
+      "total_ms": 782.11,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 17,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:00:48.749733+00:00",
+      "ttfb_ms": 575.89,
+      "total_ms": 660.5,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 17,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:00:50.865875+00:00",
+      "ttfb_ms": 638.5,
+      "total_ms": 661.87,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 17,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:00:53.159501+00:00",
+      "ttfb_ms": 676.99,
+      "total_ms": 704.65,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 18,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:00:55.314428+00:00",
+      "ttfb_ms": 592.65,
+      "total_ms": 718.7,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 18,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:00:57.458317+00:00",
+      "ttfb_ms": 673.05,
+      "total_ms": 779.45,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 18,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:00:59.900417+00:00",
+      "ttfb_ms": 594.77,
+      "total_ms": 625.81,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 18,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:01:01.974022+00:00",
+      "ttfb_ms": 591.98,
+      "total_ms": 676.53,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 18,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:01:04.076018+00:00",
+      "ttfb_ms": 695.22,
+      "total_ms": 778.19,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 18,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:01:06.327761+00:00",
+      "ttfb_ms": 553.57,
+      "total_ms": 690.65,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 19,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:01:08.408451+00:00",
+      "ttfb_ms": 593.72,
+      "total_ms": 645.38,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 19,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:01:10.495234+00:00",
+      "ttfb_ms": 632.58,
+      "total_ms": 667.47,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 19,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:01:12.526661+00:00",
+      "ttfb_ms": 657.39,
+      "total_ms": 682.05,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 19,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:01:15.077235+00:00",
+      "ttfb_ms": 563.08,
+      "total_ms": 673.04,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 19,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:01:17.106718+00:00",
+      "ttfb_ms": 583.81,
+      "total_ms": 725.29,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 19,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:01:19.288618+00:00",
+      "ttfb_ms": 692.42,
+      "total_ms": 837.13,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 20,
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:01:21.647376+00:00",
+      "ttfb_ms": 591.44,
+      "total_ms": 728.42,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 20,
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:01:23.789079+00:00",
+      "ttfb_ms": 612.75,
+      "total_ms": 739.28,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 20,
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:01:25.929888+00:00",
+      "ttfb_ms": 519.98,
+      "total_ms": 586.15,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 20,
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:01:27.839299+00:00",
+      "ttfb_ms": 664.35,
+      "total_ms": 743.06,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 20,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "utc": "2026-12-04T13:01:29.875925+00:00",
+      "ttfb_ms": 593.35,
+      "total_ms": 658.01,
+      "cache": "MISS",
+      "edge": "fra1"
+    },
+    {
+      "round": 20,
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "utc": "2026-12-04T13:01:32.008593+00:00",
+      "ttfb_ms": 591.48,
+      "total_ms": 636.28,
+      "cache": "MISS",
+      "edge": "fra1"
+    }
+  ],
+  "summary": [
+    {
+      "page": "air-conditioner-cleaning",
+      "variant": "base",
+      "n": 20,
+      "median_ms": 592.835,
+      "p95_ms": 692.42
+    },
+    {
+      "page": "air-conditioner-cleaning",
+      "variant": "candidate",
+      "n": 20,
+      "median_ms": 593.165,
+      "p95_ms": 673.05
+    },
+    {
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "base",
+      "n": 20,
+      "median_ms": 588.85,
+      "p95_ms": 709.41
+    },
+    {
+      "page": "mini-central-air-conditioner-cleaning",
+      "variant": "candidate",
+      "n": 20,
+      "median_ms": 594.245,
+      "p95_ms": 694.86
+    },
+    {
+      "page": "sofa-cleaning",
+      "variant": "base",
+      "n": 20,
+      "median_ms": 592.565,
+      "p95_ms": 695.33
+    },
+    {
+      "page": "sofa-cleaning",
+      "variant": "candidate",
+      "n": 20,
+      "median_ms": 567.085,
+      "p95_ms": 617.89
+    }
+  ]
+}
