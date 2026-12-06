@@ -33,3 +33,12 @@ test("public routes publish unique price-free search and social metadata", async
     descriptions.add(metadata.description);
   }
 });
+
+test("business AC service markup identifies the service once", async () => {
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const page = createSourceLoader()("src/app/(site)/business-ac-cleaning/page.tsx");
+  const html = renderToStaticMarkup(page.default());
+  const schemas = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .map(match => JSON.parse(match[1]));
+  assert.equal(schemas.filter(schema => schema["@type"] === "Service").length, 1);
+});
