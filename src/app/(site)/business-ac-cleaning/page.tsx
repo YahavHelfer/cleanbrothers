@@ -39,8 +39,6 @@ export default function BusinessAcCleaningPage() {
           {sectors.map(sector => <div key={sector} className="rounded-2xl border border-slate-200 bg-white p-6 font-semibold text-slate-900">{sector}</div>)}
         </div>
       </section>
-      <JsonLd id="business-ac-service" data={buildPageServiceJsonLd({ path: "/business-ac-cleaning",
-        serviceName: "ניקוי מזגנים לעסקים ומוסדות", intro: "ניקוי חד-פעמי או תקופתי למזגנים במשרדים, חנויות, מסעדות ומבנים מסחריים." })} />
       <section className="rounded-3xl bg-slate-50 p-8 text-slate-900">
         <h2 className="text-2xl font-bold">ניקוי חד-פעמי או תוכנית תקופתית</h2>
         <p className="mt-4 leading-8">ניתן לתאם ניקוי נקודתי למספר מזגנים או לבקש הצעה לתוכנית ניקוי חוזרת. תדירות השירות והיקפו ייקבעו בהתאם לסוג המערכות, תנאי השימוש, הגישה והצרכים התפעוליים.</p>
