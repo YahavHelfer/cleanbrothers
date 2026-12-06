@@ -1,5 +1,6 @@
 "use client";
 
+import { sofaStartingPrice, mattressPrices } from "@/content/upholstery-prices";
 import { miniCentralStartingPrice, wallAcStartingPrice } from "@/content/local-ac-prices";
 
 import type { ReactNode } from "react";
@@ -31,30 +32,30 @@ const pricingConfig: Record<ServiceKey, ServiceConfig> = {
     options: [
       {
         label: "2 מושבים",
-        ranges: { קל: "החל מ־300 ₪", בינוני: "החל מ־300 ₪", קשה: "החל מ־300 ₪" },
+        ranges: { קל: `החל מ־${sofaStartingPrice} ₪`, בינוני: `החל מ־${sofaStartingPrice} ₪`, קשה: `החל מ־${sofaStartingPrice} ₪` },
       },
       {
         label: "3 מושבים",
-        ranges: { קל: "החל מ־300 ₪", בינוני: "החל מ־300 ₪", קשה: "החל מ־300 ₪" },
+        ranges: { קל: `החל מ־${sofaStartingPrice} ₪`, בינוני: `החל מ־${sofaStartingPrice} ₪`, קשה: `החל מ־${sofaStartingPrice} ₪` },
       },
       {
         label: "ספה פינתית",
-        ranges: { קל: "החל מ־300 ₪", בינוני: "החל מ־300 ₪", קשה: "החל מ־300 ₪" },
+        ranges: { קל: `החל מ־${sofaStartingPrice} ₪`, בינוני: `החל מ־${sofaStartingPrice} ₪`, קשה: `החל מ־${sofaStartingPrice} ₪` },
       },
       {
         label: "פינתית גדולה",
-        ranges: { קל: "החל מ־300 ₪", בינוני: "החל מ־300 ₪", קשה: "החל מ־300 ₪" },
+        ranges: { קל: `החל מ־${sofaStartingPrice} ₪`, בינוני: `החל מ־${sofaStartingPrice} ₪`, קשה: `החל מ־${sofaStartingPrice} ₪` },
       },
     ],
   },
   mattress: { label: "מזרון", icon: "mattress", options: [
-    { label: "יחיד — צד אחד", ranges: { קל: "200 ₪", בינוני: "200 ₪", קשה: "200 ₪" } },
-    { label: "יחיד — שני צדדים", ranges: { קל: "250 ₪", בינוני: "250 ₪", קשה: "250 ₪" } },
-    { label: "זוגי — צד אחד", ranges: { קל: "300 ₪", בינוני: "300 ₪", קשה: "300 ₪" } },
-    { label: "זוגי — שני צדדים", ranges: { קל: "350 ₪", בינוני: "350 ₪", קשה: "350 ₪" } },
-    { label: "מיטה וחצי — צד אחד", ranges: { קל: "250 ₪", בינוני: "250 ₪", קשה: "250 ₪" } },
-    { label: "מיטה וחצי — שני צדדים", ranges: { קל: "300 ₪", בינוני: "300 ₪", קשה: "300 ₪" } },
-    { label: "מיטת נוער — היקף לפי תמונה", ranges: { קל: "300 ₪", בינוני: "300 ₪", קשה: "300 ₪" } },
+    { label: "יחיד — צד אחד", ranges: { קל: `${mattressPrices.single.one} ₪`, בינוני: `${mattressPrices.single.one} ₪`, קשה: `${mattressPrices.single.one} ₪` } },
+    { label: "יחיד — שני צדדים", ranges: { קל: `${mattressPrices.single.both} ₪`, בינוני: `${mattressPrices.single.both} ₪`, קשה: `${mattressPrices.single.both} ₪` } },
+    { label: "זוגי — צד אחד", ranges: { קל: `${mattressPrices.double.one} ₪`, בינוני: `${mattressPrices.double.one} ₪`, קשה: `${mattressPrices.double.one} ₪` } },
+    { label: "זוגי — שני צדדים", ranges: { קל: `${mattressPrices.double.both} ₪`, בינוני: `${mattressPrices.double.both} ₪`, קשה: `${mattressPrices.double.both} ₪` } },
+    { label: "מיטה וחצי — צד אחד", ranges: { קל: `${mattressPrices.smallDouble.one} ₪`, בינוני: `${mattressPrices.smallDouble.one} ₪`, קשה: `${mattressPrices.smallDouble.one} ₪` } },
+    { label: "מיטה וחצי — שני צדדים", ranges: { קל: `${mattressPrices.smallDouble.both} ₪`, בינוני: `${mattressPrices.smallDouble.both} ₪`, קשה: `${mattressPrices.smallDouble.both} ₪` } },
+    { label: "מיטת נוער — היקף לפי תמונה", ranges: { קל: `${mattressPrices.youth} ₪`, בינוני: `${mattressPrices.youth} ₪`, קשה: `${mattressPrices.youth} ₪` } },
   ] },
   carpet: {
     label: "שטיח",

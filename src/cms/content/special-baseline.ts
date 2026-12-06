@@ -7,8 +7,8 @@ export const acBaseline: AirConditionerCleaningContent = {
   "schemaVersion": 4,
   "publicTitle": "ניקוי מזגנים",
   "h1": "ניקוי מזגנים מקצועי",
-  "seoTitle": "ניקוי מזגנים מקצועי | מחירון ושירות עד הבית | CleanBrothers",
-  "seoDescription": `ניקוי מזגנים מקצועי עד הבית. מזגן עילי ${wallAcStartingPrice}, מיני מרכזי ${miniCentralStartingPrice}. כולל מע״מ ובכפוף לבדיקה ולהיקף העבודה.`,
+  "seoTitle": "ניקוי מזגנים מקצועי עד הבית | Clean Brothers",
+  "seoDescription": "ניקוי מזגנים עיליים בבית הלקוח במרכז ובשרון. בדקו מחיר למזגן אחד או לכמה מזגנים, בחרו חלון הגעה אונליין ושלחו בקשה לאישור הצוות.",
   "copy": {
     "heroEyebrow": "ניקוי מזגנים עד הבית",
     "heroDescription": `ניקוי מזגן עילי ${wallAcStartingPrice}, כולל מע״מ ובכפוף לבדיקה ולהיקף העבודה.`,

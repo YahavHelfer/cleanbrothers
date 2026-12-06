@@ -7,7 +7,7 @@ export const miniCentralAirConditionerLanding: ServiceLandingConfig = {
   path: "/mini-central-air-conditioner-cleaning",
   serviceName: "ניקוי מזגן מיני מרכזי",
   metaTitle: "ניקוי מזגן מיני מרכזי | בדיקת התאמה ותיאום | CleanBrothers",
-  metaDescription: `ניקוי מזגן מיני מרכזי ${miniCentralStartingPrice}, כולל מע״מ ובכפוף לבדיקת גישה והיקף העבודה.`,
+  metaDescription: "ניקוי מזגן מיני מרכזי בבית, לפי מבנה המערכת והגישה למאייד ולפתחים. שלחו תמונה לבדיקת התאמה. את הצורך בניקוי תעלות בודקים בביקור.",
   eyebrow: "CleanBrothers • ניקוי מזגנים",
   h1: "ניקוי מזגן מיני מרכזי",
   intro: "טיפול באבק, בלכלוך ובריחות שמקורם במערכת. ניקוי מנוע, מאייד, פתחים ופילטרים בבית הלקוח, בהתאם למבנה המזגן ולגישה אליו.",

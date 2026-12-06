@@ -31,6 +31,8 @@ export function buildMetadata({
   path = "/",
   image,
 }: BuildMetadataArgs): Metadata {
+  title = title.replaceAll("CleanBrothers", "Clean Brothers");
+  description = description.replaceAll("CleanBrothers", "Clean Brothers");
   const url = new URL(path, businessConfig.siteUrl).toString();
 
   return {
@@ -44,7 +46,7 @@ export function buildMetadata({
       title,
       description,
       url,
-      siteName: businessConfig.name,
+      siteName: "Clean Brothers",
       locale: "he_IL",
       type: "website",
       images: image ? [image] : [

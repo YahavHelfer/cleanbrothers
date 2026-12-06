@@ -1,7 +1,7 @@
-import { acDuctPricingNotice, miniCentralStartingPrice, wallAcStartingPrice } from "./local-ac-prices";
+import { acDuctPricingNotice, miniCentralStartingPrice, wallAcMultiUnitPrice, wallAcStartingPrice } from "./local-ac-prices";
 
 export const homeAcPriceSummary = `ניקוי מזגן עילי ${wallAcStartingPrice}, ומיני מרכזי ${miniCentralStartingPrice}. כולל מע״מ ובכפוף לבדיקה.`;
-export const wallAcMultipleQuote = "בהזמנת שני מזגנים עיליים ומעלה באותו ביקור, המחיר הוא 200 ₪ לכל מזגן.";
+export const wallAcMultipleQuote = `בהזמנת שני מזגנים עיליים ומעלה באותו ביקור, המחיר הוא ${wallAcMultiUnitPrice} ₪ לכל מזגן.`;
 
 const legacyWall = /(?<!\d)(?:199|249)\s*(?:₪|ש[״"׳']?ח)(?!\d)/;
 const legacyMini = /(?<!\d)(?:450|550)\s*(?:₪|ש[״"׳']?ח)(?!\d)/;

@@ -8,7 +8,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { JsonLd } from "@/components/JsonLd";
 import { businessConfig } from "@/config/business";
 import { getLocalAcCity, isPublishedLocalAcCity, localAcBasePath } from "@/content/local-ac-pilot";
-import { wallAcStartingPrice } from "@/content/local-ac-prices";
+import { bookingPreviewEnabled } from "@/lib/booking-preview";
 import { serviceRegistry } from "@/content/service-registry";
 import { buildMetadata } from "@/lib/seo";
 import { isLocalAcPreview } from "@/lib/local-ac-preview";
@@ -42,7 +42,7 @@ export async function generateMetadata(props: LocalPageProps): Promise<Metadata>
   return {
     ...buildMetadata({
       title: `${heading} | מחיר ושירות עד הבית | CleanBrothers`,
-      description: `${city.description} ניקוי עילי ${wallAcStartingPrice}, כולל מע״מ ובכפוף לבדיקה.`,
+      description: city.description,
       path,
       image: servicePhoto,
     }),
@@ -92,7 +92,7 @@ export default async function LocalAcPage(props: LocalPageProps) {
             <a className="btn-secondary" href={`tel:${businessConfig.phoneDisplay.replace(/[^0-9+]/g, "")}`}>
               <span className="sr-only">התקשרו אלינו </span><GoogleCallTrackingNumber />
             </a>
-            <a href="#contact" className="btn-secondary">השאירו פרטים</a>
+            {bookingPreviewEnabled() ? <Link href="/booking?service=ac" prefetch={false} className="btn-secondary">הזמנה אונליין</Link> : <a href="#contact" className="btn-secondary">השאירו פרטים</a>}
           </div>}
         </div>
         <figure>

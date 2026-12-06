@@ -30,9 +30,10 @@ test('AC pricing does not display a fictitious regular-price discount, including
 });
 test('mini-central price and separate duct cleaning derive from the validated CMS baseline', () => {
   const draft = load('src/cms/content/baseline.ts').serviceBaseline('mini-central-air-conditioner-cleaning');
-  assert.match(draft.seoDescription, /החל מ־500 ₪/);
+  assert.doesNotMatch(draft.seoDescription, /₪/);
+  assert.match(draft.benefitsDescription, /החל מ־500 ₪/);
   assert.doesNotMatch(draft.benefitsDescription, /(?:250|450|700) ₪/);
   assert.match(draft.benefitsDescription, /בדיקת גישה/);
   assert.ok(draft.faqs.some(faq => /כשעה וחצי עד שעתיים/.test(faq.answer)));
-  assert.match(draft.signsDescription, /היקף ניקוי התעלות והמחיר נקבעים לאחר בדיקת גישה/);
+  assert.match(JSON.stringify(draft), /120 ₪ לתעלה/);
 });
