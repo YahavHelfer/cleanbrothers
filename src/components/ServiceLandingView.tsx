@@ -76,6 +76,7 @@ export function ServiceLandingView({
   const propertyCleaning = config.path === "/post-renovation-cleaning";
   const sofaCleaning = config.path === "/sofa-cleaning";
   const dedicatedPropertyService = getPropertyCleaningService(config.path);
+  const prioritizePropertyImage = config.path === "/after-renovation-cleaning" || config.path === "/before-occupancy-cleaning";
   const quote = dedicatedPropertyService ? {
     useIntro: true,
     request: `כתבו לנו את היישוב ואת פרטי הנכס. כדאי לציין ${dedicatedPropertyService.quotePrompt}.`,
@@ -123,7 +124,7 @@ export function ServiceLandingView({
             השאירו שם וטלפון ונחזור אליכם
           </a>}
         </>}
-        media={!miniCentral ? <div className="reveal stagger-2 relative mx-auto aspect-[4/5] w-full max-w-lg overflow-hidden rounded-[2rem] border border-white/15 bg-navy shadow-2xl">
+        media={!miniCentral ? <div className={`${prioritizePropertyImage ? "" : "reveal stagger-2 "}relative mx-auto aspect-[4/5] w-full max-w-lg overflow-hidden rounded-[2rem] border border-white/15 bg-navy shadow-2xl`}>
             <ServiceImageCarousel
               images={serviceImages}
               alt={config.imageAlt}
@@ -132,7 +133,9 @@ export function ServiceLandingView({
               imageClassName="object-cover"
               imagePosition={config.imagePosition}
               imagePositions={config.imagePositions}
-              sizes="(min-width: 1024px) 42vw, 100vw"
+              sizes={prioritizePropertyImage
+                ? "(min-width: 1024px) min(42vw, 512px), (min-width: 576px) 512px, calc(100vw - 40px)"
+                : "(min-width: 1024px) 42vw, 100vw"}
               priority
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/50 via-transparent to-transparent" />
