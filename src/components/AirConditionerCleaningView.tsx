@@ -192,7 +192,7 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
           <SectionHeading
             eyebrow={content.copy.processEyebrow}
             title={content.copy.processTitle}
-            description={content.copy.processDescription}
+            description={bookingHref ? "בהזמנה אונליין בוחרים את מספר המזגנים, רואים מחיר ובוחרים חלון הגעה. הצוות בודק את הפרטים ושולח אישור סופי. אפשר גם לתאם בוואטסאפ." : content.copy.processDescription}
           />
           <ol className="mt-6 grid gap-3 sm:mt-9 sm:grid-cols-2 lg:grid-cols-4">
             {processSteps.map((step, index) => (

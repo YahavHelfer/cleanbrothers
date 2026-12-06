@@ -1,3 +1,5 @@
+import { acDuctCleaningPrice, miniCentralStartingPrice, wallAcStartingPrice } from "./local-ac-prices";
+import { sofaStartingPrice } from "@/content/upholstery-prices";
 import { validatePageDraft, type PageDraft } from "@/cms/pages/model";
 
 // Code-owned launch content, using the same closed block schema as the CMS.
@@ -7,7 +9,7 @@ const pages: Record<string, unknown> = {
     "publicTitle": "מה ההבדל בין ניקוי מזגן עילי, מיני מרכזי וניקוי תעלות?",
     "h1": "מה ההבדל בין ניקוי מזגן עילי, מיני מרכזי וניקוי תעלות?",
     "seoTitle": "ניקוי מזגן עילי, מיני מרכזי ותעלות — מה ההבדל? | CleanBrothers",
-    "seoDescription": "מה כלול בניקוי מזגן עילי, מה כולל ניקוי מיני מרכזי ב־450 ₪ ומתי ניקוי תעלות הוא תוספת נפרדת? הסבר קצר עם מחירים כולל מע״מ.",
+    "seoDescription": "מה כלול בניקוי מזגן עילי, מה כולל ניקוי מיני מרכזי ומתי ניקוי תעלות הוא תוספת נפרדת? הסבר קצר עם מחירים כולל מע״מ.",
     "canonical": "/ac-mini-central-and-ducts",
     "blocks": [
       {
@@ -82,19 +84,19 @@ const pages: Record<string, unknown> = {
               "items": [
                 [
                   {
-                    "text": "ניקוי מזגן עילי בכל הספק עולה ",
+                    "text": "ניקוי מזגן עילי ",
                     "bold": false,
                     "emphasis": false,
                     "link": null
                   },
                   {
-                    "text": "199 ₪",
+                    "text": wallAcStartingPrice,
                     "bold": true,
                     "emphasis": false,
                     "link": null
                   },
                   {
-                    "text": " ליחידה, כולל מע״מ.",
+                    "text": ", כולל מע״מ.",
                     "bold": false,
                     "emphasis": false,
                     "link": null
@@ -145,13 +147,13 @@ const pages: Record<string, unknown> = {
               "items": [
                 [
                   {
-                    "text": "בניקוי מיני מרכזי בודקים את הגישה למערכת ומתאמים את היקף העבודה. השירות המוצע של CleanBrothers כולל ניקוי מנוע, מאייד, פתחים ופילטרים במחיר של ",
+                    "text": "בניקוי מיני מרכזי בודקים את הגישה למערכת ומתאמים את היקף העבודה. השירות המוצע של CleanBrothers כולל ניקוי מנוע, מאייד, פתחים ופילטרים, ",
                     "bold": false,
                     "emphasis": false,
                     "link": null
                   },
                   {
-                    "text": "450 ₪ כולל מע״מ",
+                    "text": miniCentralStartingPrice,
                     "bold": true,
                     "emphasis": false,
                     "link": null
@@ -205,13 +207,13 @@ const pages: Record<string, unknown> = {
                     "link": null
                   },
                   {
-                    "text": "250 ₪ לכל התעלות יחד כולל מע״מ",
+                    "text": `${acDuctCleaningPrice} ₪ לתעלה כולל מע״מ`,
                     "bold": true,
                     "emphasis": false,
                     "link": null
                   },
                   {
-                    "text": ", באמצעות מברשת ייעודית ושואב תעשייתי. מספר התעלות והיקף העבודה מסוכמים לפני התיאום.",
+                    "text": ", באמצעות מברשת ייעודית ושואב תעשייתי. מספר התעלות והיקף העבודה מסוכמים בביקור לפני תחילת הניקוי.",
                     "bold": false,
                     "emphasis": false,
                     "link": null
@@ -239,7 +241,7 @@ const pages: Record<string, unknown> = {
               "items": [
                 [
                   {
-                    "text": "דוגמה לחישוב מחיר",
+                    "text": "איך נקבע המחיר בפועל?",
                     "bold": false,
                     "emphasis": false,
                     "link": null
@@ -253,7 +255,7 @@ const pages: Record<string, unknown> = {
               "items": [
                 [
                   {
-                    "text": "אם לאחר בדיקת ההתאמה סוכם על ניקוי מערכת מיני מרכזית וכל התעלות יחד כתוספת, החישוב הוא:",
+                    "text": "במהלך הביקור בודקים אילו תעלות נגישות ואילו דורשות ניקוי.",
                     "bold": false,
                     "emphasis": false,
                     "link": null
@@ -267,7 +269,7 @@ const pages: Record<string, unknown> = {
               "items": [
                 [
                   {
-                    "text": "450 ₪ למערכת + 250 ₪ לכל התעלות יחד = 700 ₪ כולל מע״מ.",
+                    "text": "מחיר ניקוי המערכת ותוספת התעלות מוצגים בנפרד.",
                     "bold": true,
                     "emphasis": false,
                     "link": null
@@ -281,7 +283,7 @@ const pages: Record<string, unknown> = {
               "items": [
                 [
                   {
-                    "text": "התוספת היא לכל התעלות יחד, ואינה מחושבת לכל תעלה בנפרד. לפני התיאום בודקים את מספר התעלות, הגישה והיקף העבודה.",
+                    "text": "לפני תחילת העבודה מאשרים יחד את מספר התעלות ואת הסכום הכולל.",
                     "bold": false,
                     "emphasis": false,
                     "link": null
@@ -552,13 +554,13 @@ const pages: Record<string, unknown> = {
               "items": [
                 [
                   {
-                    "text": "ניקוי מזגן עילי בכל הספק: ",
+                    "text": "ניקוי מזגן עילי ",
                     "bold": false,
                     "emphasis": false,
                     "link": null
                   },
                   {
-                    "text": "199 ₪",
+                    "text": wallAcStartingPrice,
                     "bold": true,
                     "emphasis": false,
                     "link": null
@@ -578,7 +580,7 @@ const pages: Record<string, unknown> = {
                     "link": null
                   },
                   {
-                    "text": "450 ₪",
+                    "text": miniCentralStartingPrice,
                     "bold": true,
                     "emphasis": false,
                     "link": null
@@ -598,7 +600,7 @@ const pages: Record<string, unknown> = {
                     "link": null
                   },
                   {
-                    "text": "250 ₪ לכל התעלות יחד",
+                    "text": `${acDuctCleaningPrice} ₪ לתעלה`,
                     "bold": true,
                     "emphasis": false,
                     "link": null
@@ -1470,7 +1472,7 @@ const pages: Record<string, unknown> = {
     "publicTitle": "כמה עולה ניקוי ספה ומה משפיע על המחיר?",
     "h1": "כמה עולה ניקוי ספה ומה משפיע על המחיר?",
     "seoTitle": "כמה עולה ניקוי ספה ומה משפיע על המחיר? | CleanBrothers",
-    "seoDescription": "ניקוי ספת בד מתחיל ב־300 ₪ כולל מע״מ. כך בודקים מה כלול בהצעה ואילו תמונות לשלוח כדי לקבל מחיר לספה שלכם.",
+    "seoDescription": "מה משפיע על מחיר ניקוי הספה שלכם? בדקו איך סוג הבד, מספר המושבים והכריות משפיעים על ההצעה ואילו תמונות לשלוח לתמחור.",
     "canonical": "/sofa-cleaning-price",
     "blocks": [
       {
@@ -1482,7 +1484,7 @@ const pages: Record<string, unknown> = {
         "payload": {
           "eyebrow": "מדריכי CleanBrothers",
           "title": "כמה עולה ניקוי ספה ומה משפיע על המחיר?",
-          "description": "ניקוי ספת בד מתחיל ב־300 ₪ כולל מע״מ. כך בודקים מה כלול בהצעה ואילו תמונות לשלוח כדי לקבל מחיר לספה שלכם.",
+          "description": "מה משפיע על מחיר ניקוי הספה שלכם? בדקו איך סוג הבד, מספר המושבים והכריות משפיעים על ההצעה ואילו תמונות לשלוח לתמחור.",
           "cta": null,
           "mediaAlt": null
         },
@@ -1517,7 +1519,7 @@ const pages: Record<string, unknown> = {
               "items": [
                 [
                   {
-                    "text": "ב־CleanBrothers ניקוי ספת בד מתחיל ב־300 ₪ כולל מע״מ. ספרו לנו כמה מושבים יש בספה ואם יש שזלונג, הדום או כריות נפרדות. שתי ספות שמוגדרות כשלושה מושבים יכולות להיות שונות מאוד בגודל ובשטח הריפוד.",
+                    "text": `ב־CleanBrothers ניקוי ספת בד מתחיל ב־${sofaStartingPrice} ₪ כולל מע״מ. ספרו לנו כמה מושבים יש בספה ואם יש שזלונג, הדום או כריות נפרדות. שתי ספות שמוגדרות כשלושה מושבים יכולות להיות שונות מאוד בגודל ובשטח הריפוד.`,
                     "bold": false,
                     "emphasis": false,
                     "link": null

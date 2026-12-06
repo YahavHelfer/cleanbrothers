@@ -17,30 +17,12 @@ export function buildServiceLandingMetadata(
   config: ServiceLandingConfig,
 ): Metadata {
   const primaryImage = getPrimaryServiceImage(config);
-  const base = buildMetadata({
+  return buildMetadata({
     title: config.metaTitle,
     description: config.metaDescription,
     path: config.path,
+    image: primaryImage ? { url: primaryImage, alt: config.imageAlt } : undefined,
   });
-
-  return {
-    ...base,
-    openGraph: {
-      title: config.metaTitle,
-      description: config.metaDescription,
-      url: `${businessConfig.siteUrl}${config.path}`,
-      siteName: businessConfig.name,
-      locale: "he_IL",
-      type: "website",
-      images: primaryImage ? [{ url: primaryImage, alt: config.imageAlt }] : base.openGraph?.images,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: config.metaTitle,
-      description: config.metaDescription,
-      images: primaryImage ? [primaryImage] : ["/images/logo/cleanbrothers-logo.png"],
-    },
-  };
 }
 
 export function ServiceLandingPage({ config, crmServiceName = config.serviceName }: {

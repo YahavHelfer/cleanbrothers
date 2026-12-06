@@ -58,5 +58,16 @@ for (const file of pages) test(`${file.endsWith('/air-conditioner-cleaning/page.
     ) : original;
   assert.equal(canonicalReactIds(current), canonicalReactIds(expected));
   const metadata = async page => plain(page.metadata ?? await page.generateMetadata());
-  assert.deepEqual(await metadata(newPage), await metadata(oldPage));
+  const expectedMetadata = await metadata(oldPage);
+  for (const fields of [expectedMetadata, expectedMetadata.openGraph, expectedMetadata.twitter]) {
+    if (!fields) continue;
+    for (const key of ["title", "description", "siteName"]) {
+      if (typeof fields[key] === "string") fields[key] = fields[key].replaceAll("CleanBrothers", "Clean Brothers");
+    }
+    if (file.endsWith("/contact/page.tsx")) {
+      fields.title = "יצירת קשר והצעות מחיר לשירותי ניקיון | Clean Brothers";
+      fields.description = "רוצים לתאם ניקוי או לברר מחיר? שלחו פרטים ותמונות בוואטסאפ, התקשרו לצוות או השאירו פנייה לגבי השירות באזורכם.";
+    }
+  }
+  assert.deepEqual(await metadata(newPage), expectedMetadata);
 });

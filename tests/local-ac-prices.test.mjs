@@ -19,9 +19,9 @@ test("every city agrees with the approved price matrix and keeps its own canonic
     const metadata = await route.generateMetadata(props);
     assert.equal(metadata.alternates.canonical, `https://www.cleanbrothers.co.il${path}`);
     assert.deepEqual(plain(metadata.robots), { index: false, follow: false });
-    assert.match(metadata.description, /ב־300 ₪ למזגן אחד, או 200 ₪ ליחידה בהזמנת שניים ומעלה באותו ביקור/);
+    assert.doesNotMatch(metadata.description, /₪/);
     const heading = `ניקוי מזגנים ב${name}`;
-    assert.equal(metadata.title, `${heading} | מחיר ושירות עד הבית | CleanBrothers`);
+    assert.equal(metadata.title, `${heading} | מחיר ושירות עד הבית | Clean Brothers`);
     assert.ok(metadata.description.startsWith(`${heading}.`));
     assert.equal(metadata.openGraph.title, metadata.title);
     assert.equal(metadata.openGraph.description, metadata.description);
@@ -40,9 +40,9 @@ test("every city agrees with the approved price matrix and keeps its own canonic
     }
     const visibleCopy = nodes.flatMap(x => [x.props.children].flat(Infinity).filter(value => typeof value === "string"));
     assert.doesNotMatch(visibleCopy.join(" "), /ב־300 ₪ למזגן אחד/);
-    const copy = visibleCopy.join(" ") + JSON.stringify(metadata);
+    const copy = cards + visibleCopy.join(" ") + JSON.stringify(metadata);
     assert.doesNotMatch(copy, /(?:^|[^\d])(199|398)(?!\d)|הנחת כמות|תוספת חניה|מינימום הזמנה/);
-    for (const text of ["כולל מע״מ", "בכפוף לבדיקה", "ניקוי בסיסי", "ניקוי עמוק", "טיפול בבעיה ספציפית"]) {
+    for (const text of ["כולל מע״מ", "הצוות יאשר", "ניקוי בסיסי", "ניקוי עמוק", "טיפול בבעיה ספציפית"]) {
       assert.ok(copy.includes(text), text);
     }
   }
