@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { heroAvifSrcSet } from "@/cms/media/hero-variants";
 
 type ImageWithFallbackProps = {
   src?: string;
@@ -30,6 +31,9 @@ export function ImageWithFallback({
 }: ImageWithFallbackProps) {
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [useOriginal, setUseOriginal] = useState(false);
+  const heroSources = src && !useOriginal && (priority || preload || fetchPriority === "high")
+    ? heroAvifSrcSet(src) : undefined;
   const shouldShowImage = Boolean(src) && !hasError;
 
   return (
@@ -41,7 +45,13 @@ export function ImageWithFallback({
         }`}
       />
 
-      {shouldShowImage ? (
+      {shouldShowImage ? heroSources ? (
+        <picture>
+          <source type="image/avif" srcSet={heroSources} sizes={sizes} />
+          <Image src={src as string} alt={alt} fill unoptimized loading="eager" fetchPriority="high"
+            className={imageClassName} onLoad={() => setIsLoaded(true)} onError={() => setUseOriginal(true)} />
+        </picture>
+      ) : (
         <Image
           src={src as string}
           unoptimized={src?.startsWith("/admin/media/file/") || src?.startsWith("/cms-media/")}
