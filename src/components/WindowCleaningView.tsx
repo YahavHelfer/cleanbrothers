@@ -1,3 +1,4 @@
+import { heroAvifSrcSet } from "@/cms/media/hero-variants";
 import { ServiceAreas, serviceAreasContent } from "@/sections/ServiceAreas";
 import { ServiceHero, ServiceIntroduction } from "@/components/ServiceHero";
 import type { SharedServiceImage } from "@/cms/service-images/model";
@@ -30,7 +31,9 @@ const breadcrumbJsonLd = {
 
 export function WindowCleaningView({ content = windowBaseline, media, serviceImages, preview = false, contact, phone, whatsappHref, phoneHref }: {content?: WindowCleaningContent; media?: ResolvedMedia[]; serviceImages?: SharedServiceImage[]; preview?: boolean; contact?: ReactNode; phone?: ReactNode; popup?: ReactNode; whatsappHref?: string; multipleUnitsHref?: string; phoneHref?: string}) {
  const { includedItems, propertyTypes, process, faqs } = content;
- const hero = serviceImages ?? specialMedia(content, "hero", media);
+ const hero = (serviceImages ?? specialMedia(content, "hero", media))[0];
+ const heroSizes = "(min-width: 1024px) 42vw, (min-width: 640px) 576px, 100vw";
+ const heroSources = hero && heroAvifSrcSet(hero.src);
 const serviceJsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
@@ -64,7 +67,22 @@ const serviceJsonLd = {
           <a href="#contact-form" className="service-callback-link">השאירו שם וטלפון ונחזור אליכם</a>
         </>}
         media={<div className="reveal stagger-2 mx-auto w-full max-w-xl">
-              {hero.length ? <Image unoptimized={hero[0].src.startsWith("/admin/media/file/") || hero[0].src.startsWith("/cms-media/")} src={hero[0].src} alt={hero[0].alt} width={900} height={900} className={`h-full w-full object-cover ${serviceImages?.[0]?.position || "object-center"}`} /> : <WindowCleaningVisual />}
+              {hero ? (
+                <picture>
+                  {heroSources && <source type="image/avif" srcSet={heroSources} sizes={heroSizes} />}
+                  <Image
+                    unoptimized={hero.src.startsWith("/admin/media/file/") || hero.src.startsWith("/cms-media/")}
+                    src={hero.src}
+                    alt={hero.alt}
+                    width={900}
+                    height={900}
+                    sizes={heroSizes}
+                    loading="eager"
+                    fetchPriority="high"
+                    className={`h-full w-full object-cover ${serviceImages?.[0]?.position || "object-center"}`}
+                  />
+                </picture>
+              ) : <WindowCleaningVisual />}
             </div>}
       />
       <ServiceIntroduction text={content.copy.heroDescription} />
