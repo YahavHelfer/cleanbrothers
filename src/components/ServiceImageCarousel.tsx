@@ -28,7 +28,6 @@ type ServiceImageCarouselProps = {
   sizes?: string;
   priority?: boolean;
   preload?: boolean;
-  responsive?: boolean;
 };
 
 export function ServiceImageCarousel({
@@ -45,7 +44,6 @@ export function ServiceImageCarousel({
   sizes = "100vw",
   priority = false,
   preload = false,
-  responsive = false,
 }: ServiceImageCarouselProps) {
   const resolvedImages = useMemo(
     () => getServiceImages({ image: src, images }),
@@ -144,7 +142,6 @@ export function ServiceImageCarousel({
   if (!hasMultipleImages) {
     return (
       <ImageWithFallback
-        responsive={responsive}
         src={activeImage}
         alt={(activeImage && imageAlts?.[activeImage]) || alt}
         fallbackLabel={fallbackLabel}
@@ -182,7 +179,6 @@ export function ServiceImageCarousel({
     >
       <ImageWithFallback
         key={activeImage}
-        responsive={responsive}
         src={activeImage}
         alt={imageAlts?.[activeImage] || `${alt}, תמונה ${safeIndex + 1} מתוך ${imageCount}`}
         fallbackLabel={fallbackLabel}

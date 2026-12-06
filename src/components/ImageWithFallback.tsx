@@ -15,7 +15,6 @@ type ImageWithFallbackProps = {
   preload?: boolean;
   sizes?: string;
   fetchPriority?: "high";
-  responsive?: boolean;
 };
 
 export function ImageWithFallback({
@@ -29,13 +28,11 @@ export function ImageWithFallback({
   preload = false,
   sizes = "100vw",
   fetchPriority,
-  responsive = false,
 }: ImageWithFallbackProps) {
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [useOriginal, setUseOriginal] = useState(false);
-  const eager = priority || preload || fetchPriority === "high";
-  const heroSources = src && !useOriginal && (eager || responsive)
+  const heroSources = src && !useOriginal && (priority || preload || fetchPriority === "high")
     ? heroAvifSrcSet(src) : undefined;
   const shouldShowImage = Boolean(src) && !hasError;
 
@@ -51,8 +48,7 @@ export function ImageWithFallback({
       {shouldShowImage ? heroSources ? (
         <picture>
           <source type="image/avif" srcSet={heroSources} sizes={sizes} />
-          <Image src={src as string} alt={alt} fill unoptimized
-            loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined}
+          <Image src={src as string} alt={alt} fill unoptimized loading="eager" fetchPriority="high"
             className={imageClassName} onLoad={() => setIsLoaded(true)} onError={() => setUseOriginal(true)} />
         </picture>
       ) : (

@@ -124,7 +124,6 @@ export function Services({ content = servicesContent, media = {}, preview = fals
                   </div>
                 ) : (
                   <ServiceImageCarousel
-                    responsive
                     images={service.images}
                     imageAlts={service.imageAlts}
                     alt={service.title}
