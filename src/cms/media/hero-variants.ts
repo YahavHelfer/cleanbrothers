@@ -1,5 +1,6 @@
 const variants = {
   "72ae28c1-7be4-4e1a-b7db-53fc0e5d14f7": { file: "carpet", largeWidth: 1100 },
+  "dd1c2065-b584-4421-b403-7ca5a68cf278": { file: "ac", largeWidth: 1086 },
 } as const;
 
 function heroVariant(id: string) {
