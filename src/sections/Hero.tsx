@@ -9,6 +9,7 @@ const trustChips = [
 ];
 
 const mascotAlt = "איור של צוות CleanBrothers";
+const reservistCertificate = "/images/reservist-owned-certificate.webp";
 
 export const heroContent = {
   eyebrow: "CleanBrothers • שירותי ניקיון מקצועיים",
@@ -37,6 +38,16 @@ export function Hero({ content = heroContent, preview = false }: {
             {preview ? <span className="btn-secondary inline-flex" aria-disabled="true">{content.secondaryLabel}</span> :
               <Link href="/services" className="btn-secondary inline-flex">{content.secondaryLabel}</Link>}
           </div>
+          <a href={reservistCertificate} target="_blank" rel="noopener"
+            aria-label="עסק בבעלות מילואימניקים, לצפייה בתעודה בחלון חדש"
+            className="mt-4 inline-flex max-w-full items-center gap-3 rounded-2xl border border-[var(--turquoise-dark)] bg-[var(--surface-soft)] p-2 pe-4 text-[var(--foreground)]">
+            <Image src={reservistCertificate} alt="" width={595} height={842} sizes="48px"
+              className="h-auto w-12 shrink-0 rounded-md" />
+            <span className="flex flex-col gap-0.5">
+              <strong className="text-sm font-extrabold sm:text-base">עסק בבעלות מילואימניקים</strong>
+              <span className="text-sm text-[var(--turquoise-dark)] underline underline-offset-4">לצפייה בתעודה</span>
+            </span>
+          </a>
           <ul className="hero-trust">{content.trustChips.map(item => <li key={item}><span aria-hidden="true">✓</span>{item}</li>)}</ul>
         </div>
         <div className="hero-art">
