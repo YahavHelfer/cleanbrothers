@@ -157,7 +157,11 @@ export function ServiceLandingView({
               ))}
             </div>}
       </>}>
-        {miniCentral && <p>{config.benefitsDescription}</p>}
+        {miniCentral && <>
+          <p>{config.benefitsDescription}</p>
+          <p><a href="#duct-cleaning" className="font-bold underline underline-offset-4">מה כוללת בדיקת תעלות המיזוג?</a></p>
+        </>}
+        {sofaCleaning && !preview && <p>רוצים לבדוק מה משפיע על המחיר לפני ששולחים תמונה? ראו את <Link href="/sofa-cleaning-price" prefetch={false} className="font-bold underline underline-offset-4">מדריך המחיר לניקוי ספות</Link>.</p>}
       </ServiceIntroduction>
       {propertyCleaning && <PropertyCleaningDetails preview={preview} />}
       {sofaCleaning && <section id="office-upholstery" className="section-block scroll-mt-24 theme-section-clean">
@@ -209,6 +213,9 @@ export function ServiceLandingView({
                 </p>
                 <p className="mt-3 leading-7 theme-muted">
                   במהלך הביקור נבדוק את החלקים הנגישים ונראה אם יש צורך בניקוי ואם ניתן לבצע אותו. אם נמליץ על ניקוי, נאשר איתכם את מספר התעלות ואת המחיר הכולל לפני שמתחילים.
+                </p>
+                <p className="mt-3 leading-7 theme-muted">
+                  בבקשה להצעת מחיר, ציינו בכמה חדרים יש פתחי מיזוג ובאילו מהם שמתם לב ללכלוך. צרפו צילום של פתח אחד ושל פתח הגישה ליחידה, אם הוא גלוי. כך נוכל להבין מראש מה נדרש לבדוק בביקור.
                 </p>
               </div>
               <div className="rounded-2xl border border-turquoise/25 bg-turquoise/[0.08] p-4 sm:p-5">
