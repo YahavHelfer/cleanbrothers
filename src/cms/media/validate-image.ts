@@ -178,6 +178,7 @@ export async function validateImage(
     // No keepMetadata/withMetadata: EXIF/GPS/XMP/IPTC/ICC and comments are discarded.
     const { data, info } = await sharp(input, options)
       .autoOrient()
+      .resize({ width: 1920, height: 1920, fit: "inside", withoutEnlargement: true })
       .toColourspace("srgb")
       .webp({ quality: 90, effort: 4 })
       .timeout({ seconds: 5 })

@@ -282,6 +282,13 @@ test("hashes describe normalized bytes, deterministic without collapsing logical
     a.contentHash,
   );
 });
+test("published media fits a 1920px box and preserves portrait proportions", async () => {
+  const input = await sharp({ create: { width: 1200, height: 2400, channels: 3, background: "#159a92" } }).jpeg().toBuffer();
+  const result = await validateImage(input, "portrait.jpg", "image/jpeg");
+  const meta = await sharp(result.bytes).metadata();
+  assert.deepEqual([result.width, result.height, meta.width, meta.height], [960, 1920, 960, 1920]);
+});
+
 test("legacy pilot import records the existing exact physical bytes without copying", async () => {
   const b = readFileSync(
     "public/images/services/delicate-upholstery-cleaning.jpeg",
