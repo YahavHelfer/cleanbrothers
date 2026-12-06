@@ -973,3 +973,33 @@ test("multi-service Preview media retains every environment and strict allowlist
   assert.throws(()=>media.requireCloudMediaEnvironment());
  }
 });
+
+test("responsive hero variants require a currently published and readable media version", async () => {
+  const id = "72ae28c1-7be4-4e1a-b7db-53fc0e5d14f7";
+  let published = true;
+  let readable = true;
+  const route = createSourceLoader({ env: cloudEnv, mocks: {
+    "@supabase/supabase-js": { createClient: () => ({ rpc: async () => ({
+      data: published ? { id, serviceKeys: ["carpet-cleaning"] } : null, error: null,
+    }) }) },
+    "@/cms/content/environment": { usesCmsSource: key => key === "carpet-cleaning" },
+    "@/cms/media/repository": {
+      mediaVersionReadable: () => readable,
+      mediaBytes: async () => {
+        if (!readable) throw new Error("Unavailable");
+        return { bytes: Buffer.from("original") };
+      },
+    },
+  } })("src/app/cms-media/[id]/route.ts");
+  const get = (query = "") => route.GET(new Request(previewOrigin + "/cms-media/" + id + query),
+    { params: Promise.resolve({ id }) });
+  const mobile = await get("?hero=780");
+  assert.equal(mobile.headers.get("content-type"), "image/avif");
+  assert.equal((await sharp(Buffer.from(await mobile.arrayBuffer())).metadata()).width, 780);
+  assert.equal(await (await get()).text(), "original");
+  published = false;
+  assert.equal((await get("?hero=780")).status, 404);
+  published = true;
+  readable = false;
+  assert.equal((await get("?hero=780")).status, 404);
+});

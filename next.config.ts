@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { acPriceReviewPages, isAcPriceAlignmentPreview, isLocalAcPreview } from "./src/lib/local-ac-preview";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: { "/cms-media/\\[id\\]": ["./src/cms/media/hero-avif-files/*.avif"] },
   images: { qualities: [75, 90] },
   // Review deployments must never compete with the canonical public website.
   headers() {
