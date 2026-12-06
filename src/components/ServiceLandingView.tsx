@@ -265,6 +265,7 @@ export function ServiceLandingView({
             </ul>
           </div>
           <ServiceImageCarousel
+            responsive={config.path === "/carpet-cleaning"}
             images={serviceImages}
             alt={`צילום של ${config.serviceName} על ידי CleanBrothers`}
             imageAlts={config.mediaPresentation?.benefitAlts}
