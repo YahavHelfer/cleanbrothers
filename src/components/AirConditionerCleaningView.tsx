@@ -116,8 +116,10 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
         <ul className="service-intro-trust">{trustItems.map(item => <li key={item}>{item}</li>)}</ul>
         <nav aria-label="מידע על ניקוי מזגנים" className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm font-bold underline underline-offset-4">
           <a href="#ac-included">{content.copy.cleaningTitle}</a>
+          <a href="#ac-pricing">מחיר ניקוי מזגנים</a>
           <a href="#contact-form">{content.copy.contactTitle}</a>
         </nav>
+        {!preview && <p className="mt-4 text-sm leading-7 theme-muted">יש לכם תריסי מיזוג בכמה חדרים שמחוברים ליחידה אחת? עברו לעמוד <Link href="/mini-central-air-conditioner-cleaning" prefetch={false} className="font-bold underline underline-offset-4">ניקוי מזגן מיני מרכזי</Link> כדי לבדוק מה אפשר לנקות לפי הגישה למערכת.</p>}
       </ServiceIntroduction>
       <section className="section-block theme-section-soft">
         <div className="section-container">
