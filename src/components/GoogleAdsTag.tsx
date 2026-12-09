@@ -42,6 +42,21 @@ export function GoogleAdsTag({
   const [loaderId, setLoaderId] = useState<string | null>(null);
   const gaConfigured = useRef(false);
 
+  const initializeGoogleTag = useCallback(() => {
+    if (initialized.current || typeof window.gtag !== "function") return;
+    initialized.current = true;
+    window.gtag("js", new Date());
+  }, []);
+
+  // The consent bootstrap supplies a queue before the network script loads.
+  // Queue configuration before a visitor can immediately leave for WhatsApp.
+  const configureAnalytics = useCallback(() => {
+    if (!hasAnalyticsConsent() || gaConfigured.current || typeof window.gtag !== "function") return;
+    initializeGoogleTag();
+    gaConfigured.current = true;
+    window.gtag("config", GA4_MEASUREMENT_ID);
+  }, [initializeGoogleTag]);
+
   const configureGoogleCallTracking = useCallback(() => {
     if (!googleTagLoadedRef.current || !hasAdStorageConsent()) return;
 
@@ -80,16 +95,15 @@ export function GoogleAdsTag({
       setConsent(stored);
       if (stored !== "unknown" && stored !== "rejected")
         setLoaderId(id => id ?? (stored === "analytics" ? GA4_MEASUREMENT_ID : adsId));
+      configureAnalytics();
       if (hasAdStorageConsent()) configureGoogleCallTracking();
     }, 0);
     const unsubscribe = subscribeToConsentChanges((choice) => {
       setConsent(choice);
       if (choice !== "unknown" && choice !== "rejected")
         setLoaderId(id => id ?? (choice === "analytics" ? GA4_MEASUREMENT_ID : adsId));
+      configureAnalytics();
       if (googleTagLoadedRef.current && window.gtag) {
-        if (hasAnalyticsConsent() && !gaConfigured.current) {
-          gaConfigured.current = true; window.gtag("config", GA4_MEASUREMENT_ID);
-        }
         if (hasAdStorageConsent() && !window.__cleanBrothersGoogleAdsConfigured) {
           window.__cleanBrothersGoogleAdsConfigured = true; window.gtag("config", adsId);
         }
@@ -105,14 +119,12 @@ export function GoogleAdsTag({
       window.clearTimeout(hydrationTimeout);
       unsubscribe();
     };
-  }, [adsId, configureGoogleCallTracking, phoneConversionCssClass]);
+  }, [adsId, configureAnalytics, configureGoogleCallTracking, phoneConversionCssClass]);
 
   function configureGoogleAds() {
     googleTagLoadedRef.current = true;
     if (!hasAnalyticsConsent() && !hasAdStorageConsent()) return;
-    if (!initialized.current && window.gtag) {
-      initialized.current = true; window.gtag("js", new Date());
-    }
+    initializeGoogleTag();
 
     if (
       hasAdStorageConsent() && !window.__cleanBrothersGoogleAdsConfigured &&
@@ -122,10 +134,7 @@ export function GoogleAdsTag({
       window.gtag("config", adsId);
     }
 
-    if (hasAnalyticsConsent() && !gaConfigured.current && window.gtag) {
-      gaConfigured.current = true;
-      window.gtag("config", GA4_MEASUREMENT_ID);
-    }
+    configureAnalytics();
     configureGoogleCallTracking();
   }
 
