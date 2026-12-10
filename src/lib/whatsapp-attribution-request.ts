@@ -1,6 +1,6 @@
 import type { ConsentSnapshot } from "./consent";
 import type { MarketingAttribution } from "./marketing-attribution-shared";
-import { WHATSAPP_ATTRIBUTION_TOKEN_PATTERN } from "./whatsapp-attribution.ts";
+import { WHATSAPP_ATTRIBUTION_TOKEN_PATTERN } from "./whatsapp-attribution";
 
 type FetchLike = (
   input: URL,

@@ -436,3 +436,12 @@ function loadAttributionRequestHelper() {
   vm.runInContext(javascript, context);
   return context.module.exports.requestWhatsAppAttributionToken;
 }
+
+test("an older or unavailable CRM cannot supply a verified marker", async () => {
+  const token = "A".repeat(22);
+  const options = {endpoint:new URL("https://example.invalid"),secret:"test",marketingAttribution:{},timeoutMs:800,requireClickProof:true};
+  for (const evidence of [undefined,"click_view"]) {
+    const result = await requestWhatsAppAttributionToken({...options,fetchImpl:async()=>({ok:true,status:200,json:async()=>({token,evidence})})});
+    assert.equal(result,evidence ? token : null);
+  }
+});
