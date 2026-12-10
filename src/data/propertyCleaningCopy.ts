@@ -1,14 +1,15 @@
 import { propertyCleaningServices, type PropertyCleaningKey } from "@/content/property-cleaning-services";
 import type { ServiceLandingConfig } from "@/content/service-landing";
 
-type PropertyCleaningCopy = Omit<ServiceLandingConfig, "path" | "serviceName" | "h1" | "relatedLinks" | "resultsHidden">;
+type PropertyCleaningCopy = Omit<ServiceLandingConfig, "path" | "serviceName" | "relatedLinks" | "resultsHidden">;
 
 const copy: Record<PropertyCleaningKey, PropertyCleaningCopy> = {
   "before-occupancy-cleaning": {
+    h1: "ניקיון דירה לפני כניסה ואכלוס",
     metaTitle: "ניקיון לפני אכלוס ומעבר דירה במרכז | CleanBrothers",
     metaDescription: "ניקיון יסודי לדירה יד שנייה או לנכס פנוי במרכז ובשרון, לפני הכנסת רהיטים. ספרו לנו על מצב הנכס ומועד המעבר לקבלת הצעת מחיר מ־CleanBrothers.",
     eyebrow: "לקראת מעבר דירה",
-    intro: "קיבלתם מפתח לדירה יד שנייה או לבית שכור? בין קבלת המפתח להגעת המובילים יש הזדמנות לנקות רצפות, פנלים ומשטחים נגישים. נברר את מצב הדירה ואת האזורים שחשוב לכם להכין לפני הכניסה.",
+    intro: "לפני שהמובילים מגיעים, אפשר להגיע למדפים הריקים, למסילות ולפינות שיכוסו ברהיטים. ספרו לנו מתי עוברים ומה חשוב לנקות במטבח, בארונות ובחדרי הרחצה ונכין הצעה לדירה שלכם.",
     image: "/images/services/post-renovation-cleaning-3.png",
     imageAlt: "עובד CleanBrothers מנקה רצפה בחלל פנוי בדירה, צילום מעבודת ניקיון",
     signsTitle: "אילו אזורים כדאי לכלול בניקיון לפני מעבר?",
@@ -28,10 +29,11 @@ const copy: Record<PropertyCleaningKey, PropertyCleaningCopy> = {
     ],
   },
   "after-renovation-cleaning": {
+    h1: "ניקיון אחרי שיפוץ לדירות ולבתים פרטיים",
     metaTitle: "ניקיון אחרי שיפוץ במרכז ובשרון | CleanBrothers",
     metaDescription: "ניקיון לאחר שיפוץ לפי מצב הנכס, אבק הבנייה והמשטחים הנגישים. שלחו פרטי שיפוץ ותמונות לקבלת הצעת מחיר מ־CleanBrothers.",
     eyebrow: "כשהשיפוץ מסתיים",
-    intro: "אבק שיפוצים מגיע גם לפנלים, למסגרות ולחדרים סמוכים. אחרי שבעלי המקצוע מסיימים, נבדוק איפה הצטבר לכלוך, אילו משטחים דורשים תשומת לב ומה אפשר לכלול בניקיון.",
+    intro: "נשאר אבק בנייה בחדרים, על הרצפה או במסילות החלונות? הצוות מתאים את הניקיון להיקף השיפוץ. אם נשארו כתמי צבע, דבק או רובה, אפשר לשלוח תקריב כדי שנבדוק מה מתאים למשטח.",
     image: "/images/services/post-renovation-cleaning-4.png",
     imageAlt: "עובד CleanBrothers מנקה רצפה במכונה ליד חלון בדירה במהלך שיפוץ",
     signsTitle: "מה בודקים בנכס אחרי עבודות שיפוץ?",
@@ -40,7 +42,7 @@ const copy: Record<PropertyCleaningKey, PropertyCleaningCopy> = {
     processTitle: "איך מתאמים ניקיון אחרי שיפוץ?",
     processDescription: "קובעים את הניקיון לאחר סיום העבודות שמייצרות אבק ולכלוך, וכשהנכס פנוי מחומרי עבודה שמונעים גישה. כך אפשר להעריך נכון את המצב בזמן הביצוע.",
     process: ["מתארים מה בוצע ואיפה הצטבר הלכלוך", "שולחים צילומי משטחים ושאריות שדורשות בדיקה", "מסכמים את האזורים והטיפול האפשרי", "מנקים לפי ההיקף ועוברים יחד על האזורים שסוכמו"],
-    benefitsDescription: "הצעת המחיר לוקחת בחשבון את היקף השיפוץ, הנגישות וסוגי המשטחים. אם התבצע שיפוץ בחלק מהדירה, ציינו אם אבק הגיע גם לחדרים אחרים.",
+    benefitsDescription: "להצעת מחיר לדירה, לווילה או לפנטהאוז אחרי שיפוץ, ציינו את השטח המשוער, מספר המפלסים והגישה לחלונות. תמונות של המסילות, הריצוף ושאריות הצבע יעזרו לנו לפרט מה אפשר לכלול בעבודה.",
     benefits: ["בדיקה לפי האזורים שהושפעו", "תיאום מראש לגבי חלונות וארונות", "בדיקת שאריות לפי החומר והמשטח"],
     resultDescription: "",
     faqs: [
@@ -51,10 +53,11 @@ const copy: Record<PropertyCleaningKey, PropertyCleaningCopy> = {
     ],
   },
   "contractor-apartment-cleaning": {
+    h1: "ניקיון דירה חדשה מקבלן אחרי מסירה",
     metaTitle: "ניקיון דירות מקבלן אחרי מסירה | CleanBrothers",
     metaDescription: "ניקיון דירה חדשה מקבלן לקראת אכלוס במרכז ובשרון. פנו עם פרטי המסירה והנכס לקבלת הצעה לדירה אחת או לבדיקת התאמה לפרויקט.",
     eyebrow: "מהמסירה ועד הכניסה",
-    intro: "קיבלתם דירה חדשה מקבלן? אחרי המסירה נבדוק מה נשאר מהבנייה, מאבק על הרצפה ועד לכלוך במסילות ובמשטחים נגישים. ההצעה נקבעת לפי מה שרואים בדירה והאזורים שתרצו להכין לאכלוס.",
+    intro: "קיבלתם מפתח? לפני הכנסת הריהוט נבדוק את אבק הבנייה, המסילות ושאריות הגמר בדירה החדשה. ציינו את מועד המסירה ואם צפויים עוד תיקונים כדי שנתאם ניקיון לקראת הכניסה הראשונה.",
     image: "/images/services/post-renovation-cleaning-1.png",
     imageAlt: "עובד CleanBrothers מנקה רצפה במטבח, צילום לדוגמה מעבודת ניקיון אחרי שיפוץ",
     signsTitle: "מדירה אחת ועד מספר דירות בפרויקט",
@@ -81,7 +84,6 @@ export const propertyCleaningLandings = Object.fromEntries(propertyCleaningServi
     ...copy[service.key],
     path: service.href,
     serviceName: service.label,
-    h1: service.label,
     resultsHidden: true,
     relatedLinks: propertyCleaningServices.filter(other => other.key !== service.key).map(other => ({ label: other.label, href: other.href })),
   } satisfies ServiceLandingConfig,
