@@ -1,6 +1,6 @@
 import type { ConsentSnapshot } from "./consent";
 import type { MarketingAttribution } from "./marketing-attribution-shared";
-import { WHATSAPP_ATTRIBUTION_TOKEN_PATTERN } from "./whatsapp-attribution";
+import { WHATSAPP_ATTRIBUTION_TOKEN_PATTERN } from "./whatsapp-attribution.ts";
 
 type FetchLike = (
   input: URL,
@@ -22,6 +22,7 @@ export async function requestWhatsAppAttributionToken({
   marketingAttribution,
   consentSnapshot,
   timeoutMs,
+  requireClickProof = false,
   fetchImpl = fetch,
   onOutcome,
 }: {
@@ -30,6 +31,7 @@ export async function requestWhatsAppAttributionToken({
   marketingAttribution: MarketingAttribution;
   consentSnapshot?: ConsentSnapshot | null;
   timeoutMs: number;
+  requireClickProof?: boolean;
   fetchImpl?: FetchLike;
   onOutcome?: (outcome: WhatsAppTokenRequestOutcome) => void;
 }) {
@@ -66,13 +68,14 @@ export async function requestWhatsAppAttributionToken({
       return finish(rejected ? "rejected" : "http_failure");
     }
 
-    let data: { token?: unknown } | null;
+    let data: { token?: unknown; evidence?: unknown } | null;
     try {
       data = await response.json();
     } catch (error) {
       if (error instanceof SyntaxError) return finish("invalid_response");
       throw error;
     }
+    if (requireClickProof && data?.evidence !== "click_view") return finish("rejected", null);
     return typeof data?.token === "string" &&
       WHATSAPP_ATTRIBUTION_TOKEN_PATTERN.test(data.token)
       ? finish("issued", data.token)

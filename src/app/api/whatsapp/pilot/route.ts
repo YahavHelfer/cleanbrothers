@@ -5,7 +5,7 @@ import { getWhatsAppNavigationMessage, isWhatsAppService } from "@/lib/whatsapp-
 import { readWhatsAppAttributionCookie } from "@/lib/whatsapp-redirect";
 import { requestWhatsAppAttributionToken, type WhatsAppTokenRequestOutcome } from "@/lib/whatsapp-attribution-request";
 import {
-  buildWhatsAppPilotMessage, isWhatsAppPilotWindowOpen, type WhatsAppPilotCohort, type WhatsAppPilotGate,
+  buildWhatsAppPilotMessage, isWhatsAppPilotWindowOpen, usesPropertyClickProof, type WhatsAppPilotCohort, type WhatsAppPilotGate,
 } from "@/lib/whatsapp-measurement-pilot";
 export const dynamic = "force-dynamic";
 
@@ -38,6 +38,7 @@ export async function GET(request: NextRequest) {
       endpoint: new URL("https://cleanbrothers-crm.vercel.app/api/integrations/whatsapp/attribution"),
       secret: process.env.CRM_WEBHOOK_SECRET,
       marketingAttribution, consentSnapshot, timeoutMs: 800,
+      requireClickProof: usesPropertyClickProof(service),
       onOutcome: observe ? (outcome) => { observation.token_request = outcome; } : undefined,
     }),
   });

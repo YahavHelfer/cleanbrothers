@@ -34,6 +34,12 @@ const propertyCleaningCreatives = new Map([
   ["833395742853", "after-renovation-cleaning"],
   ["833450334937", "contractor-apartment-cleaning"],
 ]);
+const propertyServices = new Set<string>(["after-renovation-cleaning", "before-occupancy-cleaning", "contractor-apartment-cleaning"]);
+
+export function usesPropertyClickProof(service: unknown) {
+  return process.env.NEXT_PUBLIC_PROPERTY_CLICK_PROOF === "1" &&
+    typeof service === "string" && propertyServices.has(service);
+}
 const maximumPilotDuration = 14 * 86400000;
 
 export type WhatsAppPilotCohort = "mini_central" | "wall_wash" | "original_ac" | "tel_aviv" | "landing_ads" | "property_cleaning" | "mattress";
@@ -52,6 +58,7 @@ export function isWhatsAppPilotWindowOpen(env: Record<string, string | undefined
     return Number.isFinite(start) && new Date(start).toISOString() === setting.replace(/Z$/, ".000Z") &&
       now >= start && now < start + maximumPilotDuration;
   }
+  if (usesPropertyClickProof(service)) return /^[0-9]{1,20}$/.test(content ?? "");
   const propertyCleaning = content !== undefined && propertyCleaningCreatives.has(content) &&
     propertyCleaningCreatives.get(content) === service;
   const mattress = service === MATTRESS_PILOT.service && content === MATTRESS_PILOT.creative;
@@ -101,6 +108,9 @@ function getWhatsAppPilotCohort(service: unknown, attribution: MarketingAttribut
       attribution.landing_page === `/${MATTRESS_PILOT.service}` ? "mattress" : null;
   }
   if (campaign === PROPERTY_CLEANING_CAMPAIGN) {
+    if (usesPropertyClickProof(service)) {
+      return /^[0-9]{1,20}$/.test(content) && attribution.landing_page === `/${service}` ? "property_cleaning" : null;
+    }
     const expectedService = propertyCleaningCreatives.get(content);
     return expectedService && service === expectedService && attribution.landing_page === `/${expectedService}`
       ? "property_cleaning" : null;
