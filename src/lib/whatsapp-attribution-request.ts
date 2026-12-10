@@ -23,6 +23,7 @@ export async function requestWhatsAppAttributionToken({
   consentSnapshot,
   timeoutMs,
   requireClickProof = false,
+  acceptPendingProof = false,
   fetchImpl = fetch,
   onOutcome,
 }: {
@@ -32,6 +33,7 @@ export async function requestWhatsAppAttributionToken({
   consentSnapshot?: ConsentSnapshot | null;
   timeoutMs: number;
   requireClickProof?: boolean;
+  acceptPendingProof?: boolean;
   fetchImpl?: FetchLike;
   onOutcome?: (outcome: WhatsAppTokenRequestOutcome) => void;
 }) {
@@ -75,7 +77,8 @@ export async function requestWhatsAppAttributionToken({
       if (error instanceof SyntaxError) return finish("invalid_response");
       throw error;
     }
-    if (requireClickProof && data?.evidence !== "click_view") return finish("rejected", null);
+    if (requireClickProof && data?.evidence !== "click_view" &&
+        !(acceptPendingProof && data?.evidence === "pending_click_view")) return finish("rejected", null);
     return typeof data?.token === "string" &&
       WHATSAPP_ATTRIBUTION_TOKEN_PATTERN.test(data.token)
       ? finish("issued", data.token)

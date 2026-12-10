@@ -445,3 +445,11 @@ test("an older or unavailable CRM cannot supply a verified marker", async () => 
     assert.equal(result,evidence ? token : null);
   }
 });
+
+test("an opaque pending reference can pass only with the deferred proof flag", async () => {
+  const token = "A".repeat(22);
+  const options = { ...ATTRIBUTION_REQUEST, requireClickProof: true,
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ token, evidence: "pending_click_view" }) }) };
+  assert.equal(await requestWhatsAppAttributionToken(options), null);
+  assert.equal(await requestWhatsAppAttributionToken({ ...options, acceptPendingProof: true }), token);
+});

@@ -39,6 +39,7 @@ export async function GET(request: NextRequest) {
       secret: process.env.CRM_WEBHOOK_SECRET,
       marketingAttribution, consentSnapshot, timeoutMs: 800,
       requireClickProof: usesPropertyClickProof(service),
+      acceptPendingProof: process.env.WHATSAPP_ADS_DEFERRED_PROOF === "1",
       onOutcome: observe ? (outcome) => { observation.token_request = outcome; } : undefined,
     }),
   });
