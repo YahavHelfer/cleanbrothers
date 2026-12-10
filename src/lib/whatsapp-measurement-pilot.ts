@@ -40,6 +40,14 @@ export function usesPropertyClickProof(service: unknown) {
   return process.env.NEXT_PUBLIC_PROPERTY_CLICK_PROOF === "1" &&
     typeof service === "string" && propertyServices.has(service);
 }
+export function usesServiceGroupClickProof(service: unknown, campaign?: string, creative?: string) {
+  if (process.env.NEXT_PUBLIC_PROPERTY_CLICK_PROOF !== "1" || !/^[0-9]{1,20}$/.test(creative ?? "")) return false;
+  if (service === MINI_CENTRAL_SERVICE) return campaign === WHATSAPP_PILOT.campaign;
+  // Preserve the existing business and competitor cohorts outside the domestic sofa group.
+  return service === "sofa-cleaning" && campaign === SOFA_CAMPAIGN &&
+    creative !== "828633435253" && creative !== "831317194280";
+}
+
 const maximumPilotDuration = 14 * 86400000;
 
 export type WhatsAppPilotCohort = "mini_central" | "wall_wash" | "original_ac" | "tel_aviv" | "landing_ads" | "property_cleaning" | "mattress";
@@ -50,7 +58,8 @@ export type WhatsAppPilotGate =
   | "consent_unavailable"
   | "eligible";
 
-export function isWhatsAppPilotWindowOpen(env: Record<string, string | undefined>, now = Date.now(), service?: string, content?: string) {
+export function isWhatsAppPilotWindowOpen(env: Record<string, string | undefined>, now = Date.now(), service?: string, content?: string, campaign?: string) {
+  if (usesServiceGroupClickProof(service, campaign, content)) return true;
   if (service === WHATSAPP_PILOT.service && content === TEL_AVIV_CREATIVE) {
     const setting = env.WHATSAPP_TEL_AVIV_PILOT_START_AT ?? "";
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(setting)) return false;
@@ -103,6 +112,9 @@ function getWhatsAppPilotCohort(service: unknown, attribution: MarketingAttribut
   const campaign = attribution.utm_campaign;
   if (attribution.google_ads_campaign_id && attribution.google_ads_campaign_id !== campaign) return null;
   const content = attribution.utm_content ?? "";
+  if (usesServiceGroupClickProof(service, campaign, content)) {
+    return attribution.landing_page === `/${service}` ? service === MINI_CENTRAL_SERVICE ? "mini_central" : "landing_ads" : null;
+  }
   if (campaign === MATTRESS_PILOT.campaign) {
     return service === MATTRESS_PILOT.service && content === MATTRESS_PILOT.creative &&
       attribution.landing_page === `/${MATTRESS_PILOT.service}` ? "mattress" : null;
