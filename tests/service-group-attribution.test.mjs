@@ -3,6 +3,7 @@ import test from "node:test";
 import { buildWhatsAppPilotMessage, getWhatsAppPilotHref, isWhatsAppPilotWindowOpen } from "../src/lib/whatsapp-measurement-pilot.ts";
 
 for (const [service, campaign, creatives] of [
+  ["air-conditioner-cleaning", "23984473561", ["833059095512", "832923789588"]],
   ["mini-central-air-conditioner-cleaning", "23984473561", ["834327664447", "834242318081"]],
   ["sofa-cleaning", "23993295754", ["834409259192", "828633435487"]],
 ]) {

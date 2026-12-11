@@ -42,6 +42,10 @@ export function usesPropertyClickProof(service: unknown) {
 }
 export function usesServiceGroupClickProof(service: unknown, campaign?: string, creative?: string) {
   if (process.env.NEXT_PUBLIC_PROPERTY_CLICK_PROOF !== "1" || !/^[0-9]{1,20}$/.test(creative ?? "")) return false;
+  // Other established cohorts on this campaign retain their original landing routes.
+  if (service === WHATSAPP_PILOT.service && creative !== TEL_AVIV_CREATIVE && creative !== businessLandingCreative && creative !== "832975518463") {
+    return campaign === WHATSAPP_PILOT.campaign;
+  }
   if (service === MINI_CENTRAL_SERVICE) return campaign === WHATSAPP_PILOT.campaign;
   // Preserve the existing business and competitor cohorts outside the domestic sofa group.
   return service === "sofa-cleaning" && campaign === SOFA_CAMPAIGN &&
