@@ -87,4 +87,8 @@ export function captureFirstTouchMarketingAttribution() {
   document.cookie = `${ATTRIBUTION_COOKIE_NAME}=${encodeURIComponent(
     JSON.stringify(selectedAttribution),
   )}; ${getCookieOptions()}`;
+  if (selectedAttribution.gclid || selectedAttribution.gbraid || selectedAttribution.wbraid || selectedAttribution.utm_campaign) {
+    void fetch("/api/contact-stages", { method: "POST", credentials: "same-origin", keepalive: true }).catch(() => {});
+  }
+
 }

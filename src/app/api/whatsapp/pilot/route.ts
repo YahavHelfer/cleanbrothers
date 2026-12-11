@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { recordContactStages } from "@/lib/contact-stages";
+import { after, NextRequest, NextResponse } from "next/server";
 import { isSiteReview } from "@/lib/site-review";
 import { buildDirectWhatsAppLink } from "@/lib/whatsapp";
 import { getWhatsAppNavigationMessage, isWhatsAppService } from "@/lib/whatsapp-messages";
@@ -53,6 +54,14 @@ export async function GET(request: NextRequest) {
     } catch {
       // The redirect must still be returned if the log sink fails.
     }
+  }
+  if (isNavigation && observe) {
+    const stages = [observation.token_request === "issued" ? "redirect_with_token" : "redirect_without_token"];
+    if (attribution.gclid || attribution.utm_campaign) stages.push("marketing_available");
+    if (observation.token_request !== "not_attempted") stages.push("issue_requested");
+    if (observation.token_request !== "issued" && observation.token_request !== "not_attempted") stages.push(observation.token_request);
+    else if (observation.gate && observation.gate !== "eligible") stages.push(observation.gate);
+    after(() => recordContactStages(service, "website_whatsapp", stages));
   }
   return response;
 }
