@@ -27,6 +27,7 @@ const telAviv = {
 function harness({ ageDays = 1, review = false, response, logFailure = false, secret = "synthetic_secret", telAvivStart } = {}) {
   const logs = [];
   const requests = [];
+  const afterResponse = [];
   const env = {
     VERCEL_ENV: review ? "preview" : "production",
     WHATSAPP_MINI_CENTRAL_PILOT_START_AT: new Date(Date.now() - ageDays * 86400000).toISOString(),
@@ -43,7 +44,7 @@ function harness({ ageDays = 1, review = false, response, logFailure = false, se
     cache.set(path, module);
     function require(name) {
       if (name === "next/server") {
-        return { NextResponse: { redirect: (url, status) => new Response(null, { status, headers: { Location: url } }) } };
+        return { after: callback => afterResponse.push(callback), NextResponse: { redirect: (url, status) => new Response(null, { status, headers: { Location: url } }) } };
       }
       const file = name.startsWith("@/") ? resolve(src, name.slice(2)) : resolve(dirname(path), name);
       return load(file.endsWith(".ts") ? file : file + ".ts");

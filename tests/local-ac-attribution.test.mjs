@@ -101,9 +101,10 @@ function makeHarness({ city, slug, consent, fields, siteReview = false }) {
       "@/lib/meta-pixel": { trackMetaPixelEvent: () => reported.push("meta") },
     },
     async fetchImpl(url, init) {
+      if (url === "/api/contact-stages") return new Response(null, { status: 204 });
       assert.equal(url, "/api/contact-lead");
       formRequest = JSON.parse(init.body);
-      const response = await handler(new Request(origin + url, init));
+      const response = await handler(Object.assign(new Request(origin + url, init), { cookies: { get: name => name === "cb_analytics_consent" ? { value: consent } : undefined } }));
       formStatus = response.status;
       return response;
     },

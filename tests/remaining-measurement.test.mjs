@@ -20,7 +20,7 @@ test('contact route preserves a campaign ID through the CRM contract with mocked
     return Response.json({status:'converted',leadId:'lead-1',eventId:'event-1',created:true,duplicate:false,conversionEligible:true,submissionId:id,conversionTransactionId:id});
   }});
   const {POST}=load('src/app/api/contact-lead/route.ts');
-  const result=await POST(new Request('https://example.invalid/api/contact-lead',{method:'POST',body:JSON.stringify({submissionId:id,full_name:'Synthetic',phone:'0500000000',service:'ניקוי מזגנים',marketingAttribution:{google_ads_campaign_id:'24326429732',utm_source:'google',gclid:'synthetic-click'}})}));
+  const result=await POST(Object.assign(new Request('https://example.invalid/api/contact-lead',{method:'POST',body:JSON.stringify({submissionId:id,full_name:'Synthetic',phone:'0500000000',service:'ניקוי מזגנים',marketingAttribution:{google_ads_campaign_id:'24326429732',utm_source:'google',gclid:'synthetic-click'}})}),{cookies:{get: name=>name==="cb_analytics_consent"?{value:"accepted"}:undefined}}));
   assert.equal(result.status,200);
   assert.equal(calls.length,1);
   assert.equal(calls[0].marketingAttribution.google_ads_campaign_id,'24326429732');
