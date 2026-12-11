@@ -1,6 +1,7 @@
 import { sanitizeMarketingAttribution, type MarketingAttribution } from "@/lib/marketing-attribution-shared";
 import { isSiteReview } from "@/lib/site-review";
-import { NextResponse } from "next/server";
+import { buildConsentSnapshotFromCookie, CONSENT_COOKIE_NAME, type ConsentSnapshot } from "@/lib/consent";
+import { NextRequest, NextResponse } from "next/server";
 import {
   isValidContactSubmissionId,
   parseContactLeadOutcome,
@@ -19,6 +20,7 @@ type ContactLead = {
   city: string;
   message: string;
   referenceId: string;
+  consentSnapshot?: ConsentSnapshot;
   marketingAttribution?: MarketingAttribution;
 };
 
@@ -26,7 +28,7 @@ function readString(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   if (isSiteReview()) return NextResponse.json({ error: "סביבת תצוגה: פניות אינן נשלחות." }, { status: 403 });
   let body: unknown;
 
@@ -75,7 +77,9 @@ export async function POST(request: Request) {
     referenceId,
   };
 
-  if (Object.keys(marketingAttribution).length > 0) {
+  const consent = buildConsentSnapshotFromCookie(request.cookies.get(CONSENT_COOKIE_NAME)?.value);
+  if (consent && Object.keys(marketingAttribution).length > 0) {
+    lead.consentSnapshot = consent;
     lead.marketingAttribution = marketingAttribution;
   }
 
