@@ -59,7 +59,7 @@ test("public and local review routes are in the site group without URL collision
 
 test("business and public campaign API URLs stay outside the UI route groups; preview has no endpoint", () => {
   const handlers = filesIn(appDirectory).filter((file) => file.endsWith("/route.ts"));
-  assert.deepEqual(handlers.map(routeFor).sort(), ["/admin/auth/confirm", "/admin/media/file/[id]", "/admin/media/upload", "/api/booking", "/api/cms/public-promotion", "/api/contact-lead", "/api/website-chat", "/api/whatsapp", "/api/whatsapp/pilot", "/cms-media/[id]"]);
+  assert.deepEqual(handlers.map(routeFor).sort(), ["/admin/auth/confirm", "/admin/media/file/[id]", "/admin/media/upload", "/api/booking", "/api/cms/public-promotion", "/api/contact-lead", "/api/contact-stages", "/api/website-chat", "/api/whatsapp", "/api/whatsapp/pilot", "/cms-media/[id]"]);
   assert.equal(existsSync(resolve(appDirectory, "layout.tsx")), false);
   assert.deepEqual(
     filesIn(resolve(appDirectory, "(preview)")).map((file) => relative(appDirectory, file)),
