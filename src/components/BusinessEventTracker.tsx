@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { getStoredConsent } from "@/lib/consent";
 import { businessConfig } from "@/config/business";
 import { trackGoogleAnalyticsEvent } from "@/lib/google-analytics";
 import { getWhatsAppClickContext, prepareWhatsAppNavigation } from "@/lib/whatsapp-click-context";
@@ -71,6 +72,10 @@ export function BusinessEventTracker() {
           anchor, window.location.pathname, attribution.utm_source,
         );
         prepareWhatsAppNavigation(anchor, context.service, attribution);
+        if (getStoredConsent() === "accepted" && new URL(anchor.href).hostname === "wa.me") {
+          const service = encodeURIComponent(context.service ?? "unknown");
+          void fetch("/api/contact-stages?direct=" + service, { method: "POST", keepalive: true, referrerPolicy: "no-referrer" }).catch(() => {});
+        }
         trackGoogleAnalyticsEvent("click_whatsapp", context);
         return;
       }
