@@ -17,8 +17,6 @@ export const propertyConditions = [
 
 type PropertyService = (typeof propertyCleaningServices)[number];
 type PropertyRooms = `${(typeof propertyCleaningPrices)[number]["rooms"]}` | "house" | "other";
-type PropertyCondition = (typeof propertyConditions)[number]["id"];
-
 const roomLabels = { house: "בית פרטי או פנטהאוז", other: "חדר אחד או 7 חדרים ומעלה" };
 const priceFormat = new Intl.NumberFormat("he-IL");
 

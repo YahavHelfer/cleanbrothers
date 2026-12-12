@@ -20,14 +20,17 @@ export function PropertyCleaningCalculator({ pageService, review }: { pageServic
   const message = estimate && getPropertyEstimateWhatsAppMessage(estimate);
 
   function fillContactForm(event: React.MouseEvent<HTMLAnchorElement>) {
-    if (!estimate) {
-      event.preventDefault();
-      return;
-    }
-    document.querySelector("#contact-form form")?.dispatchEvent(
+    const section = document.getElementById("contact-form");
+    const form = section?.querySelector("form");
+    if (!estimate || !section || !form) return;
+
+    event.preventDefault();
+    form.dispatchEvent(
       new CustomEvent(propertyEstimateApplyEvent, { detail: selection }),
     );
-    document.getElementById("fullName")?.focus({ preventScroll: true });
+    if (window.location.hash !== "#contact-form") window.history.pushState(null, "", "#contact-form");
+    section.scrollIntoView({ block: "start" });
+    form.querySelector<HTMLInputElement>("#fullName")?.focus({ preventScroll: true });
   }
 
   return (
