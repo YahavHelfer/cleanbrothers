@@ -1,4 +1,5 @@
 import { sanitizeMarketingAttribution, type MarketingAttribution } from "@/lib/marketing-attribution-shared";
+import { getPropertyEstimateSummary, parsePropertyEstimate } from "@/content/property-cleaning-pricing";
 import { isSiteReview } from "@/lib/site-review";
 import { buildConsentSnapshotFromCookie, CONSENT_COOKIE_NAME, type ConsentSnapshot } from "@/lib/consent";
 import { NextRequest, NextResponse } from "next/server";
@@ -76,6 +77,10 @@ export async function POST(request: NextRequest) {
     message: readString(data.message),
     referenceId,
   };
+  const estimate = parsePropertyEstimate(data.propertyEstimate);
+  if (estimate?.service.id === lead.service) {
+    lead.message = [lead.message, getPropertyEstimateSummary(estimate)].filter(Boolean).join("\n");
+  }
 
   const consent = buildConsentSnapshotFromCookie(request.cookies.get(CONSENT_COOKIE_NAME)?.value);
   if (consent && Object.keys(marketingAttribution).length > 0) {

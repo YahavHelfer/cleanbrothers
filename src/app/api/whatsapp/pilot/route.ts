@@ -1,4 +1,5 @@
 import { recordContactStages } from "@/lib/contact-stages";
+import { getPropertyEstimateWhatsAppMessage, isPropertyCleaningKey, parsePropertyEstimate } from "@/content/property-cleaning-pricing";
 import { after, NextRequest, NextResponse } from "next/server";
 import { isSiteReview } from "@/lib/site-review";
 import { buildDirectWhatsAppLink } from "@/lib/whatsapp";
@@ -16,7 +17,10 @@ export async function GET(request: NextRequest) {
   const requested = request.nextUrl.searchParams.get("service");
   const service = isWhatsAppService(requested) ? requested : "general";
   const attribution = readWhatsAppAttributionCookie(request.cookies.get("cb_first_touch_attribution")?.value);
-  const humanMessage = getWhatsAppNavigationMessage(service, attribution);
+  const estimate = isPropertyCleaningKey(service) ? parsePropertyEstimate(request.nextUrl.searchParams.get("estimate")) : null;
+  const humanMessage = estimate
+    ? getPropertyEstimateWhatsAppMessage(estimate)
+    : getWhatsAppNavigationMessage(service, attribution);
   const consent = request.cookies.get("cb_analytics_consent")?.value;
   const speculative = [request.headers.get("sec-purpose"), request.headers.get("purpose")]
     .some((header) => header && /\b(?:prefetch|prerender)\b/i.test(header));

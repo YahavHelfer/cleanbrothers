@@ -1,0 +1,70 @@
+import { propertyCleaningServices } from "./property-cleaning-services.ts";
+
+export const propertyCleaningPrices = [
+  { rooms: 2, typicalArea: 55, before: [1800, 2300], after: [2000, 2700] },
+  { rooms: 3, typicalArea: 75, before: [2000, 2600], after: [2300, 3200] },
+  { rooms: 4, typicalArea: 95, before: [2300, 3200], after: [2600, 3800] },
+  { rooms: 5, typicalArea: 115, before: [2700, 3500], after: [3000, 4500] },
+  { rooms: 6, typicalArea: 140, before: [3200, 4200], after: [3500, 5200] },
+] as const;
+
+export const personalQuote = "הצעה אישית";
+export const propertyConditions = [
+  { id: "light", label: "לכלוך קל" },
+  { id: "standard", label: "אבק ולכלוך רגילים" },
+  { id: "heavy", label: "הרבה אבק או שאריות צבע ובנייה" },
+] as const;
+
+type PropertyService = (typeof propertyCleaningServices)[number];
+type PropertyRooms = `${(typeof propertyCleaningPrices)[number]["rooms"]}` | "house" | "other";
+const roomLabels = { house: "בית פרטי או פנטהאוז", other: "חדר אחד או 7 חדרים ומעלה" };
+const priceFormat = new Intl.NumberFormat("he-IL");
+
+export function formatPropertyPrice([min, max]: readonly [number, number]) {
+  return `${priceFormat.format(min)}–${priceFormat.format(max)}`;
+}
+
+export function parsePropertyEstimate(value: unknown) {
+  if (typeof value !== "string" || value.length > 64) return null;
+  const [serviceId, rooms, areaValue, conditionId, ...extra] = value.split(":");
+  const service = propertyCleaningServices.find(item => item.id === serviceId);
+  const row = propertyCleaningPrices.find(item => String(item.rooms) === rooms);
+  const condition = propertyConditions.find(item => item.id === conditionId);
+  if (!service || !condition || extra.length || !/^[1-9]\d{0,3}$/.test(areaValue ?? "") ||
+      (!row && rooms !== "house" && rooms !== "other")) return null;
+
+  return { service, rooms: rooms as PropertyRooms, area: Number(areaValue), condition: condition.id };
+}
+
+export type PropertyEstimate = NonNullable<ReturnType<typeof parsePropertyEstimate>>;
+export const propertyEstimateApplyEvent = "property-estimate-apply";
+
+export function getPropertyEstimateRange({ service, rooms, area, condition }: PropertyEstimate): [number, number] | null {
+  const row = propertyCleaningPrices.find(item => String(item.rooms) === rooms);
+  if (!row || area > row.typicalArea * 1.5) return null;
+
+  // Contractor apartments use the before-occupancy band for a single apartment.
+  const [min, max] = service.id === "after_renovation" ? row.after : row.before;
+  const areaWeight = area < row.typicalArea * 0.85 ? 0 : area > row.typicalArea * 1.15 ? 1 : 0.5;
+  const conditionWeight = condition === "heavy" ? 1 : condition === "light" ? 0 : 0.5;
+  const offset = Math.round((max - min) * (areaWeight + conditionWeight) * 0.2 / 50) * 50;
+  const width = Math.round((max - min) * 0.6 / 50) * 50;
+  return [min + offset, Math.min(max, min + offset + width)];
+}
+
+export function getPropertyEstimateSummary(estimate: PropertyEstimate) {
+  const { service, rooms, area, condition } = estimate;
+  const roomsLabel = rooms === "house" || rooms === "other" ? roomLabels[rooms] : `${rooms} חדרים`;
+  const conditionLabel = propertyConditions.find(item => item.id === condition)?.label;
+  const range = getPropertyEstimateRange(estimate);
+  const result = range ? `${formatPropertyPrice(range)} ₪ (הערכה ללא התחייבות)` : personalQuote;
+  return `פרטי מחשבון הניקיון: ${service.label}, ${roomsLabel}, ${area} מ״ר, ${conditionLabel}. תוצאה: ${result}.`;
+}
+
+export function getPropertyEstimateWhatsAppMessage(estimate: PropertyEstimate) {
+  return `${estimate.service.whatsapp}\n${getPropertyEstimateSummary(estimate)}`;
+}
+
+export function isPropertyCleaningKey(key: unknown): key is PropertyService["key"] {
+  return propertyCleaningServices.some(service => service.key === key);
+}

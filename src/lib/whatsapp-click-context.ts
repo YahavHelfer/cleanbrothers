@@ -1,4 +1,5 @@
 import { buildDirectWhatsAppLink } from "./whatsapp";
+import { getPropertyEstimateWhatsAppMessage, isPropertyCleaningKey, parsePropertyEstimate } from "../content/property-cleaning-pricing";
 import { getWhatsAppPilotHref } from "./whatsapp-measurement-pilot";
 import type { MarketingAttribution } from "./marketing-attribution-shared";
 import { getWhatsAppNavigationMessage, isWhatsAppService, resolveWhatsAppService } from "./whatsapp-messages";
@@ -44,5 +45,14 @@ export function prepareWhatsAppNavigation(anchor: HTMLAnchorElement, service: un
   const legacy = destination.origin === window.location.origin && (destination.pathname === "/api/whatsapp" || destination.pathname === "/api/whatsapp/pilot");
   const direct = destination.protocol === "https:" && destination.hostname === "wa.me";
   if ((!legacy && !direct) || !isWhatsAppService(service)) return;
-  anchor.href = getWhatsAppPilotHref(service, attribution) ?? buildDirectWhatsAppLink(getWhatsAppNavigationMessage(service, attribution));
+  const pilotHref = getWhatsAppPilotHref(service, attribution);
+  const selection = anchor.dataset.propertyEstimate ?? "";
+  const estimate = isPropertyCleaningKey(service) ? parsePropertyEstimate(selection) : null;
+  if (!estimate) {
+    anchor.href = pilotHref ?? buildDirectWhatsAppLink(getWhatsAppNavigationMessage(service, attribution));
+    return;
+  }
+  anchor.href = pilotHref
+    ? `${pilotHref}&estimate=${encodeURIComponent(selection)}`
+    : buildDirectWhatsAppLink(getPropertyEstimateWhatsAppMessage(estimate));
 }

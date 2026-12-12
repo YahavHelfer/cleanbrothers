@@ -12,6 +12,7 @@ import { buildPageServiceJsonLd } from "@/lib/structured-data";
 import { buildMetadata } from "@/lib/seo";
 import { getPrimaryServiceImage } from "@/lib/service-images";
 import { getWhatsAppLink } from "@/lib/whatsapp";
+import { isSiteReview } from "@/lib/site-review";
 
 export function buildServiceLandingMetadata(
   config: ServiceLandingConfig,
@@ -36,7 +37,8 @@ export function ServiceLandingPage({ config, crmServiceName = config.serviceName
   return ServiceLandingView({
     preview,
     config,
-    contact: <ContactForm initialService={dedicatedPropertyService?.id ?? crmServiceName} />,
+    contact: <ContactForm initialService={dedicatedPropertyService?.id ?? crmServiceName}
+      propertyEstimateEnabled={Boolean(dedicatedPropertyService)} review={Boolean(dedicatedPropertyService) && isSiteReview()} />,
     phoneNumber: <GoogleCallTrackingNumber>055-957-7731</GoogleCallTrackingNumber>,
     phoneHref: preview ? undefined : phoneHref,
     whatsappService: dedicatedPropertyService?.key,

@@ -5,6 +5,8 @@ import { ServiceAreas, serviceAreasContent } from "@/sections/ServiceAreas";
 import { getPropertyCleaningService } from "@/content/property-cleaning-services";
 import type { WhatsAppService } from "@/lib/whatsapp-messages";
 import { PropertyCleaningDetails } from "@/components/PropertyCleaningDetails";
+import { PropertyCleaningPricing } from "@/components/PropertyCleaningPricing";
+import { isSiteReview } from "@/lib/site-review";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -146,6 +148,7 @@ export function ServiceLandingView({
       />
       <ServiceIntroduction text={quote?.useIntro ? quote.request : config.intro} links={<>
         <a href="#contact-form">{copy?.heroCta || "לקבלת הצעת מחיר"}</a>
+        {dedicatedPropertyService && <a href="#property-pricing">למחירון ולמחשבון</a>}
         {!miniCentral && <div className="mt-7 flex flex-wrap gap-5 text-sm font-bold text-white/75">
               <NavLink href="/services" className="hover:text-turquoise focus:ring-2 focus:ring-turquoise">כל השירותים</NavLink>
               <NavLink href="/gallery" className="hover:text-turquoise focus:ring-2 focus:ring-turquoise">גלריית עבודות</NavLink>
@@ -163,6 +166,7 @@ export function ServiceLandingView({
         </>}
         {sofaCleaning && !preview && <p>רוצים לבדוק מה משפיע על המחיר לפני ששולחים תמונה? ראו את <Link href="/sofa-cleaning-price" prefetch={false} className="font-bold underline underline-offset-4">מדריך המחיר לניקוי ספות</Link>.</p>}
       </ServiceIntroduction>
+      {dedicatedPropertyService && <PropertyCleaningPricing pageService={dedicatedPropertyService} review={isSiteReview()} />}
       {propertyCleaning && <PropertyCleaningDetails preview={preview} />}
       {sofaCleaning && <section id="office-upholstery" className="section-block scroll-mt-24 theme-section-clean">
         <div className="section-container">
