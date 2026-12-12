@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { getPropertyEstimateSummary, parsePropertyEstimate, propertyEstimateApplyEvent } from "@/content/property-cleaning-pricing";
 import { propertyCleaningServices } from "@/content/property-cleaning-services";
 import { contactServiceOptions } from "@/data/site";
 import { parseContactLeadOutcome } from "@/lib/contact-lead-contract";
@@ -35,9 +36,11 @@ const initialState: FormState = {
 type ContactFormProps = {
   initialService?: string;
   businessAc?: boolean;
+  propertyEstimateEnabled?: boolean;
+  review?: boolean;
 };
 
-export function ContactForm({ initialService = "", businessAc = false }: ContactFormProps) {
+export function ContactForm({ initialService = "", businessAc = false, propertyEstimateEnabled = false, review = false }: ContactFormProps) {
   const propertyCleaningHub = initialService === "ניקיון אחרי שיפוץ ולפני אכלוס";
   const propertyCleaning = propertyCleaningServices.find(service => service.id === initialService || service.label === initialService);
   const availableServices = propertyCleaningHub || propertyCleaning
@@ -58,11 +61,35 @@ export function ContactForm({ initialService = "", businessAc = false }: Contact
   const formRevisionRef = useRef(0);
   const submissionAttemptRef = useRef<ContactSubmissionAttempt | null>(null);
   const reportedSubmissionIdsRef = useRef(new Set<string>());
+  const formRef = useRef<HTMLFormElement>(null);
+  const [estimateSelection, setEstimateSelection] = useState("");
+  const estimate = parsePropertyEstimate(estimateSelection);
+
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form || !propertyEstimateEnabled) return;
+    function applyEstimate(event: Event) {
+      if (!(event instanceof CustomEvent) || isSubmissionInFlightRef.current) return;
+      const next = parsePropertyEstimate(event.detail);
+      if (!next) return;
+      formRevisionRef.current += 1;
+      submissionAttemptRef.current = null;
+      setEstimateSelection(event.detail);
+      setValues(current => ({ ...current, service: next.service.id }));
+      setErrors(current => ({ ...current, service: undefined }));
+      setSubmissionError("");
+      setSubmitted(false);
+    }
+
+    form.addEventListener(propertyEstimateApplyEvent, applyEstimate);
+    return () => form.removeEventListener(propertyEstimateApplyEvent, applyEstimate);
+  }, [propertyEstimateEnabled]);
 
   function updateField(field: keyof FormState, value: string) {
     formRevisionRef.current += 1;
     submissionAttemptRef.current = null;
     setValues((current) => ({ ...current, [field]: value }));
+    if (field === "service") setEstimateSelection("");
     setErrors((current) => ({ ...current, [field]: undefined }));
     setSubmitted(false);
     setSubmissionError("");
@@ -98,6 +125,11 @@ export function ContactForm({ initialService = "", businessAc = false }: Contact
       return;
     }
 
+    if (review) {
+      setSubmitted(true);
+      return;
+    }
+
     isSubmissionInFlightRef.current = true;
     const submissionAttempt = getOrCreateContactSubmissionAttempt(
       submissionAttemptRef.current,
@@ -124,6 +156,7 @@ export function ContactForm({ initialService = "", businessAc = false }: Contact
           city: values.city,
           message: `עמוד הפנייה: ${window.location.pathname}\n${businessAc ? "פנייה עסקית: ניקוי מזגנים לעסקים, משרדים ומוסדות.\n" : ""}${values.message}`,
           submissionId,
+          ...(estimateSelection ? { propertyEstimate: estimateSelection } : {}),
           marketingAttribution: getStoredMarketingAttribution(),
         }),
       });
@@ -187,6 +220,7 @@ export function ContactForm({ initialService = "", businessAc = false }: Contact
 
       setSubmitted(true);
       setValues({ ...initialState, service: defaultService });
+      setEstimateSelection("");
       submissionAttemptRef.current = null;
       formRevisionRef.current += 1;
     } catch (error) {
@@ -204,6 +238,7 @@ export function ContactForm({ initialService = "", businessAc = false }: Contact
 
   return (
     <form
+      ref={formRef}
       onSubmit={handleSubmit}
       noValidate
       className="card-lift rounded-[1.5rem] border theme-card p-5 sm:rounded-[2rem] sm:p-8"
@@ -223,6 +258,16 @@ export function ContactForm({ initialService = "", businessAc = false }: Contact
               : "אפשר להשאיר פרטים כאן, אבל לקבלת הערכת מחיר מדויקת ומהירה יותר כדאי לשלוח תמונה בוואטסאפ."}
         </p>
       </div>
+
+      {estimate && <div role="status" className="mb-5 rounded-xl border border-turquoise/30 bg-turquoise/10 p-3 text-sm leading-7">
+        <p>{getPropertyEstimateSummary(estimate)}</p>
+        <button type="button" disabled={isSubmitting} className="min-h-11 font-bold underline underline-offset-4" onClick={() => {
+          formRevisionRef.current += 1;
+          submissionAttemptRef.current = null;
+          setEstimateSelection("");
+          setSubmitted(false);
+        }}>הסרת פרטי המחשבון מהפנייה</button>
+      </div>}
 
       <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
         <label className="grid gap-2 font-bold">
@@ -326,10 +371,10 @@ export function ContactForm({ initialService = "", businessAc = false }: Contact
         type="submit"
         disabled={isSubmitting}
         aria-busy={isSubmitting}
-        aria-label="שליחת פנייה באתר CleanBrothers"
+        aria-label={review ? undefined : "שליחת פנייה באתר CleanBrothers"}
         className="btn-primary mt-5 inline-flex disabled:cursor-not-allowed disabled:opacity-60 sm:mt-7"
       >
-        {isSubmitting ? "שולח..." : "שליחת פנייה"}
+        {review ? "בדיקת הפנייה ב־Preview" : isSubmitting ? "שולח..." : "שליחת פנייה"}
       </button>
 
       {submissionError ? (
@@ -341,11 +386,11 @@ export function ContactForm({ initialService = "", businessAc = false }: Contact
         </p>
       ) : submitted ? (
         <p role="status" className="mt-4 rounded-2xl bg-turquoise/15 p-4 text-sm font-bold text-turquoise-dark">
-          הפרטים נשלחו בהצלחה. נחזור אליכם בהקדם.
+          {review ? "הטופס תקין. ב־Preview הפרטים לא נשלחים ל־CRM." : "הפרטים נשלחו בהצלחה. נחזור אליכם בהקדם."}
         </p>
       ) : (
         <p className="mt-4 text-sm theme-muted">
-          לאחר השליחה הפרטים יועברו ישירות לצוות CleanBrothers.
+          {review ? "אפשר לבדוק כאן את מילוי הטופס ופרטי המחשבון." : "לאחר השליחה הפרטים יועברו ישירות לצוות CleanBrothers."}
         </p>
       )}
     </form>
