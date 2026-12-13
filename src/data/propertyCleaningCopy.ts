@@ -8,7 +8,7 @@ const copy: Record<PropertyCleaningKey, PropertyCleaningCopy> = {
   "before-occupancy-cleaning": {
     h1: "ניקיון דירה לפני כניסה ואכלוס",
     metaTitle: "ניקיון לפני אכלוס ומעבר דירה במרכז | CleanBrothers",
-    metaDescription: `ניקיון לפני אכלוס במרכז ובשרון ${formatPropertyStartingPrice("before_occupancy")}, כולל מע״מ. ראו מחירון וקבלו הערכת מחיר לפי שטח ומצב הנכס.`,
+    metaDescription: "ניקיון לפני אכלוס לדירה יד שנייה או לנכס פנוי במרכז ובשרון. ראו מחירון לפי חדרים וקבלו הערכה לפי שטח ומצב הנכס.",
     eyebrow: "לקראת מעבר דירה",
     intro: "לפני שהמובילים מגיעים, אפשר להגיע למדפים הריקים, למסילות ולפינות שיכוסו ברהיטים. ספרו לנו מתי עוברים ומה חשוב לנקות במטבח, בארונות ובחדרי הרחצה ונכין הצעה לדירה שלכם.",
     image: "/images/services/post-renovation-cleaning-3.png",
@@ -32,7 +32,7 @@ const copy: Record<PropertyCleaningKey, PropertyCleaningCopy> = {
   "after-renovation-cleaning": {
     h1: "ניקיון אחרי שיפוץ לדירות ולבתים פרטיים",
     metaTitle: "ניקיון אחרי שיפוץ במרכז ובשרון | CleanBrothers",
-    metaDescription: `ניקיון אחרי שיפוץ במרכז ובשרון ${formatPropertyStartingPrice("after_renovation")}, כולל מע״מ. בדקו מחירון והערכת מחיר לפי שטח הדירה ומצב הנכס.`,
+    metaDescription: "ניקיון אחרי שיפוץ במרכז ובשרון. בדקו מחירון לפי מספר חדרים והשתמשו במחשבון לקבלת הערכה לפי שטח הדירה ושאריות הבנייה.",
     eyebrow: "כשהשיפוץ מסתיים",
     intro: "נשאר אבק בנייה בחדרים, על הרצפה או במסילות החלונות? הצוות מתאים את הניקיון להיקף השיפוץ. אם נשארו כתמי צבע, דבק או רובה, אפשר לשלוח תקריב כדי שנבדוק מה מתאים למשטח.",
     image: "/images/services/post-renovation-cleaning-4.png",
@@ -56,7 +56,7 @@ const copy: Record<PropertyCleaningKey, PropertyCleaningCopy> = {
   "contractor-apartment-cleaning": {
     h1: "ניקיון דירה חדשה מקבלן אחרי מסירה",
     metaTitle: "ניקיון דירות מקבלן אחרי מסירה | CleanBrothers",
-    metaDescription: `ניקיון דירה בודדת מקבלן במרכז ובשרון ${formatPropertyStartingPrice("contractor_apartment")}, כולל מע״מ. בדקו הערכת מחיר או בקשו הצעה לפרויקט.`,
+    metaDescription: "ניקיון דירה מקבלן לאחר מסירה במרכז ובשרון. בדקו מחיר משוער לדירה בודדת לפי גודל ומצב הנכס או בקשו הצעה לכמה דירות.",
     eyebrow: "מהמסירה ועד הכניסה",
     intro: "קיבלתם מפתח? לפני הכנסת הריהוט נבדוק את אבק הבנייה, המסילות ושאריות הגמר בדירה החדשה. ציינו את מועד המסירה ואם צפויים עוד תיקונים כדי שנתאם ניקיון לקראת הכניסה הראשונה.",
     image: "/images/services/post-renovation-cleaning-1.png",
