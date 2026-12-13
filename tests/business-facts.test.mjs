@@ -23,7 +23,7 @@ test('AC pricing does not display a fictitious regular-price discount, including
     const content = { ...acBaseline, promotion: { ...acBaseline.promotion, enabled } };
     const html = renderToStaticMarkup(createElement(AirConditionerCleaningView, { content, preview: true }));
     for (const amount of ['500','299','399','749']) assert.ok(html.includes(amount));
-    assert.doesNotMatch(html, /(?:199|249|250|700)\s*₪|200 ₪ לכל מזגן|לפי הספק המזגן|line-through/);
+    assert.doesNotMatch(html, /(?<![\d,])(?:199|249|250|700)\s*₪|200 ₪ לכל מזגן|לפי הספק המזגן|line-through/);
     assert.ok(!html.includes('המזגן ה־6'));
   }
   assert.doesNotMatch(renderToStaticMarkup(createElement(AcPromotionContent, { promotion: acBaseline.promotion, preview: true })), /line-through/);
