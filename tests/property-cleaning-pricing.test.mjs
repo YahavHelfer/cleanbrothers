@@ -2,9 +2,22 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { NextRequest } from "next/server.js";
 import {
-  getPropertyEstimateRange, parsePropertyEstimate, propertyCleaningPrices,
+  formatPropertyStartingPrice, getPropertyEstimateRange, parsePropertyEstimate, propertyCleaningPrices,
 } from "../src/content/property-cleaning-pricing.ts";
 import { createSourceLoader } from "./helpers/source-module.mjs";
+
+test("all published price bands and starting prices match the new price list", () => {
+  assert.deepEqual(propertyCleaningPrices.map(({ rooms, before, after }) => [rooms, before, after]), [
+    [2, [1500, 2000], [1800, 2400]],
+    [3, [1700, 2300], [2000, 2900]],
+    [4, [2000, 2800], [2300, 3400]],
+    [5, [2400, 3200], [2700, 4000]],
+    [6, [2800, 3800], [3200, 4800]],
+  ]);
+  assert.equal(formatPropertyStartingPrice("before_occupancy"), "החל מ־1,500 ₪");
+  assert.equal(formatPropertyStartingPrice("after_renovation"), "החל מ־1,800 ₪");
+  assert.equal(formatPropertyStartingPrice("contractor_apartment"), "החל מ־1,500 ₪");
+});
 
 test("property estimates stay inside the shared price bands and rise with area and condition", () => {
   for (const row of propertyCleaningPrices) {
@@ -55,6 +68,7 @@ test("contact API forwards a server-calculated estimate with the existing lead a
   assert.equal(response.status, 200);
   assert.equal((await response.json()).conversionTransactionId, submissionId);
   assert.match(calls[0].message, /^נכס פנוי\nפרטי מחשבון הניקיון: ניקיון אחרי שיפוץ, 4 חדרים, 95 מ״ר/);
+  assert.match(calls[0].message, /2,500–3,150 ₪ \(כולל מע״מ, הערכה ללא התחייבות\)/);
   assert.deepEqual(calls[0].marketingAttribution, marketingAttribution);
   assert.equal(calls[0].referenceId, submissionId);
   await send("before_occupancy:4:95:standard", "rejected");
@@ -98,6 +112,7 @@ test("WhatsApp preserves calculator details through the landing-page proof flow 
     }));
     const message = new URL(response.headers.get("Location")).searchParams.get("text");
     assert.match(message, /ניקיון אחרי שיפוץ[\s\S]+95 מ״ר/);
+    assert.match(message, /2,650–3,300 ₪ \(כולל מע״מ, הערכה ללא התחייבות\)/);
     assert.equal(message.includes("Abcdefghijkl1234567890"), consent === "accepted");
   }
   assert.equal(calls.length, 1);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
 import { propertyCleaningServices } from "@/content/property-cleaning-services";
 
 export function PropertyCleaningLinks({ preview = false }: { preview?: boolean }) {
@@ -12,6 +13,10 @@ export function PropertyCleaningLinks({ preview = false }: { preview?: boolean }
               {preview ? service.label : <Link href={service.href} className="underline decoration-turquoise-dark underline-offset-4">{service.label}</Link>}
             </h3>
             <p className="mt-2 leading-7 theme-muted">{service.description}</p>
+            <p className="mt-2 text-sm font-bold theme-muted">
+              {service.id === "contractor_apartment" && "לדירה בודדת "}
+              {formatPropertyStartingPrice(service.id)}, כולל מע״מ
+            </p>
           </li>
         ))}
       </ul>

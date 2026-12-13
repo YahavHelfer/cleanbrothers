@@ -1,5 +1,5 @@
 import { PropertyCleaningCalculator } from "@/components/PropertyCleaningCalculator";
-import { formatPropertyPrice, personalQuote, propertyCleaningPrices } from "@/content/property-cleaning-pricing";
+import { formatPropertyPrice, formatPropertyStartingPrice, personalQuote, propertyCleaningPrices } from "@/content/property-cleaning-pricing";
 import type { getPropertyCleaningService } from "@/content/property-cleaning-services";
 
 export function PropertyCleaningPricing({ pageService, review }: { pageService: NonNullable<ReturnType<typeof getPropertyCleaningService>>; review: boolean }) {
@@ -8,8 +8,13 @@ export function PropertyCleaningPricing({ pageService, review }: { pageService: 
       <div className="section-container">
         <h2 id="property-pricing-title" className="text-3xl font-black sm:text-4xl">מחירון ניקיון דירות</h2>
         <p className="mt-3 max-w-3xl leading-7 theme-muted">
-          טווחים משוערים בשקלים, כולל מע״מ. לניקיון דירה בודדת מקבלן, החישוב מתחיל מהטווח שלפני אכלוס. למספר דירות אפשר לקבל הצעה לפי הפרויקט.
+          {pageService.id === "contractor_apartment" ? "ניקיון לדירה בודדת מקבלן" : pageService.label}{" "}
+          <strong>{formatPropertyStartingPrice(pageService.id)}</strong>, כולל מע״מ.
+          {" "}המחירון והמחשבון מציגים הערכה בלבד. להצעה מותאמת שלחו פרטים ותמונות של הנכס.
         </p>
+        {pageService.id === "contractor_apartment" && <p className="mt-2 max-w-3xl leading-7 theme-muted">
+          החישוב לדירה בודדת מבוסס על מחירון לפני אכלוס. למספר דירות אפשר לקבל הצעה לפי הפרויקט.
+        </p>}
         <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
           <div className="min-w-0 rounded-2xl border theme-card p-3 sm:p-6">
             <table className="w-full table-fixed text-center text-xs sm:text-sm">

@@ -1,14 +1,14 @@
 import { propertyCleaningServices } from "./property-cleaning-services.ts";
 
 export const propertyCleaningPrices = [
-  { rooms: 2, typicalArea: 55, before: [1800, 2300], after: [2000, 2700] },
-  { rooms: 3, typicalArea: 75, before: [2000, 2600], after: [2300, 3200] },
-  { rooms: 4, typicalArea: 95, before: [2300, 3200], after: [2600, 3800] },
-  { rooms: 5, typicalArea: 115, before: [2700, 3500], after: [3000, 4500] },
-  { rooms: 6, typicalArea: 140, before: [3200, 4200], after: [3500, 5200] },
+  { rooms: 2, typicalArea: 55, before: [1500, 2000], after: [1800, 2400] },
+  { rooms: 3, typicalArea: 75, before: [1700, 2300], after: [2000, 2900] },
+  { rooms: 4, typicalArea: 95, before: [2000, 2800], after: [2300, 3400] },
+  { rooms: 5, typicalArea: 115, before: [2400, 3200], after: [2700, 4000] },
+  { rooms: 6, typicalArea: 140, before: [2800, 3800], after: [3200, 4800] },
 ] as const;
 
-export const personalQuote = "הצעה אישית";
+export const personalQuote = "הצעת מחיר אישית";
 export const propertyConditions = [
   { id: "light", label: "לכלוך קל" },
   { id: "standard", label: "אבק ולכלוך רגילים" },
@@ -16,12 +16,23 @@ export const propertyConditions = [
 ] as const;
 
 type PropertyService = (typeof propertyCleaningServices)[number];
+type PropertyPriceRow = (typeof propertyCleaningPrices)[number];
 type PropertyRooms = `${(typeof propertyCleaningPrices)[number]["rooms"]}` | "house" | "other";
 const roomLabels = { house: "בית פרטי או פנטהאוז", other: "חדר אחד או 7 חדרים ומעלה" };
 const priceFormat = new Intl.NumberFormat("he-IL");
 
 export function formatPropertyPrice([min, max]: readonly [number, number]) {
   return `${priceFormat.format(min)}–${priceFormat.format(max)}`;
+}
+
+function getPropertyPriceBand(row: PropertyPriceRow, serviceId: PropertyService["id"]) {
+  // A single contractor apartment uses the before-occupancy band.
+  return serviceId === "after_renovation" ? row.after : row.before;
+}
+
+export function formatPropertyStartingPrice(serviceId: PropertyService["id"]) {
+  const [minimum] = getPropertyPriceBand(propertyCleaningPrices[0], serviceId);
+  return `החל מ־${priceFormat.format(minimum)} ₪`;
 }
 
 export function parsePropertyEstimate(value: unknown) {
@@ -43,8 +54,7 @@ export function getPropertyEstimateRange({ service, rooms, area, condition }: Pr
   const row = propertyCleaningPrices.find(item => String(item.rooms) === rooms);
   if (!row || area > row.typicalArea * 1.5) return null;
 
-  // Contractor apartments use the before-occupancy band for a single apartment.
-  const [min, max] = service.id === "after_renovation" ? row.after : row.before;
+  const [min, max] = getPropertyPriceBand(row, service.id);
   const areaWeight = area < row.typicalArea * 0.85 ? 0 : area > row.typicalArea * 1.15 ? 1 : 0.5;
   const conditionWeight = condition === "heavy" ? 1 : condition === "light" ? 0 : 0.5;
   const offset = Math.round((max - min) * (areaWeight + conditionWeight) * 0.2 / 50) * 50;
@@ -57,7 +67,7 @@ export function getPropertyEstimateSummary(estimate: PropertyEstimate) {
   const roomsLabel = rooms === "house" || rooms === "other" ? roomLabels[rooms] : `${rooms} חדרים`;
   const conditionLabel = propertyConditions.find(item => item.id === condition)?.label;
   const range = getPropertyEstimateRange(estimate);
-  const result = range ? `${formatPropertyPrice(range)} ₪ (הערכה ללא התחייבות)` : personalQuote;
+  const result = range ? `${formatPropertyPrice(range)} ₪ (כולל מע״מ, הערכה ללא התחייבות)` : personalQuote;
   return `פרטי מחשבון הניקיון: ${service.label}, ${roomsLabel}, ${area} מ״ר, ${conditionLabel}. תוצאה: ${result}.`;
 }
 
