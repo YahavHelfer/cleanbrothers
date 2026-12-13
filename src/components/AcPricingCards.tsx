@@ -1,7 +1,7 @@
 import { Icon } from "@/components/Icon";
 import { acBaseline } from "@/cms/content/special-baseline";
 import type { AirConditionerCleaningContent } from "@/cms/content/special-model";
-import { wallAcMultiUnitPrice } from "@/content/local-ac-prices";
+import { wallAcPackagePrices } from "@/content/local-ac-prices";
 
 type AcPricingCardsProps = {
   title?: string;
@@ -20,15 +20,15 @@ export function AcPricingCards({
 }: AcPricingCardsProps) {
   const pricingPackages = [
     { units: 1, label: "מזגן אחד", price: promotion.startingPrice },
-    { units: 2, label: "2 מזגנים", price: 2 * wallAcMultiUnitPrice },
-    { units: 4, label: "4 מזגנים", price: 4 * wallAcMultiUnitPrice },
+    { units: 2, label: "2 מזגנים", price: wallAcPackagePrices[2] },
+    { units: 4, label: "4 מזגנים", price: wallAcPackagePrices[4] },
   ];
   return (
     <div className="mx-auto max-w-4xl">
       <div className="text-center">
         <h2 id="ac-pricing-title" className="text-3xl font-black tracking-tight sm:text-4xl">{title}</h2>
         <p className="mt-2 text-sm leading-6 theme-muted sm:text-base">
-          מהזמנת 2 מזגנים באותו ביקור, {wallAcMultiUnitPrice} ₪ למזגן עילי.
+          המחירים הם לניקוי מזגנים עיליים באותו ביקור.
         </p>
       </div>
 
@@ -58,7 +58,7 @@ export function AcPricingCards({
                 {price} <span className="text-lg">₪</span>
               </p>
               <p className="mt-1 text-xs font-bold theme-muted sm:text-sm">
-                {units === 1 ? "מזגן עילי" : `${wallAcMultiUnitPrice} ₪ למזגן`}
+                {units === 1 ? "מזגן עילי" : "מחיר כולל לחבילה"}
               </p>
               <a
                 data-whatsapp-location="quote"

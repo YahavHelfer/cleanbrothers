@@ -1,5 +1,4 @@
-import { acDuctPricingNotice, localAcPrices, localAcPriceTerms, miniCentralStartingPrice, wallAcStartingPrice } from "@/content/local-ac-prices";
-import { wallAcMultipleQuote } from "@/content/ac-price-revision";
+import { acDuctPricingNotice, localAcPrices, localAcPriceTerms, miniCentralStartingPrice, wallAcMultipleQuote, wallAcStartingPrice } from "@/content/local-ac-prices";
 import type { AirConditionerCleaningContent, WindowCleaningContent } from "./special-model";
 // Static fallback and offline CMS draft baseline. Editorial updates must be
 // merged into a fresh CMS revision when the published content source is active.

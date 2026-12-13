@@ -8,6 +8,7 @@ type Options = {
   cities: string[];
   single: number;
   multi: number;
+  acTotal?: number;
   slots: ArrivalSlot[];
 };
 type Receipt = {
@@ -251,7 +252,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
     };
   }, [ac, seats, city, revision]);
   const selectedSlot = options?.slots.find((window) => window.id === slot);
-  const total = options ? ac * (ac >= 2 ? options.multi : options.single) : 0;
+  const total = options ? options.acTotal ?? ac * (ac >= 2 ? options.multi : options.single) : 0;
   async function readReceipt(accept = false) {
     const f = new FormData();
     f.set("action", accept ? "accept" : "receipt");
@@ -435,7 +436,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
           </fieldset>)}
           <div aria-live="polite" className={styles.total}>
             {ac > 0 && (!acOnly || ac<=8) && (
-              <p>מחיר הביקור <b>{options ? total + " ₪" : "טוען מחיר…"}</b>{options && ac >= 2 && <small className="block">{options.multi} ₪ לכל מזגן באותו ביקור</small>}</p>
+              <p>מחיר הביקור <b>{options ? total + " ₪" : "טוען מחיר…"}</b>{options && ac >= 2 && <small className="block">מחיר כולל ל־{ac} מזגנים באותו ביקור</small>}</p>
             )}
             {ac >= 5 && ac <= 8 && !seats && <p>משך הניקוי המשוער: 3–4 שעות. נשריין עבורכם 4 שעות רצופות.</p>}
             {ac > 8 && <p>לתיאום ביקור עבור 9 מזגנים ומעלה <a className="underline" href="tel:0538981211">התקשרו לצוות</a>.</p>}

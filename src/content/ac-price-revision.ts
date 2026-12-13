@@ -1,18 +1,18 @@
-import { acDuctPricingNotice, miniCentralStartingPrice, wallAcMultiUnitPrice, wallAcStartingPrice } from "./local-ac-prices";
+import { acDuctPricingNotice, miniCentralStartingPrice, wallAcMultipleQuote, wallAcStartingPrice } from "./local-ac-prices";
 import { alignSofaPriceCopy } from "./upholstery-prices";
 
 export const homeAcPriceSummary = `ניקוי מזגן עילי ${wallAcStartingPrice}, ומיני מרכזי ${miniCentralStartingPrice}. כולל מע״מ ובכפוף לבדיקה.`;
-export const wallAcMultipleQuote = `בהזמנת שני מזגנים עיליים ומעלה באותו ביקור, המחיר הוא ${wallAcMultiUnitPrice} ₪ לכל מזגן.`;
-
-const qualifiedWallUnit = /(?<!\d)200(?=\s*₪\s+(?:ליחידה בהזמנת שניים ומעלה|לכל מזגן(?!\s+מיני)))/g;
-// The former 199 ₪ offer was per single unit. Today's same amount applies to the quantity tier.
-const legacyWall = /(?<!\d)(?:199|249)\s*(?:₪|ש[״"׳']?ח)(?!\d|\s+(?:ליחידה בהזמנת שניים ומעלה|לכל מזגן))/;
+const previousWallPrice = /ב־300\s*₪ למזגן אחד, או (?:199|200)\s*₪ ליחידה בהזמנת שניים ומעלה באותו ביקור/g;
+const previousWallMultiple = /בהזמנת שני מזגנים עיליים ומעלה באותו ביקור, המחיר הוא (?:199|200)\s*₪ לכל מזגן\./g;
+const legacyWall = /(?<!\d)(?:199|249)\s*(?:₪|ש[״"׳']?ח)(?!\d)/;
 const legacyMini = /(?<!\d)(?:450|550)\s*(?:₪|ש[״"׳']?ח)(?!\d)/;
 const legacyBundle = /(?<!\d)(?:398|700)\s*(?:₪|ש[״"׳']?ח)(?!\d)/;
 const legacyDuct = /(?:תעל[ו]?[תה].{0,80}(?:100|150|250)|(?:100|150|250)\s*(?:₪|ש[״"׳']?ח).{0,45}תעל[ו]?[תה])/;
 
 export function alignAcPriceCopy(value: string, scope: "home" | "wall" | "mini" | "guide"): string {
-  if (scope !== "mini") value = value.replace(qualifiedWallUnit, String(wallAcMultiUnitPrice));
+  if (scope !== "mini") {
+    value = value.replace(previousWallPrice, wallAcStartingPrice).replace(previousWallMultiple, wallAcMultipleQuote);
+  }
   if (scope === "home") value = alignSofaPriceCopy(value);
   value = value.replace(/מיני[־– -]מרכזי\s+(?:החל מ[־– -]?\s*|ב[־– -]?)?600\s*₪/g, `מיני מרכזי ${miniCentralStartingPrice}`);
   value = value.replace(/((?:מזגן עילי|מזגנים עיליים|ניקוי מזגנים)\s+)החל מ[־–-]?\s*250\s*₪/g, "$1" + wallAcStartingPrice);
