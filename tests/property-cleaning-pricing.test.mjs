@@ -8,15 +8,15 @@ import { createSourceLoader } from "./helpers/source-module.mjs";
 
 test("all published price bands and starting prices match the new price list", () => {
   assert.deepEqual(propertyCleaningPrices.map(({ rooms, before, after }) => [rooms, before, after]), [
-    [2, [1500, 2000], [1800, 2400]],
+    [2, [1490, 2000], [1790, 2400]],
     [3, [1700, 2300], [2000, 2900]],
     [4, [2000, 2800], [2300, 3400]],
     [5, [2400, 3200], [2700, 4000]],
     [6, [2800, 3800], [3200, 4800]],
   ]);
-  assert.equal(formatPropertyStartingPrice("before_occupancy"), "החל מ־1,500 ₪");
-  assert.equal(formatPropertyStartingPrice("after_renovation"), "החל מ־1,800 ₪");
-  assert.equal(formatPropertyStartingPrice("contractor_apartment"), "החל מ־1,500 ₪");
+  assert.equal(formatPropertyStartingPrice("before_occupancy"), "החל מ־1,490 ₪");
+  assert.equal(formatPropertyStartingPrice("after_renovation"), "החל מ־1,790 ₪");
+  assert.equal(formatPropertyStartingPrice("contractor_apartment"), "החל מ־1,490 ₪");
 });
 
 test("property estimates stay inside the shared price bands and rise with area and condition", () => {

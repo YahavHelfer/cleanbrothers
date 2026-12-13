@@ -51,7 +51,7 @@ try {
     result.calculator.push({ label, price });
   }
   await ui.locator('button').filter({ hasText: /^ספה$/ }).click();
-  assert.ok((await panel.textContent()).includes('החל מ־300 ₪'));
+  assert.ok((await panel.textContent()).includes('החל מ־299 ₪'));
   await ui.locator('button').filter({ hasText: /^שטיח$/ }).click();
   assert.ok((await panel.textContent()).includes('הצעה לפי תמונה'));
   await ui.screenshot({ path: '/private/tmp/cleanbrothers-business-calculator.png', fullPage: true });

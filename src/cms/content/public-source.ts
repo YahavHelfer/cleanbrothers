@@ -1,6 +1,6 @@
 import "server-only";
 import { miniCentralAirConditionerLanding } from "@/data/miniCentralAirConditionerCopy";
-import { applyAcPriceRevision, isUnalignedAcOffer } from "@/content/ac-price-revision";
+import { applyAcPriceRevision, applySofaPriceRevision, isUnalignedAcOffer } from "@/content/ac-price-revision";
 import { getPublicServiceImages } from "@/cms/service-images/public-source";
 import { withSharedServiceImages } from "@/cms/service-images/presentation";
 import { requireMediaReadEnvironment } from "@/cms/media/environment";
@@ -38,6 +38,7 @@ export const getPublicService = cache(async (key: SharedServiceKey) => {
     return resolveMediaProjection(data.media, "public");
   })() : undefined;
   const page = withSharedServiceImages(toServiceLanding(key, data.payload, media), await getPublicServiceImages(key));
+  if (key === "sofa-cleaning") return { revisionId: parseRevisionId(data.revisionId), page: { ...page, content: applySofaPriceRevision(page.content) } };
   return { revisionId: parseRevisionId(data.revisionId), page: key === "mini-central-air-conditioner-cleaning" ? { ...page, content: { ...applyAcPriceRevision(page.content, "mini"),
     h1: miniCentralAirConditionerLanding.h1, metaDescription: miniCentralAirConditionerLanding.metaDescription,
     signsTitle: miniCentralAirConditionerLanding.signsTitle, signsDescription: miniCentralAirConditionerLanding.signsDescription,

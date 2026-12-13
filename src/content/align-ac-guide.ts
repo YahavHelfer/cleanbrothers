@@ -1,6 +1,6 @@
 import { guideSummaries } from "./guide-routes";
 import type { PageDraft, RichNode } from "@/cms/pages/model";
-import { alignAcPriceCopy, applyAcPriceRevision } from "./ac-price-revision";
+import { alignAcPriceCopy, applyAcPriceRevision, applySofaPriceRevision } from "./ac-price-revision";
 import { acDuctPricingNotice, miniCentralStartingPrice, wallAcStartingPrice } from "./local-ac-prices";
 
 function alignGuideNodes(nodes: RichNode[]): RichNode[] {
@@ -35,7 +35,7 @@ function alignGuideNodes(nodes: RichNode[]): RichNode[] {
 
 export function alignAcGuide(slug: string, page: PageDraft): PageDraft {
   const summary = guideSummaries.find(guide => guide.slug === slug);
-  if (slug === "sofa-cleaning-price" && summary) return { ...page, seoDescription: summary.description };
+  if (slug === "sofa-cleaning-price" && summary) return { ...applySofaPriceRevision(page), seoDescription: summary.description };
   if (!summary || (slug !== "before-booking-ac-cleaning" && slug !== "ac-mini-central-and-ducts")) return page;
   const content = applyAcPriceRevision(page, "guide");
   return {

@@ -13,7 +13,7 @@ test('service merge retains current media, revisions-independent data and unrela
   for (const field of ['images','beforeAfter','imagePositions','imageAlt','relatedLinks','pageCopy','resultsHidden'])
     assert.deepEqual(result[field],draft[field]);
   assert.ok(result.faqs.some(faq=>faq.question==='שאלה מהטיוטה הנוכחית'));
-  assert.match(result.intro,/300 ₪/);
+  assert.match(result.intro,/299 ₪/);
 });
 test('AC merge disables expired bundle while retaining media and current popup visibility', () => {
   const draft = plain(load('src/cms/content/special-baseline.ts').acBaseline);

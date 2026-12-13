@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { createSourceLoader, plain } from '../tests/helpers/source-module.mjs';
 const load = createSourceLoader();
 const proposals = JSON.parse(await readFile(new URL('../docs/seo/cms-draft-proposals.json', import.meta.url), 'utf8'));
+const { applyAcPriceRevision, applySofaPriceRevision } = load('src/content/ac-price-revision.ts');
 const factualQuestion = /מחיר|כמה זמן|להתייבש|תעלות|להכין|מזגן עילי בלבד/;
 function mergeFaqs(current, proposed) {
   const updates = proposed.filter(faq => factualQuestion.test(faq.question));
@@ -25,8 +26,9 @@ export function mergeCmsDraft(key, input) {
   if (key === 'home') {
     for (const block of current.blocks) {
       if (!['homePricing','homeEstimate','homeAreas'].includes(block.type)) continue;
-      const proposed = proposals.home.blocks.find(candidate => candidate.type === block.type);
-      if (!proposed) continue;
+      const proposal = proposals.home.blocks.find(candidate => candidate.type === block.type);
+      if (!proposal) continue;
+      const proposed = applyAcPriceRevision(proposal);
       for (const field of ['eyebrow','title','mobileDescription','description'])
         if (Object.hasOwn(proposed.payload,field)) block.payload[field] = proposed.payload[field];
     }
@@ -34,7 +36,10 @@ export function mergeCmsDraft(key, input) {
   }
   const model = load('src/cms/content/managed-model.ts');
   model.validateManagedDraft(key, current);
-  const proposed = proposals.services[key];
+  const rawProposal = proposals.services[key];
+  const proposed = key === 'sofa-cleaning' ? applySofaPriceRevision(rawProposal)
+    : key === 'air-conditioner-cleaning' ? applyAcPriceRevision(rawProposal, 'wall')
+    : rawProposal;
   if (!proposed) throw new Error('Unsupported service');
   current.seoTitle = proposed.seoTitle;
   current.seoDescription = proposed.seoDescription;
