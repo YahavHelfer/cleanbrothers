@@ -174,7 +174,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
     [seats, setSeats] = useState(sofa ? 3 : 0),
     [city, setCity] = useState(""),
     [slot, setSlot] = useState("");
-  const [options, setOptions] = useState<Options | null>(null),
+  const [loadedOptions, setOptions] = useState<{ query: string; revision: number; data: Options } | null>(null),
     [error, setError] = useState(""),
     [availabilityError, setAvailabilityError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -210,13 +210,15 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
     finally { setProcessing(false); }
   }
   const keys = useRef({ key: "", secret: "" });
+  const optionsQuery = new URLSearchParams({ ac: String(ac), seats: String(seats), city }).toString();
+  const options = loadedOptions?.query === optionsQuery && loadedOptions.revision === revision ? loadedOptions.data : null;
   useEffect(() => {
     const controller = new AbortController();
     setSlot("");
     setOptions(null);
     setAvailabilityError("");
     let loading = false;
-    const url = "/api/booking?" + new URLSearchParams({ ac: String(ac), seats: String(seats), city });
+    const url = "/api/booking?" + optionsQuery;
 
     async function loadOptions() {
       if (loading) return;
@@ -226,7 +228,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
         if (!r.ok) throw Error();
         const nextOptions: Options = await r.json();
         if (controller.signal.aborted) return;
-        setOptions(nextOptions);
+        setOptions({ query: optionsQuery, revision, data: nextOptions });
         setCities(nextOptions.cities);
         setAvailabilityError("");
       } catch {
@@ -250,7 +252,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", refreshCalendar);
     };
-  }, [ac, seats, city, revision]);
+  }, [optionsQuery, city, revision]);
   const selectedSlot = options?.slots.find((window) => window.id === slot);
   const total = options ? options.acTotal ?? ac * (ac >= 2 ? options.multi : options.single) : 0;
   async function readReceipt(accept = false) {
