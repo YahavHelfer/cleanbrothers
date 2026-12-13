@@ -1,4 +1,6 @@
-export const wallAcPackagePrices = { 1: 299, 2: 399, 4: 749 } as const;
+export const wallAcPackagePrices = {
+  1: 299, 2: 399, 3: 598, 4: 749, 5: 899, 6: 1049, 7: 1199, 8: 1349,
+} as const;
 
 export const localAcPrices = {
   visit: { service: "ביקור ובדיקת מזגן", amount: 250 },

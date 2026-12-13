@@ -74,6 +74,17 @@ export function AcPricingCards({
           );
         })}
       </ul>
+      <details className="theme-card mt-5 rounded-2xl border p-4">
+        <summary className="cursor-pointer text-sm font-black">מחירים ל־3 ול־5–8 מזגנים</summary>
+        <dl className="mt-3 divide-y divide-[var(--card-border)] text-sm">
+          {([3, 5, 6, 7, 8] as const).map(units => (
+            <div key={units} className="flex items-center justify-between gap-3 py-2">
+              <dt>{units} מזגנים</dt>
+              <dd className="font-bold tabular-nums">{wallAcPackagePrices[units].toLocaleString("he-IL")} ₪</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
       {promotion.enabled && promotion.bundleEnabled && (
         <p className="mt-4 text-center font-black">מנקים 5 מזגנים? המזגן ה־6 עלינו.</p>
       )}

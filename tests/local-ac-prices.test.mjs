@@ -42,6 +42,7 @@ test("every city agrees with the approved price matrix and keeps its own canonic
     assert.doesNotMatch(visibleCopy.join(" "), /ב־300 ₪ למזגן אחד/);
     const copy = cards + visibleCopy.join(" ") + JSON.stringify(metadata);
     assert.match(cards, /מחיר כולל לחבילה/);
+    for (const price of ["598", "899", "1,049", "1,199", "1,349"]) assert.ok(cards.includes(`${price} ₪`));
     assert.doesNotMatch(copy, /200 ₪ למזגן|הנחת כמות|תוספת חניה|מינימום הזמנה/);
     for (const text of ["כולל מע״מ", "הצוות יאשר", "ניקוי בסיסי", "ניקוי עמוק", "טיפול בבעיה ספציפית"]) {
       assert.ok(copy.includes(text), text);
