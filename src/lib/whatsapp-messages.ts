@@ -5,7 +5,7 @@ const [beforeOccupancy, afterRenovation, contractorApartment] = propertyCleaning
 // Code-owned customer copy. WhatsApp messages contain no CRM reference.
 export const whatsappMessages = {
   "business-ac-cleaning": "היי, אשמח לקבל הצעת מחיר לניקוי מזגנים לעסק, למשרד או למוסד.",
-  general: "היי, אשמח לקבל פרטים על השירותים שלכם 😊",
+  general: "היי, הגעתי דרך אתר Clean Brothers ואשמח לקבל פרטים על השירותים שלכם 😊",
   "air-conditioner-cleaning": "היי, אשמח לקבל הצעת מחיר לניקוי מזגן אצלכם 😊",
   "mini-central-air-conditioner-cleaning": "היי, אשמח לקבל פרטים על ניקוי מזגן מיני מרכזי אצלכם",
   "sofa-cleaning": "היי, אשמח להצעת מחיר לניקוי ספה. היישוב שלי: ___. אשלח תמונה של הספה.",
