@@ -1,3 +1,4 @@
+import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
 import { ServiceHero, ServiceIntroduction } from "@/components/ServiceHero";
 import { GuideLinks } from "@/components/GuideLinks";
 import { miniCentralServiceAreas, sofaServiceAreas } from "@/config/service-areas";
@@ -113,6 +114,11 @@ export function ServiceLandingView({
             </nav>}
         badge={quote && !quote.useIntro ? <p>{quote.request}</p> : undefined}
         actions={<>
+          {dedicatedPropertyService && (
+            <a className="service-callback-link" href="#property-pricing">
+              {formatPropertyStartingPrice(dedicatedPropertyService.id)} כולל מע״מ · למחירון ולמחשבון לפי חדרים
+            </a>
+          )}
           <a data-whatsapp-location="hero" data-whatsapp-service={whatsappService} href={whatsappHref} aria-disabled={preview || undefined} className="btn-whatsapp inline-flex">
             <Icon name="whatsapp" className="h-5 w-5" />{quote?.cta || copy?.whatsappCta || "שלחו לנו WhatsApp"}
           </a>
