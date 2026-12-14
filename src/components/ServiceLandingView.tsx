@@ -1,3 +1,4 @@
+import { ServiceResources } from "./LocalServiceLinks";
 import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
 import { ServiceHero, ServiceIntroduction } from "@/components/ServiceHero";
 import { GuideLinks } from "@/components/GuideLinks";
@@ -371,13 +372,14 @@ export function ServiceLandingView({
           </div>
         </div>
       </section>
+      {!preview && <ServiceResources path={config.path}/>}
       <ServiceAreas
         content={{ ...serviceAreasContent, title: `אזורי שירות עבור ${config.serviceName}` }}
         areas={miniCentral ? miniCentralServiceAreas : sofaCleaning ? sofaServiceAreas : undefined}
       />
       {sofaCleaning && !preview ? <GuideLinks topic="sofa" /> : null}
       {miniCentral && !preview ? <GuideLinks /> : null}
-      {propertyCleaning && !preview ? <GuideLinks topic="property" /> : null}
+      {(propertyCleaning || dedicatedPropertyService) && !preview ? <GuideLinks topic="property" /> : null}
       <section id="contact-form" className="scroll-mt-24 section-block theme-section-soft pb-28 sm:pb-20">
         <div className="section-container grid items-start gap-7 lg:grid-cols-[0.78fr_1.22fr] lg:gap-10">
           <div className="lg:sticky lg:top-28">

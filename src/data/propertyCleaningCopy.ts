@@ -7,7 +7,7 @@ type PropertyCleaningCopy = Omit<ServiceLandingConfig, "path" | "serviceName" | 
 const copy: Record<PropertyCleaningKey, PropertyCleaningCopy> = {
   "before-occupancy-cleaning": {
     h1: "ניקיון דירה לפני כניסה ואכלוס",
-    metaTitle: "ניקיון לפני אכלוס ומעבר דירה במרכז | CleanBrothers",
+    metaTitle: "ניקיון דירה לפני אכלוס ומעבר | מחיר לפי חדרים | CleanBrothers",
     metaDescription: "ניקיון לפני אכלוס לדירה יד שנייה או לנכס פנוי במרכז ובשרון. ראו מחירון לפי חדרים וקבלו הערכה לפי שטח ומצב הנכס.",
     eyebrow: "לקראת מעבר דירה",
     intro: "לפני שהמובילים מגיעים, אפשר להגיע למדפים הריקים, למסילות ולפינות שיכוסו ברהיטים. ספרו לנו מתי עוברים ומה חשוב לנקות במטבח, בארונות ובחדרי הרחצה ונכין הצעה לדירה שלכם.",
@@ -31,7 +31,7 @@ const copy: Record<PropertyCleaningKey, PropertyCleaningCopy> = {
   },
   "after-renovation-cleaning": {
     h1: "ניקיון אחרי שיפוץ לדירות ולבתים פרטיים",
-    metaTitle: "ניקיון אחרי שיפוץ במרכז ובשרון | CleanBrothers",
+    metaTitle: "ניקיון אחרי שיפוץ | מחירון ומחשבון לפי חדרים | CleanBrothers",
     metaDescription: "ניקיון אחרי שיפוץ במרכז ובשרון. בדקו מחירון לפי מספר חדרים והשתמשו במחשבון לקבלת הערכה לפי שטח הדירה ושאריות הבנייה.",
     eyebrow: "כשהשיפוץ מסתיים",
     intro: "נשאר אבק בנייה בחדרים, על הרצפה או במסילות החלונות? הצוות מתאים את הניקיון להיקף השיפוץ. אם נשארו כתמי צבע, דבק או רובה, אפשר לשלוח תקריב כדי שנבדוק מה מתאים למשטח.",
@@ -55,7 +55,7 @@ const copy: Record<PropertyCleaningKey, PropertyCleaningCopy> = {
   },
   "contractor-apartment-cleaning": {
     h1: "ניקיון דירה חדשה מקבלן אחרי מסירה",
-    metaTitle: "ניקיון דירות מקבלן אחרי מסירה | CleanBrothers",
+    metaTitle: "ניקיון דירה מקבלן אחרי מסירה | מחיר ותיאום | CleanBrothers",
     metaDescription: "ניקיון דירה מקבלן לאחר מסירה במרכז ובשרון. בדקו מחיר משוער לדירה בודדת לפי גודל ומצב הנכס או בקשו הצעה לכמה דירות.",
     eyebrow: "מהמסירה ועד הכניסה",
     intro: "קיבלתם מפתח? לפני הכנסת הריהוט נבדוק את אבק הבנייה, המסילות ושאריות הגמר בדירה החדשה. ציינו את מועד המסירה ואם צפויים עוד תיקונים כדי שנתאם ניקיון לקראת הכניסה הראשונה.",

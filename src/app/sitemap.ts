@@ -1,3 +1,4 @@
+import { seoPaths } from "@/content/local-services";
 import { isSiteReview } from "@/lib/site-review";
 import { publishedLocalAcLinks } from "@/content/local-ac-pilot";
 import type { MetadataRoute } from "next";
@@ -15,6 +16,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const codePages = publicPagePaths.filter(path =>
     !isGuideSlug(path.slice(1)) || (!newPagePublicAllowed(path.slice(1)) && !guideUsesCms(path.slice(1))));
   const cities = isSiteReview() ? [] : publishedLocalAcLinks.map(link => link.path);
-  return [...new Set([...codePages, ...cities, ...published.map(slug => `/${slug}`)])]
+  return [...new Set([...codePages, ...cities, ...(isSiteReview() ? [] : seoPaths), ...published.map(slug => `/${slug}`)])]
     .map(path => ({ url: new URL(path, businessConfig.siteUrl).href }));
 }
