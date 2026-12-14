@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><meta name=robots content=noindex><style>body{background:#eee;margin:0}iframe{border:none;transform-origin:0 0;background:white}pre{font:13px monospace}</style><pre id="log">Layout checks</pre><div id="box"></div><script>
+const paths=["air-conditioner-cleaning","mini-central-air-conditioner-cleaning","sofa-cleaning","before-occupancy-cleaning","contractor-apartment-cleaning","after-renovation-cleaning"];
+async function check(i,w,scale=1){
+const f=document.createElement("iframe");f.width=w;f.height=w>500?940:844;f.style.transform='scale('+scale+')';f.src='/'+paths[i];box.replaceChildren(f);await new Promise(r=>f.onload=r);await new Promise(r=>setTimeout(r,1350));
+const d=f.contentDocument, price=d.querySelector('#ac-pricing, a[href="#property-pricing"],.service-hero-summary'),p=price?.getBoundingClientRect(),wa=d.querySelector('[data-whatsapp-location="hero"]');
+log.textContent+='\n'+[paths[i],w,d.dir,d.documentElement.scrollWidth,Math.round(p?.top),Math.round(p?.bottom),wa?.getAttribute('href')?.split('?')[0],d.querySelector('h1')?.textContent].join(' | ');
+}
+(async()=>{if(location.hash){let [i,w,s]=location.hash.slice(1).split(',').map(Number);await check(i,w,s)}else{for(let w of [390,1440])for(let i=0;i<paths.length;i++)await check(i,w,.6);log.textContent+='\nDone'}})()
+</script>
