@@ -1,3 +1,4 @@
+import { MoreReading } from "./LocalServiceLinks";
 import { ServiceHero, ServiceIntroduction } from "@/components/ServiceHero";
 import { GuideLinks } from "@/components/GuideLinks";
 import type { SharedServiceImage } from "@/cms/service-images/model";
@@ -302,7 +303,10 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
         </div>
       </section>
 
-      {!preview ? <GuideLinks /> : null}
+      {!preview && <><section className="section-container py-5">
+        <h2 className="text-2xl font-black">מתי שטיפת הפילטרים לא מספיקה?</h2>
+        <p className="my-3 max-w-3xl leading-8">אם הריח חוזר גם כשהפילטרים נקיים, כדאי לבדוק את סוללת המאייד ואת המאיץ. ציינו את הדגם אם הוא ידוע וצלמו את המזגן מבחוץ. נבדוק אילו חלקים נגישים לניקוי עמוק ומה מצריך בדיקה של טכנאי.</p>
+        <MoreReading topic="mini"/></section><GuideLinks /></>}
       <section
         id="contact-form"
         className="scroll-mt-24 section-block theme-section-clean pb-28 sm:pb-20"

@@ -1,3 +1,5 @@
+import { wallAcPackagePrices } from "@/content/local-ac-prices";
+import { NearbyServices, MoreReading } from "@/components/LocalServiceLinks";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -86,6 +88,7 @@ export default async function LocalAcPage(props: LocalPageProps) {
         <div>
           <h1 className="text-4xl leading-tight font-black sm:text-5xl">{heading}</h1>
           <p className="mt-4 leading-7">ניקוי בבית הלקוח של הפילטרים, הסוללה והחלקים הנגישים ביחידה הפנימית, לפי מבנה המזגן והגישה אליו.</p>
+          <a className="mt-3 inline-block font-black underline underline-offset-4" href="#ac-pricing">מזגן עילי אחד ב־{wallAcPackagePrices[1]} ₪ או שניים ב־{wallAcPackagePrices[2]} ₪ באותו ביקור, כולל מע״מ</a>
           {preview ? <PreviewContactActions /> : <div className="mt-5 flex flex-wrap gap-2">
             <a className="btn-primary" data-whatsapp-service="air-conditioner-cleaning" data-whatsapp-location="hero"
               href={whatsappHref}>תיאום ב־WhatsApp</a>
@@ -128,6 +131,7 @@ export default async function LocalAcPage(props: LocalPageProps) {
         <p className="leading-7">לתיאום כמה מזגנים בביקור אחד, צלמו כל יחידה וציינו אם הגישה אליה מוגבלת. ההצעה נקבעת לפי סוג העבודה והבדיקה.</p>
       </section>
 
+      {!preview && <><NearbyServices slug={path.split("/").pop()!} current={path}/><MoreReading topic="mini"/></>}
       <div id="contact" className="mt-10 max-w-3xl scroll-mt-24">
         {preview && <p className="mb-3 text-sm font-semibold" id="contact-review-notice">טופס בדיקה בלבד. הזינו נתוני דמה. הפרטים לא יועברו לצוות.</p>}
         <ContactForm initialService={serviceName} />

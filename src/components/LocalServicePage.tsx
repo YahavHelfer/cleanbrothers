@@ -1,0 +1,85 @@
+import Link from "next/link";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { localPages, services, type Topic } from "@/content/local-services";
+import { buildMetadata } from "@/lib/seo";
+import { buildPageServiceJsonLd } from "@/lib/structured-data";
+import { businessConfig } from "@/config/business";
+import { JsonLd } from "./JsonLd";
+import { GoogleCallTrackingNumber } from "./GoogleCallTrackingNumber";
+import { buildDirectWhatsAppLink } from "@/lib/whatsapp";
+import { getWhatsAppMessage } from "@/lib/whatsapp-messages";
+import { sofaStartingPrice } from "@/content/upholstery-prices";
+import { miniCentralStartingPrice } from "@/content/local-ac-prices";
+import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
+import { propertyCleaningLandings } from "@/data/propertyCleaningCopy";
+import { getPublicService } from "@/cms/content/public-source";
+import { getPrimaryServiceImage } from "@/lib/service-images";
+import { BeforeAfterCard } from "./BeforeAfterCard";
+import { isSiteReview } from "@/lib/site-review";
+import { NearbyServices, PropertyOptions, MoreReading, linkStyle } from "./LocalServiceLinks";
+
+export function lookup(topic:Topic,slug:string){
+ return localPages.find(p=>p.slug===slug && p.topic===topic)??notFound();
+}
+type Entry=ReturnType<typeof lookup>;
+export function localMetadata(p:Entry){
+ const tail={sofa:"מחיר ותיאום בבית",mini:"מחיר ובדיקת גישה",property:"מחירון לדירות"};
+ return {...buildMetadata({title:p.title+" | "+tail[p.topic]+" | Clean Brothers",
+  description:p.title+". "+p.focus+" "+({sofa:"בדקו מחיר פתיחה ושלחו תמונות של הספה והכתמים להצעה לפי גודל וסוג הבד.",mini:"ראו מה כולל הניקוי ואילו תמונות לשלוח לבדיקת התאמה והצעת מחיר.",property:"השוו בין מסירת קבלן, מעבר דירה וסיום שיפוץ ובדקו מחיר לפי חדרים."})[p.topic],path:p.path}),
+  keywords:null,...(isSiteReview()?{robots:{index:false,follow:false}}:{})};
+}
+export function Crumbs({name,path,parent,label}:{name:string;path:string;parent:string;label:string}) {
+ const items=[["בית","/"],[label,parent],[name,path]];
+ return <>
+  <JsonLd id="page-trail" data={{"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:items.map(([title,url],i)=>({"@type":"ListItem",position:i+1,name:title,item:businessConfig.siteUrl+url}))}}/>
+  <nav aria-label="פירורי לחם" className="mb-6 text-sm leading-6"><Link href="/">בית</Link> / <Link href={parent}>{label}</Link> / <span aria-current="page">{name}</span></nav>
+ </>
+}
+async function ServicePhoto({topic}:{topic:Topic}){
+ if(topic==="property"){
+   const cfg=propertyCleaningLandings["after-renovation-cleaning"];
+   const photo=getPrimaryServiceImage(cfg);
+   return photo?<Image src={photo} width={720} height={480} sizes="(max-width: 720px) 95vw, 720px" loading="lazy" className="mx-auto mt-6 h-auto max-h-96 rounded-3xl object-contain" alt={cfg.imageAlt}/>:null;
+ }
+ const {page}=await getPublicService(topic==="sofa"?"sofa-cleaning":"mini-central-air-conditioner-cleaning");
+ const config=page.content;
+ if(config.resultsHidden)return null;
+ if(topic==="sofa" && config.beforeAfter)return <section className="mx-auto mt-8 max-w-xl"><h2 className="mb-3 text-xl font-black">דוגמה לניקוי ספה לפני ואחרי</h2><BeforeAfterCard {...config.beforeAfter} variant="gallery"/></section>;
+ const src=getPrimaryServiceImage(config);
+ return src?<Image src={src} width={720} height={480} sizes="(max-width: 720px) 95vw, 720px" loading="lazy" className="mx-auto mt-6 h-auto max-h-96 rounded-3xl object-contain" alt={config.imageAlt||services[topic].name} />:null;
+}
+const advice={
+ sofa:["איך מתאימים את הניקוי לריפוד?","בספת בד ישרה, פינתית או נפתחת בודקים את סוג האריג, התפרים ומצב הכתם. מתאימים את שיטת הניקוי, מבצעים ניקוי ושאיבה ומסבירים איך לאוורר את הספה. כתמים ישנים וריחות שחדרו למילוי לא תמיד נעלמים לחלוטין.","מה משפיע על המחיר?","מספר המושבים, הכריות הנפרדות, סוג הבד ומצב הריפוד. שלחו צילום של הספה בשלמותה לפני קביעת הביקור."],
+ mini:["איך מתבצע ניקוי מיני מרכזי?","ריח בהפעלה או אבק סביב הפתחים הם סיבה לבדוק את המערכת. נבדוק את פתח הגישה ואת מבנה היחידה ונסכם אילו חלקים ניתן לנקות, לרבות פילטרים, מאייד, מנוע ופתחים נגישים. ניקוי תעלות אינו כלול במחיר הבסיסי.","מה צריך לדעת על הדגם?","צרפו את שם היצרן ומספר הדגם אם הם זמינים, ללא פירוק. ההתאמה נקבעת לפי הגישה בפועל. בעיית קירור או תקלה מכנית מחייבת בירור עם טכנאי."],
+ property:["איזה מחירון מתאים לדירה שלכם?","בחרו לפי מצב הנכס. הקישור מוביל למחשבון לפי חדרים, שטח ורמת לכלוך. בבתים פרטיים ובפנטהאוזים ההצעה אישית.","מה נכלל בהצעה הכתובה?","סכמו את רשימת החדרים והמשטחים הנגישים. ציינו אם נדרש ניקוי פנים ארונות, חלונות ומסילות או בדיקה של שאריות בנייה. אין להניח שפוליש או הסרת כל כתם כלולים במחיר."]
+};
+export function LocalServicePage({entry:p}:{entry:Entry}){
+ const s=services[p.topic], [title,body,q,a]=advice[p.topic];
+ const price=p.topic==="sofa"?"החל מ־"+sofaStartingPrice+" ₪":p.topic==="mini"?miniCentralStartingPrice:
+ "לפני אכלוס ומקבלן "+formatPropertyStartingPrice("before_occupancy")+" · אחרי שיפוץ "+formatPropertyStartingPrice("after_renovation");
+ const message=p.topic==="property"?"היי, אשמח להצעת מחיר לניקיון דירה ב"+p.city+". מצב הדירה: ___":getWhatsAppMessage(s.path);
+ return <article className="mx-auto max-w-5xl px-5 py-8 sm:py-12">
+  <JsonLd id="local-service" data={{...buildPageServiceJsonLd({serviceName:p.title,intro:p.intro,path:p.path}),areaServed:{"@type":"City",name:p.city}}}/>
+  <Crumbs name={p.city} path={p.path} parent={"/"+s.path} label={s.name}/>
+  <header className="rounded-3xl border bg-sky-950 p-6 text-white sm:p-10">
+   <p className="text-sm font-bold text-teal-200">Clean Brothers · עסק בבעלות מילואימניקים</p>
+   <h1 className="mt-3 text-3xl font-black leading-tight sm:text-5xl">{p.title}</h1>
+   <p className="my-4 text-xl font-bold">{price} כולל מע״מ</p>
+   <p className="max-w-2xl leading-7">{p.intro}</p>
+   <div className="mt-5 flex flex-wrap gap-3">
+    <a data-whatsapp-location="hero" data-whatsapp-service={p.topic==="property"?undefined:s.path} className="btn-whatsapp" href={buildDirectWhatsAppLink(message)}>הצעת מחיר בוואטסאפ</a>
+    <a className="rounded-full bg-white px-5 py-3 font-bold text-sky-950" href={"tel:"+businessConfig.phoneDisplay}><GoogleCallTrackingNumber/></a>
+   </div>
+  </header>
+  <section className="my-8"><h2 className="text-2xl font-black">{p.focus}</h2>
+   <h3 className="mt-4 text-lg font-bold">{p.detail}</h3><p className="mt-2 max-w-3xl leading-8">{p.body}</p></section>
+  <section className="theme-card rounded-3xl border p-5 sm:p-8"><h2 className="text-2xl font-black">{title}</h2><p className="mt-2 leading-8">{body}</p>
+  {p.topic==="property"?<PropertyOptions/>:<Link href={p.topic==="sofa"?"/sofa-cleaning-price":"/ac-mini-central-and-ducts"} className={linkStyle}>{p.topic==="sofa"?"מדריך מחיר לניקוי ספה":"מה ההבדל בין ניקוי המערכת לניקוי תעלות?"}</Link>}</section>
+  <section className="my-8"><h2 className="text-2xl font-black">שאלות לקראת הביקור ב{p.city}</h2>
+  {[[p.question,p.answer],[q,a]].map(([question,answer])=><div className="mt-4" key={question}><h3 className="font-black">{question}</h3><p className="max-w-3xl leading-8">{answer}</p></div>)}</section>
+  <ServicePhoto topic={p.topic}/>
+  <NearbyServices slug={p.slug} current={p.path}/>
+  <div className="mt-6"><MoreReading topic={p.topic}/><Link href={"/"+s.path} className={linkStyle}>לכל הפרטים על {s.name}</Link></div>
+ </article>
+}

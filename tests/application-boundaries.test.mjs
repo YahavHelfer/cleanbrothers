@@ -49,7 +49,7 @@ function sourceDependencies(filename, visited = new Set()) {
 test("public and local review routes are in the site group without URL collisions", () => {
   const pages = filesIn(resolve(appDirectory, "(site)"))
     .filter((file) => file.endsWith("/page.tsx"));
-  const siteRoutes = [...publicRoutes, "/[slug]", "/air-conditioner-cleaning/[city]"];
+  const siteRoutes = [...publicRoutes, "/[slug]", "/air-conditioner-cleaning/[city]", "/sofa-cleaning/[city]", "/mini-central-air-conditioner-cleaning/[city]", "/post-renovation-cleaning/[city]", "/guides/[topic]"];
   assert.deepEqual(pages.map(routeFor).sort(), siteRoutes.sort());
   const allPages = filesIn(appDirectory).filter((file) => file.endsWith("/page.tsx"));
   const allRoutes = allPages.map(routeFor);
@@ -78,7 +78,7 @@ test("public metadata, sitemap and robots preserve canonical routes and behavior
   const sitemap = await load("src/app/sitemap.ts").default();
   assert.deepEqual(
     plain(sitemap).sort((a, b) => a.url.localeCompare(b.url)),
-    [...publicRoutes, ...load("src/content/local-ac-pilot.ts").publishedLocalAcLinks.map(link => link.path), ...load("src/content/guide-routes.ts").guidePaths].map(route => ({ url: `${businessConfig.siteUrl}${route}` }))
+    [...publicRoutes, ...load("src/content/local-ac-pilot.ts").publishedLocalAcLinks.map(link => link.path), ...load("src/content/guide-routes.ts").guidePaths, ...load("src/content/local-services.ts").seoPaths].map(route => ({ url: `${businessConfig.siteUrl}${route}` }))
       .sort((a, b) => a.url.localeCompare(b.url)),
   );
   assert.deepEqual(plain(load("src/app/robots.ts").default()), {
@@ -162,5 +162,25 @@ test("admin root stays Hebrew RTL and contains no unauthenticated dashboard or m
     assert.match(html, /CleanBrothers CMS/);
     assert.doesNotMatch(html, /<form|<input|<button|<script/);
     assert.equal(html.includes("אימות משתמשים טרם חובר"), false);
+  }
+});
+
+test("local landing pages use approved areas, distinct copy and self canonicals", async () => {
+  const load=createSourceLoader();
+  const {localPages,reading,seoPaths}=load("src/content/local-services.ts");
+  const {businessConfig}=load("src/config/business.ts");
+  assert.equal(new Set(seoPaths).size,17);
+  for(const key of ["focus","intro","body","question","answer"]) {
+    assert.equal(new Set(localPages.map(p=>p[key])).size,localPages.length);
+  }
+  for(const p of [...localPages,...reading]){
+    const base=p.path.split("/")[1], param=base==="guides"?"topic":"city";
+    const route=load("src/app/(site)/"+base+"/["+param+"]/page.tsx");
+    assert.equal(route.dynamicParams,false);
+    assert.ok(route.generateStaticParams().some(x=>x[param]===p.slug));
+    const m=await route.generateMetadata({params:Promise.resolve({[param]:p.slug})});
+    assert.equal(m.alternates.canonical,businessConfig.siteUrl+p.path);
+    assert.equal(m.openGraph.url,m.alternates.canonical);
+    assert.ok(m.title.includes(p.title));
   }
 });
