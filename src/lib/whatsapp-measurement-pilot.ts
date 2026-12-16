@@ -150,7 +150,7 @@ export function isWhatsAppPilotAttribution(service: unknown, attribution: Market
 }
 
 export function getWhatsAppPilotHref(service: unknown, attribution: MarketingAttribution) {
-  if (!isWhatsAppPilotAttribution(service, attribution)) return null;
+  if (typeof service !== "string" || !isWhatsAppPilotAttribution(proofServiceForNavigation(service, attribution), attribution)) return null;
   return `/api/whatsapp/pilot?service=${encodeURIComponent(service)}`;
 }
 

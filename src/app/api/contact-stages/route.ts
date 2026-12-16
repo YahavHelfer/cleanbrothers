@@ -1,3 +1,4 @@
+import { getWhatsAppPilotHref } from "@/lib/whatsapp-measurement-pilot";
 import { after, NextRequest } from "next/server";
 import { isSiteReview } from "@/lib/site-review";
 import { recordContactStages } from "@/lib/contact-stages";
@@ -10,7 +11,18 @@ export function POST(request: NextRequest) {
   const direct = request.nextUrl.searchParams.get("direct");
   if (direct !== null) {
     const available = Boolean(attribution.gclid || attribution.gbraid || attribution.wbraid || attribution.utm_campaign);
-    const stages = available ? ["redirect_without_token","marketing_available","campaign_not_approved"]
+    const route = getWhatsAppPilotHref(direct, attribution);
+    const reason = !available ? "missing_attribution"
+      : !attribution.gclid ? (attribution.gbraid || attribution.wbraid ? "braid_only" : "no_gclid")
+      : !attribution.utm_campaign ? "no_campaign"
+      : attribution.utm_source !== "google" || attribution.utm_medium !== "cpc" ? "source_medium"
+      : !attribution.utm_content ? "no_creative"
+      : route ? "client_route_missed"
+      : attribution.landing_page !== "/" + direct ? "landing_service_mismatch" : "cohort_mismatch";
+    console.info(JSON.stringify({ event: "whatsapp_direct_exit", at: new Date().toISOString(),
+      reason, stage:"navigation", token_request:"not_attempted" }));
+    const stages = available ? ["redirect_without_token","marketing_available",
+      !attribution.gclid ? "gclid_missing_or_invalid" : "campaign_not_approved"]
       : ["redirect_without_token","missing_attribution"];
     after(() => recordContactStages(direct, "website_whatsapp", stages));
     return new Response(null,{status:204});

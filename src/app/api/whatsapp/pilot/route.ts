@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
   if (observe && observation.gate && observation.gate !== "consent_unavailable") {
     try {
       // One category-only record for this request. Never log the URL or response Location.
-      console.info(JSON.stringify({ event: "whatsapp_pilot_v1", generic_landing: proofService !== service, blocker: observation.gate !== "campaign_not_approved" ? observation.gate : !attribution.utm_campaign ? "campaign_missing" : attribution.utm_source !== "google" || attribution.utm_medium !== "cpc" ? "source_medium" : !attribution.utm_content ? "creative_missing" : attribution.landing_page !== "/" + proofService ? "landing_service_mismatch" : "cohort_mismatch", ...observation, redirect: "issued" }));
+      console.info(JSON.stringify({ event: "whatsapp_pilot_v1", at: new Date().toISOString(), generic_landing: proofService !== service, blocker: observation.gate !== "campaign_not_approved" ? observation.gate : !attribution.utm_campaign ? "campaign_missing" : attribution.utm_source !== "google" || attribution.utm_medium !== "cpc" ? "source_medium" : !attribution.utm_content ? "creative_missing" : attribution.landing_page !== "/" + proofService ? "landing_service_mismatch" : "cohort_mismatch", ...observation, redirect: "issued" }));
     } catch {
       // The redirect must still be returned if the log sink fails.
     }

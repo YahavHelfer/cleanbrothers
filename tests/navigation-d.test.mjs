@@ -1,0 +1,21 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {getWhatsAppPilotHref, proofServiceForNavigation,buildWhatsAppPilotMessage} from "../src/lib/whatsapp-measurement-pilot.ts";
+import {chooseFirstTouchAttribution} from "../src/lib/marketing-attribution-shared.ts";
+const site="https://www.cleanbrothers.co.il";
+const a={utm_source:"google",utm_medium:"cpc",utm_campaign:"23984473561",utm_content:"834838124865",landing_page:"/air-conditioner-cleaning",gclid:"fixture"};
+test("generic paid first touch reaches the proof endpoint after internal navigation without exposing click data",async()=>{
+ process.env.NEXT_PUBLIC_PROPERTY_CLICK_PROOF="1";
+ const first=chooseFirstTouchAttribution(a,{landing_page:"/contact"},site);
+ assert.equal(getWhatsAppPilotHref("general",first),"/api/whatsapp/pilot?service=general");
+ assert.equal(getWhatsAppPilotHref("sofa-cleaning",first),null);
+ assert.equal(getWhatsAppPilotHref("general",{...a,utm_source:"organic"}),null);
+ assert.equal(getWhatsAppPilotHref("general",{}),null);
+ let n=0;
+ const go=(attribution,consent)=>buildWhatsAppPilotMessage({enabled:true,service:proofServiceForNavigation("general",attribution),attribution,consent,humanMessage:"original",requestToken:async()=>{n++;return "A".repeat(22)}});
+ for(const consent of ["unknown","marketing","analytics","rejected"])assert.equal(await go(a,consent),"original");
+ for(const field of ["wbraid","gbraid"])assert.equal(await go({...a,gclid:undefined,[field]:"fixture"},"accepted"),"original");
+ assert.equal(n,0);assert.ok((await go(a,"accepted")).startsWith("original"));assert.equal(n,1);
+ process.env.NEXT_PUBLIC_PROPERTY_CLICK_PROOF="0";
+ assert.equal(getWhatsAppPilotHref("general",first),null);
+});

@@ -5,7 +5,7 @@ import { getStoredConsent } from "@/lib/consent";
 import { businessConfig } from "@/config/business";
 import { trackGoogleAnalyticsEvent } from "@/lib/google-analytics";
 import { getWhatsAppClickContext, prepareWhatsAppNavigation } from "@/lib/whatsapp-click-context";
-import { getStoredMarketingAttribution } from "@/lib/marketing-attribution";
+import { captureFirstTouchMarketingAttribution, getStoredMarketingAttribution } from "@/lib/marketing-attribution";
 
 function normalizeBusinessPhone(value: string) {
   const digits = value.replace(/\D/g, "");
@@ -67,7 +67,15 @@ export function BusinessEventTracker() {
       if (isCleanBrothersWhatsAppLink(anchor)) {
         if (handledWhatsAppClicks.has(event)) return;
         handledWhatsAppClicks.add(event);
-        const attribution = getStoredMarketingAttribution();
+        // Recheck at activation, including same-document entry after initial hydration.
+        // Never delay the navigation if browser storage is restricted.
+        let attribution: ReturnType<typeof getStoredMarketingAttribution> = {};
+        try {
+          if (getStoredConsent() === "accepted") {
+            captureFirstTouchMarketingAttribution();
+            attribution = getStoredMarketingAttribution();
+          }
+        } catch { /* Keep the ordinary contact route available. */ }
         const context = getWhatsAppClickContext(
           anchor, window.location.pathname, attribution.utm_source,
         );
