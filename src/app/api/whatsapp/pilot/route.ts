@@ -7,7 +7,7 @@ import { getWhatsAppNavigationMessage, isWhatsAppService } from "@/lib/whatsapp-
 import { readWhatsAppAttributionCookie } from "@/lib/whatsapp-redirect";
 import { requestWhatsAppAttributionToken, type WhatsAppTokenRequestOutcome } from "@/lib/whatsapp-attribution-request";
 import {
-  buildWhatsAppPilotMessage, isWhatsAppPilotWindowOpen, usesPropertyClickProof, usesServiceGroupClickProof, type WhatsAppPilotCohort, type WhatsAppPilotGate,
+  proofServiceForNavigation, buildWhatsAppPilotMessage, isWhatsAppPilotWindowOpen, usesPropertyClickProof, usesServiceGroupClickProof, type WhatsAppPilotCohort, type WhatsAppPilotGate,
 } from "@/lib/whatsapp-measurement-pilot";
 export const dynamic = "force-dynamic";
 
@@ -21,6 +21,7 @@ export async function GET(request: NextRequest) {
   const humanMessage = estimate
     ? getPropertyEstimateWhatsAppMessage(estimate)
     : getWhatsAppNavigationMessage(service, attribution);
+  const proofService = proofServiceForNavigation(service, attribution);
   const consent = request.cookies.get("cb_analytics_consent")?.value;
   const speculative = [request.headers.get("sec-purpose"), request.headers.get("purpose")]
     .some((header) => header && /\b(?:prefetch|prerender)\b/i.test(header));
@@ -32,8 +33,8 @@ export async function GET(request: NextRequest) {
     token_request: WhatsAppTokenRequestOutcome | "not_attempted";
   } = { gate: null, cohort: null, token_request: "not_attempted" };
   const message = await buildWhatsAppPilotMessage({
-    enabled: isNavigation && isWhatsAppPilotWindowOpen(process.env, Date.now(), service, attribution.utm_content, attribution.utm_campaign),
-    service, attribution, humanMessage,
+    enabled: isNavigation && isWhatsAppPilotWindowOpen(process.env, Date.now(), proofService, attribution.utm_content, attribution.utm_campaign),
+    service: proofService, attribution, humanMessage,
     consent,
     onGate: observe ? (gate, cohort) => {
       observation.gate = gate;
@@ -43,7 +44,7 @@ export async function GET(request: NextRequest) {
       endpoint: new URL("https://cleanbrothers-crm.vercel.app/api/integrations/whatsapp/attribution"),
       secret: process.env.CRM_WEBHOOK_SECRET,
       marketingAttribution, consentSnapshot, timeoutMs: 800,
-      requireClickProof: usesPropertyClickProof(service) || usesServiceGroupClickProof(service, attribution.utm_campaign, attribution.utm_content),
+      requireClickProof: usesPropertyClickProof(proofService) || usesServiceGroupClickProof(proofService, attribution.utm_campaign, attribution.utm_content),
       acceptPendingProof: process.env.WHATSAPP_ADS_DEFERRED_PROOF === "1",
       onOutcome: observe ? (outcome) => { observation.token_request = outcome; } : undefined,
     }),
@@ -54,7 +55,7 @@ export async function GET(request: NextRequest) {
   if (observe && observation.gate && observation.gate !== "consent_unavailable") {
     try {
       // One category-only record for this request. Never log the URL or response Location.
-      console.info(JSON.stringify({ event: "whatsapp_pilot_v1", ...observation, redirect: "issued" }));
+      console.info(JSON.stringify({ event: "whatsapp_pilot_v1", generic_landing: proofService !== service, blocker: observation.gate !== "campaign_not_approved" ? observation.gate : !attribution.utm_campaign ? "campaign_missing" : attribution.utm_source !== "google" || attribution.utm_medium !== "cpc" ? "source_medium" : !attribution.utm_content ? "creative_missing" : attribution.landing_page !== "/" + proofService ? "landing_service_mismatch" : "cohort_mismatch", ...observation, redirect: "issued" }));
     } catch {
       // The redirect must still be returned if the log sink fails.
     }
@@ -65,7 +66,7 @@ export async function GET(request: NextRequest) {
     if (observation.token_request !== "not_attempted") stages.push("issue_requested");
     if (observation.token_request !== "issued" && observation.token_request !== "not_attempted") stages.push(observation.token_request);
     else if (observation.gate && observation.gate !== "eligible") stages.push(observation.gate);
-    after(() => recordContactStages(service, "website_whatsapp", stages));
+    after(() => recordContactStages(proofService, "website_whatsapp", stages));
   }
   return response;
 }

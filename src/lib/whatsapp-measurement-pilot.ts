@@ -194,3 +194,14 @@ export async function buildWhatsAppPilotMessage({
     return humanMessage;
   }
 }
+
+// A generic CTA can use the consented paid landing only to request independent
+// ClickView proof. Never change the customer's message or infer a service from text.
+export function proofServiceForNavigation(requested: string, attribution: MarketingAttribution) {
+  if (requested !== "general") return requested;
+  const landing = attribution.landing_page?.slice(1);
+  if (!landing || attribution.landing_page !== "/" + landing ||
+      !(usesPropertyClickProof(landing) || usesServiceGroupClickProof(landing, attribution.utm_campaign, attribution.utm_content)) ||
+      !isWhatsAppPilotAttribution(landing, attribution)) return requested;
+  return landing;
+}
