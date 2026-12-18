@@ -135,6 +135,7 @@ export function synchronizeConsentCookie(choice: ConsentChoice) {
   }
 
   if (choice !== "accepted") {
+    document.cookie = `cb_current_click=; Max-Age=0; ${sharedOptions}`;
     document.cookie = `${ATTRIBUTION_COOKIE_NAME}=; Max-Age=0; ${sharedOptions}`;
   }
 }
@@ -235,6 +236,7 @@ export function getGoogleConsentBootstrapScript() {
         document.cookie = ${consentCookieName} + '=; Path=/; Max-Age=0; SameSite=Lax' + cookieSecure;
       }
       if (!acceptedConsent) {
+        document.cookie = 'cb_current_click=; Path=/; Max-Age=0; SameSite=Lax' + cookieSecure;
         document.cookie = ${attributionCookieName} + '=; Path=/; Max-Age=0; SameSite=Lax' + cookieSecure;
       }
       if (acceptedConsent || rejectedConsent || analyticsOnly || marketingOnly) {

@@ -10,12 +10,12 @@ export function POST(request: NextRequest) {
   const stage=request.nextUrl.searchParams.get("stage");
   if(stage!==null){
     const service=request.nextUrl.searchParams.get("service")??"";
-    if(["page_view","wa_click","brief_start","brief_finish"].includes(stage) && /^(?:air-conditioner|mini-central-air-conditioner|sofa|after-renovation|before-occupancy|contractor-apartment)-cleaning$/.test(service)){
+    if((["page_view","wa_click","brief_start","brief_finish"].includes(stage) || /^(seen|answered)_(units|work|move|furniture|type|levels|rooms|area|outside|region)$/.test(stage)) && /^(?:air-conditioner|mini-central-air-conditioner|sofa|after-renovation|before-occupancy|contractor-apartment)-cleaning$/.test(service)){
       after(()=>recordContactStages(service,"site",[stage]));
     }
     return new Response(null,{status:204});
   }
-  const attribution = readWhatsAppAttributionCookie(request.cookies.get("cb_first_touch_attribution")?.value);
+  const attribution = readWhatsAppAttributionCookie(request.cookies.get("cb_current_click")?.value ?? request.cookies.get("cb_first_touch_attribution")?.value);
   const direct = request.nextUrl.searchParams.get("direct");
   if (direct !== null) {
     const available = Boolean(attribution.gclid || attribution.gbraid || attribution.wbraid || attribution.utm_campaign);

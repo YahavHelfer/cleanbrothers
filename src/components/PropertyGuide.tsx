@@ -1,6 +1,8 @@
 "use client";
 
-import { RecentVisits, VisitDates, useVisitCalendar, trackBrief } from "./PropertyVisit";
+import { recordStage } from "./SiteFunnel";
+import { getStoredConsent,subscribeToConsentChanges } from "@/lib/consent";
+import { VisitDates, useVisitCalendar, trackBrief } from "./PropertyVisit";
 import { personalQuote } from "@/content/property-cleaning-pricing";
 import { useEffect, useRef, useState } from "react";
 import PropertyDirect from "./PropertyDirect";
@@ -28,6 +30,24 @@ export function PropertyGuide({ service, review }: { service: PropertyCleaningKe
   const [extra,setExtra]=useState(extras.map(()=>false));
   const code = steps.map(item => answers[item.id]).join("") + (date ? "~"+date : "") + "!" + plan + extra.map(Number).join("");
   const stepId=step?.id;
+  const measured=useRef(new Set<string>());
+  useEffect(()=>{
+    const node=title.current;
+    if(!node || review || editing || !stepId)return;
+    const key="seen_"+stepId;
+    function see(){
+      if(getStoredConsent()!=="accepted" || measured.current.has(key))return;
+      measured.current.add(key);
+      recordStage(service,key);
+    }
+    const observer=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))see()});
+    observer.observe(node);
+    const off=subscribeToConsentChanges(()=>{
+      const box=node.getBoundingClientRect();
+      if(box.bottom>0 && box.top<window.innerHeight)see();
+    });
+    return ()=>{observer.disconnect();off()};
+  },[stepId,service,review,editing]);
   useEffect(()=>{
     if(review || !index || !stepId || editing) return;
     function offer(){
@@ -60,6 +80,15 @@ export function PropertyGuide({ service, review }: { service: PropertyCleaningKe
   function choose(value: number) {
     setRemind(false);
     if (!review && !editing) {
+      if(getStoredConsent()==="accepted"){
+        for(const action of ["seen_","answered_"]){
+          const key=action+step.id;
+          if(!measured.current.has(key)){
+            measured.current.add(key);
+            recordStage(service,key);
+          }
+        }
+      }
       if (!started.current) {trackBrief("start",service,1); started.current=true;}
       trackBrief("step",service,index+1);
     }
@@ -120,6 +149,5 @@ export function PropertyGuide({ service, review }: { service: PropertyCleaningKe
         <small>ההודעה תישלח רק כשתלחצו על שליחה בוואטסאפ.</small>
       </>}
     </section>
-    <RecentVisits calendar={calendar}/>
   </div>;
 }

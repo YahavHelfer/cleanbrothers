@@ -29,11 +29,15 @@ function getCookieOptions() {
 }
 
 export function getStoredMarketingAttribution(): MarketingAttribution {
+  if (!hasAnalyticsConsent() || !hasAdStorageConsent()) return {};
+  return readTouch(parseCookieValue("cb_current_click") || parseCookieValue(ATTRIBUTION_COOKIE_NAME));
+}
+function readTouch(cookieValue:string):MarketingAttribution {
   if ((!hasAnalyticsConsent() || !hasAdStorageConsent())) {
     return {};
   }
 
-  const cookieValue = parseCookieValue(ATTRIBUTION_COOKIE_NAME);
+
 
   if (!cookieValue) {
     return {};
@@ -53,7 +57,7 @@ export function captureFirstTouchMarketingAttribution() {
     return;
   }
 
-  const existingAttribution = getStoredMarketingAttribution();
+  const existingAttribution = readTouch(parseCookieValue(ATTRIBUTION_COOKIE_NAME));
 
   const searchParams = new URLSearchParams(window.location.search);
   const attribution: MarketingAttribution = {
@@ -72,6 +76,17 @@ export function captureFirstTouchMarketingAttribution() {
     attribution.referrer = document.referrer;
   }
 
+  // Keep the original acquisition intact. Never splice a new click into older campaign metadata.
+  const current=sanitizeMarketingAttribution(attribution);
+  if(current.gclid || current.gbraid || current.wbraid || current.utm_campaign){
+    const encoded=encodeURIComponent(JSON.stringify(current));
+    if(encoded!==parseCookieValue("cb_current_click") && encoded.length<3800){
+      document.cookie="cb_current_click="+encoded+"; Path=/; Max-Age=1800; SameSite=Lax"+(window.location.protocol==="https:"?"; Secure":"");
+      if(Object.keys(existingAttribution).length && JSON.stringify(chooseFirstTouchAttribution(existingAttribution,current,window.location.origin))===JSON.stringify(existingAttribution)){
+        void fetch("/api/contact-stages",{method:"POST",keepalive:true,referrerPolicy:"no-referrer"}).catch(()=>{});
+      }
+    }
+  }
   const selectedAttribution = chooseFirstTouchAttribution(
     existingAttribution,
     attribution,

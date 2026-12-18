@@ -14,10 +14,11 @@ import {
 } from "@/lib/contact-lead-submission";
 import { trackGoogleAnalyticsEvent } from "@/lib/google-analytics";
 import { reportGoogleAdsLeadConversion } from "@/lib/google-ads";
-import { getStoredMarketingAttribution } from "@/lib/marketing-attribution";
+import { captureFirstTouchMarketingAttribution, getStoredMarketingAttribution } from "@/lib/marketing-attribution";
 import { trackMetaPixelEvent } from "@/lib/meta-pixel";
 
 export function postWebsiteLead({submissionId,...fields}:{submissionId:string} & Record<string,unknown>){
+  try { captureFirstTouchMarketingAttribution(); } catch { /* keep the form available */ }
   return fetch("/api/contact-lead",{
     method: "POST",
     headers:{"Content-Type":"application/json"},

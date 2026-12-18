@@ -7,7 +7,6 @@ import styles from "./PropertyGuide.module.css";
 
 type Calendar = {
   dates: string[];
-  recent: { month: string; kind: "after"|"before"|"contractor"; total: number }[];
 };
 export function useVisitCalendar(active:boolean) {
   const [data,set] = useState<Calendar|null>();
@@ -16,25 +15,13 @@ export function useVisitCalendar(active:boolean) {
     const controller = new AbortController();
     fetch("/api/booking?view=property",{cache:"no-store",signal: controller.signal})
       .then(r=>r.ok ? r.json() : null)
-      .then(value=>{ if(!controller.signal.aborted) set(value?.dates && value?.recent ? value : null); })
+      .then(value=>{ if(!controller.signal.aborted) set(Array.isArray(value?.dates) ? value : null); })
       .catch(()=>{ if(!controller.signal.aborted) set(null); });
     return ()=>controller.abort();
   },[active]);
   return data;
 }
-const monthLabel = new Intl.DateTimeFormat("he-IL",{month:"long",year:"numeric",timeZone:"Asia/Jerusalem"});
 const dateLabel = new Intl.DateTimeFormat("he-IL",{weekday:"short",day:"numeric",month:"numeric",timeZone:"Asia/Jerusalem"});
-const services = {after:"אחרי שיפוץ", before:"לפני אכלוס",contractor:"דירות מקבלן"};
-export function RecentVisits({calendar}:{calendar?:Calendar|null}){
-  if(!calendar?.recent.length) return null;
-  return <aside className={styles.recent} aria-label="עבודות ניקיון בתים שהושלמו">
-    <h3>עבודות ניקיון בתים שהשלמנו</h3>
-    {calendar.recent.map(r=><div key={r.month+r.kind}>
-      <strong>{services[r.kind]}{r.total>1 && " · "+r.total+" עבודות"}</strong>
-      <span>{monthLabel.format(new Date(r.month))}</span>
-    </div>)}
-  </aside>;
-}
 export function VisitDates({calendar,date,onChange}:{calendar?:Calendar|null;date:string;onChange:(day:string)=>void}){
   if(!calendar?.dates.length) return <p>{calendar===undefined?"בודקים מועדים ביומן…":"לתיאום ידני אפשר לציין בהודעה מתי נוח לכם."}</p>;
   return <fieldset className={styles.visit}>

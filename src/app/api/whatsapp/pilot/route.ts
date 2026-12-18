@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   if (isSiteReview()) return new Response("סביבת תצוגה — פתיחת WhatsApp מושבתת.", { status: 403 });
   const requested = request.nextUrl.searchParams.get("service");
   const service = isWhatsAppService(requested) ? requested : "general";
-  const attribution = readWhatsAppAttributionCookie(request.cookies.get("cb_first_touch_attribution")?.value);
+  const attribution = readWhatsAppAttributionCookie(request.cookies.get("cb_current_click")?.value ?? request.cookies.get("cb_first_touch_attribution")?.value);
   const estimate = isPropertyCleaningKey(service) ? parsePropertyEstimate(request.nextUrl.searchParams.get("estimate")) : null;
   const humanMessage = estimate
     ? getPropertyEstimateWhatsAppMessage(estimate)
