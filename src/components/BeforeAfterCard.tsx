@@ -16,6 +16,7 @@ type BeforeAfterCardProps = {
   afterAlt?: string;
   variant?: "home" | "gallery";
   className?: string;
+  simulation?: boolean;
 };
 
 type LightboxMode = "before" | "after" | null;
@@ -33,6 +34,7 @@ export function BeforeAfterCard({
   afterAlt,
   variant = "home",
   className = "",
+  simulation = false,
 }: BeforeAfterCardProps) {
   const [slider, setSlider] = useState(50);
   const [lightbox, setLightbox] = useState<LightboxMode>(null);
@@ -69,7 +71,7 @@ export function BeforeAfterCard({
     lightbox === "before"
       ? beforeAlt || `תמונת לפני עבור ${title}`
       : afterAlt || `תמונת אחרי עבור ${title}`;
-  const activeLabel = lightbox === "before" ? "לפני" : "אחרי";
+  const activeLabel = (lightbox === "before" ? "לפני" : "אחרי") + (simulation ? " · הדמיית AI" : "");
 
   function updateSliderFromPointer(clientX: number) {
     const rect = comparisonRef.current?.getBoundingClientRect();
@@ -165,7 +167,7 @@ export function BeforeAfterCard({
             onPointerUp={handleComparisonPointerUp}
             onKeyDown={handleComparisonKeyDown}
             aria-label={`פתיחת תמונת אחרי עבור ${title}`}
-            className="relative block aspect-[16/10] w-full cursor-ew-resize touch-none overflow-hidden focus:outline-none focus:ring-2 focus:ring-turquoise sm:aspect-[4/3]"
+            className={`relative block w-full cursor-ew-resize touch-none overflow-hidden focus:outline-none focus:ring-2 focus:ring-turquoise ${simulation ? "aspect-[4/3]" : "aspect-[16/10] sm:aspect-[4/3]"}`}
           >
             <ImageWithFallback
               src={afterImage}
@@ -214,6 +216,11 @@ export function BeforeAfterCard({
             </div>
           </div>
 
+          {simulation && (
+            <span className="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-navy px-3 py-1 text-xs font-bold text-white sm:top-3 sm:py-1.5 sm:text-sm">
+              הדמיית AI
+            </span>
+          )}
           <input
             type="range"
             min="5"

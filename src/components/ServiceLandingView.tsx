@@ -167,6 +167,20 @@ export function ServiceLandingView({
       </Suspense>}
       {sofaCleaning && !preview && <CleaningFilm service="sofa" />}
       {(propertyCleaning || dedicatedPropertyService) && !preview && <CleaningFilm service="walkthrough" />}
+      {dedicatedPropertyService && !preview && (
+        <section id="apartment-comparison" aria-label="הדמיית AI של דירה לפני ואחרי ניקיון" className="mx-auto max-w-3xl scroll-mt-28 px-4 py-8">
+          <BeforeAfterCard
+            simulation
+            variant="gallery"
+            title="לפני ואחרי ניקיון הדירה"
+            description="גררו את המחוון להשוואה בין הרצפה והחלונות לפני הניקיון ואחריו. התמונות נוצרו בבינה מלאכותית להמחשה בלבד."
+            beforeImage="/images/before-after/apartment-ai-before.webp"
+            afterImage="/images/before-after/apartment-ai-after.webp"
+            beforeAlt="הדמיית AI לפני ניקיון עם אבק בנייה, עקבות על הרצפה ולכלוך על הזכוכית"
+            afterAlt="הדמיית AI של אותה דירה עם ריצוף נקי וחלונות צלולים"
+          />
+        </section>
+      )}
       <ServiceIntroduction text={quote?.useIntro ? quote.request : config.intro} links={<>
         <a href="#contact-form">{copy?.heroCta || "לקבלת הצעת מחיר"}</a>
         {dedicatedPropertyService && <a href="#property-pricing">למחירון ולמחשבון</a>}
