@@ -17,5 +17,12 @@
   .film {grid-template-columns:42% 58%}
 }
 
-.film[data-film="ac"] .steps {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.film[data-film="ac"] .steps button {width:100%;max-width:44px;padding:0}
+.film:is([data-film="ac"],[data-film="walkthrough"]) .steps {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.film:is([data-film="ac"],[data-film="walkthrough"]) .steps button {width:100%;max-width:44px;padding:0}
+
+.caption {display:block;color:#006960;font-size:14px;margin-bottom:6px}
+.film[data-film="walkthrough"] {width:min(1100px,94%);grid-template-columns:100%}
+.film[data-film="walkthrough"] .screen {aspect-ratio:16/9;width:100%;overflow:hidden;border-radius:16px}
+@media(min-width:900px) {
+  .film[data-film="walkthrough"] {grid-template-columns:56% 44%}
+}

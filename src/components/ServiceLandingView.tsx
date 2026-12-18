@@ -155,6 +155,7 @@ export function ServiceLandingView({
           </div> : undefined}
       />
       {sofaCleaning && !preview && <CleaningFilm service="sofa" />}
+      {(propertyCleaning || dedicatedPropertyService) && !preview && <CleaningFilm service="walkthrough" />}
       <ServiceIntroduction text={quote?.useIntro ? quote.request : config.intro} links={<>
         <a href="#contact-form">{copy?.heroCta || "לקבלת הצעת מחיר"}</a>
         {dedicatedPropertyService && <a href="#property-pricing">למחירון ולמחשבון</a>}
