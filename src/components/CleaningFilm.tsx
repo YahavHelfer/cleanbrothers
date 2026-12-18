@@ -34,7 +34,9 @@ const films = {
       [258 / 24, "המטבח", "מנקים את משטח העבודה, הכיור וחזיתות הארונות. כשהארונות ריקים אפשר לנקות גם את המדפים והמגירות מבפנים."],
       [15, "חדר הרחצה", "מנקים את הזכוכית, החיפויים והברזים ומתאימים את הטיפול באבנית לסוג המשטח."],
       [481 / 24, "הכיור והשירותים", "מנקים את הכיור והברז, את האסלה ואת האזור שמסביב לבסיס שלה."],
-      [590 / 24, "הרצפה והפנלים", "מסיימים בשאיבה ובניקוי שמתאים לסוג הריצוף ועוברים יחד על התוצאה לפני המסירה."],
+      [590 / 24, "קרצוף במכונת פוליש", "בהתאם לסוג הריצוף ולמצבו, מקרצפים את הרצפה במכונה עם מברשת או פד מתאימים."],
+      [686 / 24, "שאיבת מי השטיפה", "שואבים את המים עם הלכלוך שהשתחרר בקרצוף."],
+      [782 / 24, "ניגוב סופי של הרצפה", "מסיימים בניגוב הרצפה ועוברים יחד על התוצאה לפני המסירה."],
     ],
   },
   sofa: {
@@ -116,7 +118,7 @@ export function CleaningFilm({ service = "ac" }: { service?: keyof typeof films 
       <button type="button" onClick={toggle}>{failed ? "טעינה מחדש" : running ? "Ⅱ השהיה" : "▶ הפעלה"}</button>
     </div>
     <div className={styles.details}>
-      {service === "walkthrough" && <strong className={styles.caption}>הדמיית AI · סיור של 30 שניות</strong>}
+      {service === "walkthrough" && <strong className={styles.caption}>הדמיית ניקיון · סיור של 38 שניות</strong>}
       <h2>{title}</h2>
       <div role="group" aria-label={`בחירת שלב בסרטון – ${title}`} className={styles.steps}>
         {steps.map(([at, label], i) => <button type="button" key={at} aria-pressed={chapter === i} aria-label={label}
