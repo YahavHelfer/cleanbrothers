@@ -1,7 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { briefMessage, questions, type Answers } from "@/content/property-brief";
+import { RecentVisits, VisitDates, useVisitCalendar, trackBrief } from "./PropertyVisit";
+import { personalQuote } from "@/content/property-cleaning-pricing";
+import { useEffect, useRef, useState } from "react";
+import { briefMessage, briefPrice, scope, questions, type Answers } from "@/content/property-brief";
 import { propertyCleaningServices, type PropertyCleaningKey } from "@/content/property-cleaning-services";
 import { buildDirectWhatsAppLink } from "@/lib/whatsapp";
 import styles from "./PropertyGuide.module.css";
@@ -13,7 +15,31 @@ export function PropertyGuide({ service, review }: { service: PropertyCleaningKe
   const title = useRef<HTMLHeadingElement>(null);
   const steps = questions(service, answers);
   const step = steps[index];
-  const code = steps.map(item => answers[item.id]).join("");
+  const [date,setDate] = useState("");
+  const [remind,setRemind] = useState(false);
+  const started = useRef(false);
+  const completed = useRef(false);
+  const prompted = useRef(false);
+  const sent = useRef(false);
+  const calendar = useVisitCalendar(!review);
+  const price = !step ? briefPrice(service,answers) : "";
+  const code = steps.map(item => answers[item.id]).join("") + (date ? "~"+date : "");
+  const stepId=step?.id;
+  useEffect(()=>{
+    if(review || !index || !stepId || editing) return;
+    function offer(){
+      if(prompted.current || sent.current || document.hidden) return;
+      prompted.current=true;
+      setRemind(true);
+      trackBrief("reminder",service,index+1);
+    }
+    const timer=window.setTimeout(offer,30000);
+    function exit(e:MouseEvent){ if(e.clientY<=0 && !e.relatedTarget) offer(); }
+    function leave(){ if(!sent.current) trackBrief("leave",service,index+1); }
+    document.addEventListener("mouseout",exit);
+    window.addEventListener("pagehide",leave);
+    return ()=>{clearTimeout(timer);document.removeEventListener("mouseout",exit);window.removeEventListener("pagehide",leave)};
+  },[review,index,stepId,editing,service]);
   const message = !step && briefMessage(service, code);
   const percent = Math.round(100 * index / steps.length);
   function go(to: number, edit = false) {
@@ -29,11 +55,20 @@ export function PropertyGuide({ service, review }: { service: PropertyCleaningKe
     });
   }
   function choose(value: number) {
+    setRemind(false);
+    if (!review && !editing) {
+      if (!started.current) {trackBrief("start",service,1); started.current=true;}
+      trackBrief("step",service,index+1);
+    }
     const updated = { ...answers, [step.id]: value };
     if (step.id === "type" && value === 0) delete updated.levels;
     setAnswers(updated);
     const list = questions(service, updated);
     const missing = list.findIndex(item => updated[item.id] === undefined);
+    if (!review && missing < 0 && !completed.current) {
+      trackBrief(briefPrice(service,updated)===personalQuote?"personal":"estimate",service,list.length);
+      completed.current=true;
+    }
     go(editing ? (missing < 0 ? list.length : missing) : index + 1, editing && missing >= 0);
   }
   return <div className={styles.guide} dir="rtl">
@@ -47,18 +82,32 @@ export function PropertyGuide({ service, review }: { service: PropertyCleaningKe
         <div className={styles.options} key={step.id}>
           {step.choices.map((choice, i) => <button type="button" key={choice} aria-pressed={answers[step.id] === i} onClick={() => choose(i)}>{choice}</button>)}
         </div>
+        {remind && !review && <aside className={styles.offer}>
+          <button type="button" aria-label="סגירה" onClick={()=>setRemind(false)}>×</button>
+          <strong>מעדיפים לדלג על השאלות?</strong>
+          <p>שלחו סרטון קצר של הנכס ונבדוק מה דרוש.</p>
+          <a data-whatsapp-service={service} data-whatsapp-location="quote" href={buildDirectWhatsAppLink(propertyCleaningServices.find(s=>s.key===service)!.whatsapp)}
+            onClick={()=>{sent.current=true;trackBrief("skip",service,index+1)}}>מעבר ישיר לוואטסאפ ←</a>
+        </aside>}
         <div className={styles.nav}>{index > 0 && <button type="button" onClick={() => go(index - 1)}>→ חזרה</button>}
           <a href="#cleaning-tour">מה כולל הניקיון? ←</a></div>
       </> : <>
+        <div className={styles.result}>
+          <strong>{price===personalQuote?"נכין לכם הצעה אישית":"טווח משוער לניקיון פנים הדירה"}</strong>
+          {price!==personalQuote && <b>{price}</b>}
+          <p>{price===personalQuote?"כדי לתמחר את הנכס נבדוק יחד את השטח והיקף העבודה. אפשר לצרף סרטון בוואטסאפ.":scope}</p>
+        </div>
         <div className={styles.summary}>
           {steps.map((item, i) => <button type="button" key={item.id} onClick={() => go(i, true)}>{item.label} · {item.choices[answers[item.id]]} ✎</button>)}
         </div>
         <p>לחצו על פרט כדי לשנות אותו. בוואטסאפ תוכלו לצרף סרטון של 20–30 שניות מהבית ולציין את היישוב והמועד הרצוי.</p>
+        {!review && <VisitDates calendar={calendar} date={date} onChange={day=>{setDate(day);if(day) trackBrief("date",service,index)}}/>}
         {message && !review ? <a className={styles.send} data-whatsapp-service={service} data-whatsapp-location="quote" data-property-brief={code}
-          href={buildDirectWhatsAppLink(message)}>פתיחת בקשת המחיר בוואטסאפ ←</a> :
+          onClick={()=>{sent.current=true;trackBrief("whatsapp",service,index)}} href={buildDirectWhatsAppLink(message)}>פתיחת בקשת המחיר בוואטסאפ ←</a> :
           <details><summary>תצוגה מקדימה של ההודעה</summary><p style={{ whiteSpace: "pre-line" }}>{message}</p></details>}
         <small>ההודעה תישלח רק כשתלחצו על שליחה בוואטסאפ.</small>
       </>}
     </section>
+    <RecentVisits calendar={calendar}/>
   </div>;
 }

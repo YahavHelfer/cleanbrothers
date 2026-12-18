@@ -1,3 +1,5 @@
+import { ServiceProof } from "./ServiceProof";
+import { Suspense } from "react";
 import { PropertyGuide } from "./PropertyGuide";
 import { CleaningFilm } from "./CleaningFilm";
 import { ServiceResources } from "./LocalServiceLinks";
@@ -104,7 +106,11 @@ export function ServiceLandingView({
       {jsonLd}
       <ServiceHero
         eyebrow={config.eyebrow}
-        summary={heroSummary}
+        summary={dedicatedPropertyService && !preview ? ({
+          before_occupancy:"לפני שהרהיטים מגיעים, מנקים את הדירה ומתאמים מה חשוב לכם ביום המעבר.",
+          after_renovation:"מנקים אבק בנייה ובודקים איך לטפל בשאריות צבע ורובה על כל משטח.",
+          contractor_apartment:"קיבלתם מפתח? נתאם ניקיון של אבק בנייה ושאריות גמר לפני הכנסת הרהיטים."
+        })[dedicatedPropertyService.id] : heroSummary}
         title={miniCentral ? "ניקוי מזגן מיני מרכזי" : config.h1}
         breadcrumbs={<nav aria-label="פירורי לחם" className="mb-5 text-sm font-bold text-white/75">
               <ol className="flex flex-wrap items-center gap-2">
@@ -116,13 +122,12 @@ export function ServiceLandingView({
               </ol>
             </nav>}
         badge={quote && !quote.useIntro ? <p>{quote.request}</p> : undefined}
-        actions={<>
-          {dedicatedPropertyService && !preview && <a className="service-callback-link" href="#property-brief">שאלון קצר להצעת מחיר בוואטסאפ</a>}
-          {dedicatedPropertyService && (
-            <a className="service-callback-link" href="#property-pricing">
-              {formatPropertyStartingPrice(dedicatedPropertyService.id)} כולל מע״מ · למחירון ולמחשבון לפי חדרים
-            </a>
-          )}
+        actions={dedicatedPropertyService && !preview ? <>
+          <a className="service-callback-link" href="#property-pricing">{formatPropertyStartingPrice(dedicatedPropertyService.id)} כולל מע״מ · מחירון לדירה</a>
+          <a className="btn-primary justify-center text-center" href="#property-brief">בדיקת מחיר וזמינות</a>
+          <a className="service-call-link justify-center" href={phoneHref}><Icon name="phone" className="h-5 w-5"/>שיחה עם הצוות</a>
+          <Suspense fallback={null}><ServiceProof kind="property" compact /></Suspense>
+        </> : <>
           <a data-whatsapp-location="hero" data-whatsapp-service={whatsappService} href={whatsappHref} aria-disabled={preview || undefined} className="btn-whatsapp inline-flex">
             <Icon name="whatsapp" className="h-5 w-5" />{quote?.cta || copy?.whatsappCta || "שלחו לנו WhatsApp"}
           </a>
@@ -157,6 +162,9 @@ export function ServiceLandingView({
           </div> : undefined}
       />
       {dedicatedPropertyService && !preview && <PropertyGuide key={dedicatedPropertyService.key} service={dedicatedPropertyService.key} review={isSiteReview()} />}
+      {!preview && (dedicatedPropertyService || sofaCleaning) && <Suspense fallback={null}>
+        <ServiceProof kind={sofaCleaning?"sofa":"property"} />
+      </Suspense>}
       {sofaCleaning && !preview && <CleaningFilm service="sofa" />}
       {(propertyCleaning || dedicatedPropertyService) && !preview && <CleaningFilm service="walkthrough" />}
       <ServiceIntroduction text={quote?.useIntro ? quote.request : config.intro} links={<>

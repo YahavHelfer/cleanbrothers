@@ -86,6 +86,17 @@ export async function GET(request: Request) {
   if (!bookingPreviewEnabled()) return json({}, 404);
   try {
     const q = new URL(request.url).searchParams;
+    if (q.get("view") === "property") {
+      if (!productionBookingEnabled()) return json({},404);
+      const { data,error } = await bookingRpc(request,"property_visit_options_v1",{});
+      if (error || !Array.isArray(data?.dates) || !Array.isArray(data?.recent)) return json({},503);
+      return json({
+        dates:data.dates.filter((d:unknown)=>typeof d==="string" && /^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(d)).slice(0,5),
+        recent:data.recent.slice(0,4).flatMap((r:{kind:string;month:string;total:number}) =>
+          ["before","after","contractor"].includes(r.kind) && /^20[0-9]{2}-[0-9]{2}-01$/.test(r.month) && Number.isSafeInteger(r.total)
+            ? [{kind:r.kind,month:r.month,total:r.total}] : [])
+      });
+    }
     const { data, error } = await bookingRpc(request, "booking_pilot_options", {
       a: count(q.get("ac"), 40),
       s: count(q.get("seats"), 30),

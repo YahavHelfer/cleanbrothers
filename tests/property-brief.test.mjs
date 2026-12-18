@@ -15,3 +15,14 @@ for (const {key,whatsapp} of propertyCleaningServices) {
   });
 }
 test("unrelated services cannot use property answers",()=>assert.equal(briefMessage("general","0000000"),null));
+test("revised bands, custom quotes and validated calendar dates survive redirect",()=>{
+  const key="after-renovation-cleaning";
+  const result=briefMessage(key,"0003100~2026-12-24");
+  assert.match(result,/1,840–2,720/);
+  assert.match(result,/24\/12\/2026/);
+  assert.match(result,/בתמחור נפרד/);
+  assert.match(briefMessage(key,"00113100"),/הצעת מחיר אישית/);
+  assert.match(briefMessage("contractor-apartment-cleaning","1003100"),/הצעת מחיר אישית/);
+  assert.equal(briefMessage(key,"0003100~2026-02-31"),null);
+  assert.equal(briefMessage(key,"0003100~abc"),null);
+});

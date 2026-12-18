@@ -71,7 +71,7 @@ export function PropertyCleaningCalculator({ pageService, review }: { pageServic
           : estimate ? <p className="mt-1 text-xl font-black">{personalQuote}</p>
           : <p className="mt-1 text-sm">בחרו מספר חדרים והזינו שטח במ״ר במספר שלם בין 1 ל־9,999.</p>}
         {estimate && <p className="mt-2 text-sm leading-6 theme-muted">
-          {range ? "הטווח משוער, כולל מע״מ וללא התחייבות. הצעה סופית תינתן לאחר בדיקת הנכס והיקף העבודה."
+          {range ? "הטווח משוער, כולל מע״מ וללא התחייבות. הטווח מתייחס לניקיון פנים הדירה. שטחי חוץ, פוליש, חלונות ופנים ארונות יתומחרו בנפרד לפי הצורך ובהסכמה מראש."
             : "נבדוק את שטח הנכס, התמונות והיקף העבודה ונכין הצעה מותאמת."}
         </p>}
       </div>

@@ -1,3 +1,4 @@
+import { propertyCleaningPrices, formatPropertyPrice, personalQuote } from "./property-cleaning-pricing.ts";
 import { propertyCleaningServices, type PropertyCleaningKey } from "./property-cleaning-services.ts";
 
 export type Answers = Record<string, number>;
@@ -20,16 +21,39 @@ export function questions(service: PropertyCleaningKey, answers: Answers) {
 }
 
 // Only fixed choice indices may cross the attribution redirect.
+export function briefPrice(service: PropertyCleaningKey, a: Answers) {
+  const page = propertyCleaningServices.find(x => x.key === service);
+  const row = propertyCleaningPrices.find(r => r.rooms === a.rooms + 1);
+  if (!page || !row || a.type !== 0 || (service === "contractor-apartment-cleaning" && a.units !== 0)) return personalQuote;
+  const lower = [1,51,101,131,161,201,1][a.area];
+  const upper = [50,100,130,160,200,Infinity,Infinity][a.area];
+  if (!lower || lower > row.typicalArea * 1.5 || a.area === 5) return personalQuote;
+  const band = page.id === "after_renovation" ? row.after : row.before;
+  return formatPropertyPrice(band) + " ₪ כולל מע״מ" +
+    (upper > row.typicalArea * 1.5 ? " עד " + Math.floor(row.typicalArea * 1.5) + " מ״ר" : "");
+}
+
+export const scope = "הערכה לניקיון פנים הדירה לפי מספר חדרים. המחיר תלוי בשטח ובמצב הנכס. חלונות, פנים ארונות, פוליש ושטחי חוץ בתמחור נפרד לפי הצורך ובהסכמה מראש.";
+
 export function briefMessage(service: unknown, code: string | null) {
   const page = propertyCleaningServices.find(item => item.key === service);
-  if (!page || !code || !/^[0-9]{7,8}$/.test(code)) return null;
+  if (!page || !code || !/^[0-9]{7,8}(?:~20[0-9]{2}-[0-9]{2}-[0-9]{2})?$/.test(code)) return null;
+  const [digits, date] = code.split("~");
+  if (date && (!Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date)) return null;
+  code = digits;
+  const a: Answers = {};
   const steps = questions(page.key, { type: Number(code[2]) });
   if (steps.length !== code.length) return null;
-  const lines: string[] = [page.whatsapp];
+  const lines: string[] = [page.whatsapp, "סיכום שאלון ניקיון הבית"];
   for (const [i, step] of steps.entries()) {
     const value = step.choices[Number(code[i])];
     if (!value) return null;
+    a[step.id] = Number(code[i]);
     lines.push(step.label + ": " + value);
   }
+  const price = briefPrice(page.key,a);
+  lines.push(price);
+  if (price !== personalQuote) lines.push(scope);
+  if (date) lines.push("מועד מבוקש לאישור הצוות: " + date.split("-").reverse().join("/"));
   return lines.join("\n");
 }

@@ -1,11 +1,11 @@
 import { propertyCleaningServices } from "./property-cleaning-services.ts";
 
 export const propertyCleaningPrices = [
-  { rooms: 2, typicalArea: 55, before: [1490, 2000], after: [1790, 2400] },
-  { rooms: 3, typicalArea: 75, before: [1700, 2300], after: [2000, 2900] },
-  { rooms: 4, typicalArea: 95, before: [2000, 2800], after: [2300, 3400] },
-  { rooms: 5, typicalArea: 115, before: [2400, 3200], after: [2700, 4000] },
-  { rooms: 6, typicalArea: 140, before: [2800, 3800], after: [3200, 4800] },
+  { rooms: 2, typicalArea: 55, before: [1190, 1600], after: [1430, 1920] },
+  { rooms: 3, typicalArea: 75, before: [1360, 1840], after: [1600, 2320] },
+  { rooms: 4, typicalArea: 95, before: [1600, 2240], after: [1840, 2720] },
+  { rooms: 5, typicalArea: 115, before: [1920, 2560], after: [2160, 3200] },
+  { rooms: 6, typicalArea: 140, before: [2240, 3040], after: [2560, 3840] },
 ] as const;
 
 export const personalQuote = "הצעת מחיר אישית";
@@ -68,7 +68,7 @@ export function getPropertyEstimateSummary(estimate: PropertyEstimate) {
   const conditionLabel = propertyConditions.find(item => item.id === condition)?.label;
   const range = getPropertyEstimateRange(estimate);
   const result = range ? `${formatPropertyPrice(range)} ₪ (כולל מע״מ, הערכה ללא התחייבות)` : personalQuote;
-  return `פרטי מחשבון הניקיון: ${service.label}, ${roomsLabel}, ${area} מ״ר, ${conditionLabel}. תוצאה: ${result}.`;
+  return `פרטי מחשבון הניקיון: ${service.label}, ${roomsLabel}, ${area} מ״ר, ${conditionLabel}. תוצאה: ${result}. ניקיון פנים הדירה. חלונות, פנים ארונות, פוליש ושטחי חוץ בתמחור נפרד בהסכמה מראש.`;
 }
 
 export function getPropertyEstimateWhatsAppMessage(estimate: PropertyEstimate) {

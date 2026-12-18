@@ -47,7 +47,10 @@ export function prepareWhatsAppNavigation(anchor: HTMLAnchorElement, service: un
   const direct = destination.protocol === "https:" && destination.hostname === "wa.me";
   if ((!legacy && !direct) || !isWhatsAppService(service)) return;
   const pilotHref = getWhatsAppPilotHref(service, attribution);
-  const code = anchor.dataset.propertyBrief;
+  const summary = anchor.dataset.whatsappLocation === "sticky" && isPropertyCleaningKey(service) && typeof document !== "undefined"
+    ? document.querySelector<HTMLAnchorElement>(`#property-brief a[data-property-brief][data-whatsapp-service="${service}"]`)
+    : null;
+  const code = anchor.dataset.propertyBrief ?? summary?.dataset.propertyBrief;
   const brief = code && briefMessage(service, code);
   if (brief) {
     anchor.href = pilotHref ? `${pilotHref}&brief=${encodeURIComponent(code)}` : buildDirectWhatsAppLink(brief);
