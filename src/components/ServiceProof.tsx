@@ -7,7 +7,7 @@ const patterns = {
 };
 export async function ServiceProof({kind,compact=false}:{kind:keyof typeof patterns; compact?:boolean}){
   const data=await getGoogleReviews("public");
-  if (!data) return compact?<a className="underline" href="https://www.google.com/maps/search/?api=1&query=Clean%20Brothers&query_place_id=ChIJM6V_e13OrmgRCjbDT5abAqA" target="_blank" rel="noopener noreferrer">ביקורות ב־Google Maps</a>:null;
+  if (!data) return compact || kind!=="property"?<div className={compact?"basis-full text-sm":"my-5 text-center"}><a className="underline" href="https://www.google.com/maps/search/?api=1&query=Clean%20Brothers&query_place_id=ChIJM6V_e13OrmgRCjbDT5abAqA" target="_blank" rel="noopener noreferrer">ביקורות ב־Google Maps</a></div>:null;
   const reviews=data.reviews.filter(r=>patterns[kind].test(r.text));
   if(compact || !reviews.length) {
     if(!compact && kind==="property") return null;

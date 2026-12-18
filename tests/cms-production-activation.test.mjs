@@ -139,6 +139,10 @@ test("Google live source needs exact Production identity and separate source, ke
     GOOGLE_REVIEWS_PLACE_ID: "ChIJM6V_e13OrmgRCjbDT5abAqA",
     GOOGLE_PLACES_API_KEY: "synthetic-server-only-key" };
   assert.equal(get(google, file).liveGoogleReviewsConfig().placeId, google.GOOGLE_REVIEWS_PLACE_ID);
+  const staticGoogle = { ...google, CMS_SUPABASE_URL: undefined };
+  assert.equal(get(staticGoogle, file).liveGoogleReviewsConfig().placeId, google.GOOGLE_REVIEWS_PLACE_ID);
+  for (const change of [{ VERCEL_PROJECT_ID: "other" }, { VERCEL_GIT_COMMIT_REF: "feature/other" }, { GOOGLE_PLACES_API_KEY: undefined }, { VERCEL_ENV: "preview" }])
+    assert.equal(get({ ...staticGoogle, ...change }, file).liveGoogleReviewsConfig(), null);
   assert.equal(get(production, file).liveGoogleReviewsConfig(), null);
   for (const change of [{ GOOGLE_REVIEWS_SOURCE: undefined }, { GOOGLE_PLACES_API_KEY: undefined },
     { GOOGLE_REVIEWS_PLACE_ID: undefined }, { VERCEL_PROJECT_ID: "other" },
