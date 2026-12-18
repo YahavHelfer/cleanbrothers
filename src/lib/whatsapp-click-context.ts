@@ -1,3 +1,4 @@
+import { briefMessage } from "../content/property-brief.ts";
 import { buildDirectWhatsAppLink } from "./whatsapp";
 import { getPropertyEstimateWhatsAppMessage, isPropertyCleaningKey, parsePropertyEstimate } from "../content/property-cleaning-pricing";
 import { getWhatsAppPilotHref } from "./whatsapp-measurement-pilot";
@@ -46,6 +47,12 @@ export function prepareWhatsAppNavigation(anchor: HTMLAnchorElement, service: un
   const direct = destination.protocol === "https:" && destination.hostname === "wa.me";
   if ((!legacy && !direct) || !isWhatsAppService(service)) return;
   const pilotHref = getWhatsAppPilotHref(service, attribution);
+  const code = anchor.dataset.propertyBrief;
+  const brief = code && briefMessage(service, code);
+  if (brief) {
+    anchor.href = pilotHref ? `${pilotHref}&brief=${encodeURIComponent(code)}` : buildDirectWhatsAppLink(brief);
+    return;
+  }
   const selection = anchor.dataset.propertyEstimate ?? "";
   const estimate = isPropertyCleaningKey(service) ? parsePropertyEstimate(selection) : null;
   if (!estimate) {

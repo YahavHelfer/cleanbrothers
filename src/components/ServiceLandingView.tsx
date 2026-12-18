@@ -1,3 +1,4 @@
+import { PropertyGuide } from "./PropertyGuide";
 import { CleaningFilm } from "./CleaningFilm";
 import { ServiceResources } from "./LocalServiceLinks";
 import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
@@ -116,6 +117,7 @@ export function ServiceLandingView({
             </nav>}
         badge={quote && !quote.useIntro ? <p>{quote.request}</p> : undefined}
         actions={<>
+          {dedicatedPropertyService && !preview && <a className="service-callback-link" href="#property-brief">שאלון קצר להצעת מחיר בוואטסאפ</a>}
           {dedicatedPropertyService && (
             <a className="service-callback-link" href="#property-pricing">
               {formatPropertyStartingPrice(dedicatedPropertyService.id)} כולל מע״מ · למחירון ולמחשבון לפי חדרים
@@ -154,6 +156,7 @@ export function ServiceLandingView({
             </p>}
           </div> : undefined}
       />
+      {dedicatedPropertyService && !preview && <PropertyGuide key={dedicatedPropertyService.key} service={dedicatedPropertyService.key} review={isSiteReview()} />}
       {sofaCleaning && !preview && <CleaningFilm service="sofa" />}
       {(propertyCleaning || dedicatedPropertyService) && !preview && <CleaningFilm service="walkthrough" />}
       <ServiceIntroduction text={quote?.useIntro ? quote.request : config.intro} links={<>
