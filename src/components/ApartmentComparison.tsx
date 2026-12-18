@@ -15,7 +15,7 @@ export function ApartmentComparison() {
   return (
     <section id="apartment-comparison" aria-label="הדמיות ניקיון דירה לפני ואחרי" className="mx-auto max-w-3xl scroll-mt-28 px-4 py-8" dir="rtl">
       <h2 className="text-2xl font-black sm:text-3xl">ניקיון הדירה לפני ואחרי</h2>
-      <p className="mt-2 text-sm leading-6 theme-muted">בחרו אזור וגררו את המחוון להשוואה. התמונות נוצרו בבינה מלאכותית להמחשה בלבד.</p>
+      <p className="mt-2 text-sm leading-6 theme-muted">בחרו אזור וגררו את המחוון להשוואה.</p>
       <div role="group" aria-label="בחירת אזור להשוואה" className="my-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {scenes.map(item => (
           <button key={item.id} type="button" aria-pressed={item.id === scene.id}
@@ -29,8 +29,8 @@ export function ApartmentComparison() {
         title={scene.title} description={scene.id === "floor" ? "לפני הסרת שאריות צבע ורובה בודקים את סוג האריח ואת התאמת חומר הניקוי." : scene.before + " · " + scene.after}
         beforeImage={`/images/before-after/${scene.id}-ai-before.webp`}
         afterImage={`/images/before-after/${scene.id}-ai-after.webp`}
-        beforeAlt={`הדמיית AI לפני הניקיון – ${scene.before}`}
-        afterAlt={`הדמיית AI אחרי הניקיון – ${scene.after}`} />
+        beforeAlt={`לפני הניקיון · הדמיה להמחשה בלבד – ${scene.before}`}
+        afterAlt={`אחרי הניקיון · הדמיה להמחשה בלבד – ${scene.after}`} />
     </section>
   );
 }

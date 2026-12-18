@@ -71,7 +71,7 @@ export function BeforeAfterCard({
     lightbox === "before"
       ? beforeAlt || `תמונת לפני עבור ${title}`
       : afterAlt || `תמונת אחרי עבור ${title}`;
-  const activeLabel = (lightbox === "before" ? "לפני" : "אחרי") + (simulation ? " · הדמיית AI" : "");
+  const activeLabel = (lightbox === "before" ? "לפני" : "אחרי") + (simulation ? " · הדמיה להמחשה בלבד" : "");
 
   function updateSliderFromPointer(clientX: number) {
     const rect = comparisonRef.current?.getBoundingClientRect();
@@ -217,8 +217,8 @@ export function BeforeAfterCard({
           </div>
 
           {simulation && (
-            <span className="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-navy px-3 py-1 text-xs font-bold text-white sm:top-3 sm:py-1.5 sm:text-sm">
-              הדמיית AI
+            <span className="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-navy px-2 py-1 text-[11px] font-bold text-white sm:top-3 sm:py-1.5 sm:text-sm">
+              הדמיה להמחשה בלבד
             </span>
           )}
           <input
@@ -298,7 +298,7 @@ export function BeforeAfterCard({
                 sizes="95vw"
                 priority
               />
-              <span className="absolute right-5 top-5 rounded-full border border-turquoise/35 bg-turquoise px-4 py-1.5 text-sm font-black text-navy shadow-sm">
+              <span className={`absolute right-5 top-5 rounded-full border border-turquoise/35 bg-turquoise py-1.5 font-black text-navy shadow-sm ${simulation ? "max-w-[calc(100%-5rem)] px-2 text-xs sm:text-sm" : "px-4 text-sm"}`}>
                 {activeLabel}
               </span>
               <div className="absolute inset-x-5 bottom-5 flex justify-center gap-2">
