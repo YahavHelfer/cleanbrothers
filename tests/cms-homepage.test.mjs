@@ -349,3 +349,14 @@ test("homepage source requires its own exact Preview/local environment and two e
     { CMS_HOME_ALLOWLIST: "*" }, { CMS_HOME_ALLOWLIST: "home,about" }, { CMS_HOME_SOURCE: "draft" }])
     assert.equal(moduleFor({ ...preview, CMS_HOME_SOURCE: "published", CMS_HOME_ALLOWLIST: "home", ...change }).usesCmsHomeSource(), false);
 });
+
+test("Places 429 temporarily suppresses further requests on this worker",async()=>{
+  let calls=0;
+  const read=createSourceLoader({env:googlePreview,fetchImpl:async()=>{
+    calls++;
+    return Response.json({}, {status:429,headers:{"Retry-After":"360"}});
+  }})("src/cms/reviews/source.ts").getGoogleReviews;
+  assert.equal(await read("public"),null);
+  assert.equal(await read("public"),null);
+  assert.equal(calls,1);
+});

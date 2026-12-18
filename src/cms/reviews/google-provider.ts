@@ -35,8 +35,12 @@ function mapGooglePlace(raw: unknown): GoogleReviews | null {
   return mapped?.reviews.length ? mapped : null;
 }
 
+// Per-worker backoff stores only a timestamp, never a Places response.
+let retryAfter = 0;
+
 // React cache is scoped to one render request. No Place response is persisted.
 export const getLiveGoogleReviews = cache(async (): Promise<GoogleReviews | null> => {
+  if (Date.now() < retryAfter) return null;
   const config = liveGoogleReviewsConfig();
   if (!config) {
     if (process.env.VERCEL_ENV==="production" && process.env.GOOGLE_REVIEWS_SOURCE==="google") {
@@ -56,6 +60,12 @@ export const getLiveGoogleReviews = cache(async (): Promise<GoogleReviews | null
       signal: AbortSignal.timeout(3000),
     });
     if (!response.ok) {
+      if (response.status === 429) {
+        const hint = response.headers.get("Retry-After");
+        const seconds = Number(hint);
+        const until = hint && Number.isFinite(seconds) ? Date.now() + seconds*1000 : Date.parse(hint ?? "");
+        retryAfter = Math.max(Date.now()+300000, Number.isFinite(until) ? until : 0);
+      }
       const reason = (await response.json().catch(()=>null))?.error?.details?.[0]?.reason;
       console.warn("service_reviews provider",response.status,
         typeof reason==="string" && /^[A-Z_]{2,64}$/.test(reason)?reason:"unknown");
