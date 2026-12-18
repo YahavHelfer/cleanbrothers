@@ -1,3 +1,4 @@
+import { CleaningFilm } from "./CleaningFilm";
 import { PropertyGuide } from "./PropertyGuide";
 import { ServiceResources } from "./LocalServiceLinks";
 import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
@@ -156,6 +157,7 @@ export function ServiceLandingView({
           </div> : undefined}
       />
       {dedicatedPropertyService && <PropertyGuide key={dedicatedPropertyService.key} service={dedicatedPropertyService.key} review={preview || isSiteReview()} />}
+      {sofaCleaning && !preview && <CleaningFilm service="sofa" />}
       <ServiceIntroduction text={quote?.useIntro ? quote.request : config.intro} links={<>
         <a href="#contact-form">{copy?.heroCta || "לקבלת הצעת מחיר"}</a>
         {dedicatedPropertyService && <a href="#property-pricing">למחירון ולמחשבון</a>}

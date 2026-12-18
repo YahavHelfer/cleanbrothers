@@ -1,3 +1,4 @@
+import { CleaningFilm } from "./CleaningFilm";
 import { MoreReading } from "./LocalServiceLinks";
 import { ServiceHero, ServiceIntroduction } from "@/components/ServiceHero";
 import { GuideLinks } from "@/components/GuideLinks";
@@ -139,6 +140,7 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
           </div>}
       />
       {promotion.enabled && (preview ? <aside aria-label="תצוגת המבצע"><AcPromotionContent promotion={promotion} preview /></aside> : popup)}
+      {!preview && <CleaningFilm service="ac" />}
       <ServiceIntroduction text={content.serviceDescription}>
         <ul className="service-intro-trust">{trustItems.map(item => <li key={item}>{item}</li>)}</ul>
         <nav aria-label="מידע על ניקוי מזגנים" className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm font-bold underline underline-offset-4">
