@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { briefMessage, questions, type Answers } from "@/content/property-brief";
 import { propertyCleaningServices, type PropertyCleaningKey } from "@/content/property-cleaning-services";
 import { buildDirectWhatsAppLink } from "@/lib/whatsapp";
@@ -12,14 +12,60 @@ const tour = [
   ["חלונות ומסילות", "שואבים אבק מהמסילות, מנקים מסגרות ומבריקים את הזכוכית במקומות שיש אליהם גישה בטוחה."],
   ["המטבח", "מנקים את משטח העבודה, הכיור וחזיתות הארונות. בארונות ריקים עוברים גם על המדפים והמגירות מבפנים."],
   ["חדר הרחצה", "מנקים את הזכוכית, החיפויים והברזים ומתאימים את הטיפול באבנית לסוג המשטח."],
-  ["השירותים", "מנקים את האסלה, לחצן ההדחה, הכיור והאזורים שמסביב לבסיס האסלה."],
+  ["הכיור והשירותים", "מנקים את האסלה, לחצן ההדחה, הכיור והאזורים שמסביב לבסיס האסלה."],
   ["הרצפה והפנלים", "מסיימים בשאיבה ובניקוי שמתאים לסוג הריצוף, ועוברים יחד על התוצאה לפני המסירה."],
 ];
 
 function Tour() {
   const [slide, setSlide] = useState(0);
+  const [mode, setMode] = useState<"auto" | "play" | "pause">("auto");
+  const [visible, setVisible] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const player = useRef<HTMLVideoElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const start = useRef<[number, number] | null>(null);
   const next = tour[slide + 1];
+  const playing = visible && mode !== "pause" && !failed;
+
+  function select(index: number) {
+    setSlide(index);
+    setFailed(false);
+  }
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function update() {
+      if (motion.matches) setMode("pause");
+    }
+    update();
+    motion.addEventListener("change", update);
+    const observer = new IntersectionObserver(([entry]) => {
+      const shown = entry.intersectionRatio >= 0.4;
+      setVisible(shown);
+      if (shown) setLoaded(true);
+    }, { threshold: [0, 0.4] });
+    observer.observe(frame.current!);
+    return () => {
+      motion.removeEventListener("change", update);
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const video = player.current;
+    if (!video) return;
+    if (!playing) {
+      video.pause();
+      return;
+    }
+    let active = true;
+    video.play().catch(() => {
+      if (active) setMode("pause");
+    });
+    return () => { active = false; };
+  }, [playing, slide, loaded]);
+
   return <section className={styles.tour} aria-label="סיור בשלבי הניקיון" id="property-tour"
     onTouchStart={e => { start.current = [e.touches[0].clientX, e.touches[0].clientY]; }}
     onTouchEnd={e => {
@@ -28,20 +74,36 @@ function Tour() {
       const dy = e.changedTouches[0].clientY - start.current[1];
       start.current = null;
       if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 1.5))
-        setSlide(Math.min(tour.length - 1, Math.max(0, slide + Math.sign(dx))));
+        select(Math.min(tour.length - 1, Math.max(0, slide + Math.sign(dx))));
     }}>
-    <div className={styles.photo}>
-      <div key={slide} style={slide === 6 ? { backgroundImage: "url(/images/guide-floor.webp)", backgroundSize: "cover", backgroundPosition: "center 65%" }
+    <div ref={frame} className={styles.photo}>
+      <div style={slide === 6 ? { backgroundImage: "url(/images/guide-floor.webp)", backgroundSize: "cover", backgroundPosition: "center 65%" }
         : { backgroundPosition: (slide % 2) * 100 + "% " + Math.floor(slide / 2) * 50 + "%" }} />
+      {loaded && !failed && <video key={slide} ref={player} muted playsInline preload="metadata"
+        src={`/tour/clean-${slide + 1}.mp4`}
+        aria-label={tour[slide][0]}
+        onError={() => setFailed(true)}
+        onEnded={() => {
+          if (next) select(slide + 1);
+          else setMode("pause");
+        }}
+      />}
       <span>סיור בבית · {slide + 1} מתוך {tour.length}</span>
-      {slide < 6 && <small>הדמיה</small>}
+      <small>Clean Brothers · הדמיה</small>
+      {!failed && <button type="button" className={styles.toggle}
+        onClick={() => {
+          if (playing) { setMode("pause"); return; }
+          if (player.current?.ended) select(0);
+          else player.current?.play().catch(() => setMode("pause"));
+          setMode("play");
+        }}>{playing ? "Ⅱ השהיה" : "▶ הפעלה"}</button>}
     </div>
     <div className={styles.copy} aria-live="polite">
       <h2>{tour[slide][0]}</h2><p>{tour[slide][1]}</p>
     </div>
     <nav aria-label="מעבר בין שלבי הניקיון">
-      <button disabled={!slide} onClick={() => setSlide(slide - 1)} aria-label="לשלב הקודם">→</button>
-      {next ? <button className={styles.action} onClick={() => setSlide(slide + 1)}>הבא · {next[0]} ←</button>
+      <button disabled={!slide} onClick={() => select(slide - 1)} aria-label="לשלב הקודם">→</button>
+      {next ? <button className={styles.action} onClick={() => select(slide + 1)}>הבא · {next[0]} ←</button>
         : <a className={styles.action} href="#property-brief">לשאלון הצעת מחיר</a>}
       <a href="#property-pricing">{next ? "דלגו" : "למחירון"}</a>
     </nav>
