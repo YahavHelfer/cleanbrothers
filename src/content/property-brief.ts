@@ -1,0 +1,35 @@
+import { propertyCleaningServices, type PropertyCleaningKey } from "./property-cleaning-services.ts";
+
+export type Answers = Record<string, number>;
+export function questions(service: PropertyCleaningKey, answers: Answers) {
+  const items = [
+    service === "contractor-apartment-cleaning"
+      ? ["units", "כמה דירות קיבלתם מהקבלן?", "מספר דירות", "דירה אחת", "2–5 דירות", "6 ומעלה"]
+      : service === "after-renovation-cleaning"
+        ? ["work", "מה שיפצתם?", "שיפוץ", "כל הבית", "חלק מהבית", "צביעה בלבד"]
+        : ["move", "מתי אתם עוברים?", "מועד מעבר", "השבוע", "החודש", "בהמשך", "טרם נקבע"],
+    ["furniture", "יש רהיטים בנכס?", "ריהוט", "הנכס ריק", "מרוהט חלקית", "מרוהט"],
+    ["type", "איזה נכס מנקים?", "סוג הנכס", "דירה", "בית פרטי", "קוטג׳", "דופלקס", "טריפלקס", "פנטהאוז"],
+    ...(answers.type === 0 ? [] : [["levels", "כמה מפלסים יש בנכס?", "מפלסים", "אחד", "שניים", "שלושה", "ארבעה ומעלה"]]),
+    ["rooms", "כמה חדרים יש בנכס?", "חדרים כולל סלון", "1", "2", "3", "4", "5", "6", "7 ומעלה"],
+    ["area", "מה שטח הפנים המשוער?", "שטח", "עד 50 מ״ר", "51–100 מ״ר", "101–130 מ״ר", "131–160 מ״ר", "161–200 מ״ר", "מעל 200 מ״ר", "לא ידוע"],
+    ["outside", "לנקות גם מרפסת או חצר מרוצפת?", "שטח חוץ", "אין צורך", "עד 20 מ״ר", "21–50 מ״ר", "51–100 מ״ר", "מעל 100 מ״ר"],
+    ["region", "באיזה אזור נמצא הנכס?", "אזור", "גוש דן", "השרון", "השפלה", "אזור אחר"],
+  ];
+  return items.map(([id, title, label, ...choices]) => ({ id, title, label, choices }));
+}
+
+// Only fixed choice indices may cross the attribution redirect.
+export function briefMessage(service: unknown, code: string | null) {
+  const page = propertyCleaningServices.find(item => item.key === service);
+  if (!page || !code || !/^[0-9]{7,8}$/.test(code)) return null;
+  const steps = questions(page.key, { type: Number(code[2]) });
+  if (steps.length !== code.length) return null;
+  const lines: string[] = [page.whatsapp];
+  for (const [i, step] of steps.entries()) {
+    const value = step.choices[Number(code[i])];
+    if (!value) return null;
+    lines.push(step.label + ": " + value);
+  }
+  return lines.join("\n");
+}

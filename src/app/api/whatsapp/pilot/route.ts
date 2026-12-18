@@ -1,3 +1,4 @@
+import { briefMessage } from "@/content/property-brief";
 import { recordContactStages } from "@/lib/contact-stages";
 import { getPropertyEstimateWhatsAppMessage, isPropertyCleaningKey, parsePropertyEstimate } from "@/content/property-cleaning-pricing";
 import { after, NextRequest, NextResponse } from "next/server";
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
   const estimate = isPropertyCleaningKey(service) ? parsePropertyEstimate(request.nextUrl.searchParams.get("estimate")) : null;
   const humanMessage = estimate
     ? getPropertyEstimateWhatsAppMessage(estimate)
-    : getWhatsAppNavigationMessage(service, attribution);
+    : briefMessage(service, request.nextUrl.searchParams.get("brief")) ?? getWhatsAppNavigationMessage(service, attribution);
   const proofService = proofServiceForNavigation(service, attribution);
   const consent = request.cookies.get("cb_analytics_consent")?.value;
   const speculative = [request.headers.get("sec-purpose"), request.headers.get("purpose")]

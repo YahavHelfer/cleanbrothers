@@ -1,0 +1,51 @@
+.guide {
+  max-width: 1160px;
+  margin: auto;
+  padding: clamp(20px,4vw,52px) 14px;
+  display: grid;
+  gap: 24px;
+  color: #0b2133;
+}
+.guide section {
+  scroll-margin: 100px 0;
+  background: white;
+  border-radius: 26px;
+  border: 1px solid #d5e4eb;
+  box-shadow: 0 12px 36px #12324a0d;
+  overflow: hidden;
+  min-width: 0;
+}
+.card, .copy { padding: clamp(18px,3vw,34px); }
+.card header, .guide footer, .guide nav { display:flex; align-items:center; justify-content:space-between; gap: 10px; }
+.card header { color: #08685e; font-weight: 700; }
+.track { background:#edf4f7; margin:16px 0 24px; border-radius:8px; overflow:hidden; }
+.track div { height:7px; background:linear-gradient(90deg,#27d3c3,#2977dd); }
+.guide h2 { font-size:clamp(23px, 3vw, 31px); color:#0b2133; line-height:1.2; margin:8px 0; font-weight:900; }
+.guide small, .guide p { color:#475f71; font-size:15px; line-height:1.6; }
+.guide button, .guide a, .guide summary { cursor:pointer; min-height:44px; font-weight:700; }
+.guide a { display:flex; align-items:center; justify-content:center; }
+.options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr)); gap:10px; margin:24px 0; }
+.options button, .tour button:first-child { border:1px solid #b8cdd9; border-radius:15px; background:#f8fbfd; min-height:60px; padding:8px; }
+.options button:hover, .options button[aria-pressed=true], .summary button:hover { background:#dbf9f5; border-color:#088476; }
+.guide footer, .guide nav a:last-child { color:#185a93; font-size:14px; }
+.summary {display:flex; flex-wrap:wrap; gap:6px; margin:16px 0;}
+.summary button { padding:6px 12px; background:#edf5f7; border-radius:25px; font-size:14px; }
+.guide .send, .guide .action { background:#0b354d; color:white; padding:12px; border-radius:14px; }
+.guide .send { background:#087647; margin:16px 0 8px; }
+.guide details { margin:14px 0; }
+.tour { display:flex; flex-direction:column; }
+.photo { position:relative; aspect-ratio: 1.65; overflow:hidden; }
+.photo div { position:absolute; inset:-2%; background:url(/images/tour.webp) 0 0 / 200% 300%; }
+.photo span, .photo small { position:absolute; background:#071827df; color:white; border-radius:28px; padding:5px 13px; font-size:13px; }
+.photo span {bottom:14px; right:14px;}
+.photo small {top:14px; left:14px;}
+.tour nav { padding:0 clamp(14px,3vw,34px) 22px; margin-top:auto; }
+.tour button:first-child { min-height:46px; min-width:44px; }
+.tour button:disabled {opacity:.4; cursor:default;}
+.tour .action {flex:1; font-size:15px;}
+@media (min-width:940px) { .guide { grid-template-columns:1fr 1fr; align-items:start; } }
+@media (prefers-reduced-motion:no-preference) {
+  .track div {transition:width .25s;}
+  .photo div, .options {animation:enter .32s ease-out;}
+  @keyframes enter {from {opacity:.6; transform:translateY(5px);} }
+}

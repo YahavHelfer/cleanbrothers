@@ -1,3 +1,4 @@
+import { PropertyGuide } from "./PropertyGuide";
 import { ServiceResources } from "./LocalServiceLinks";
 import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
 import { ServiceHero, ServiceIntroduction } from "@/components/ServiceHero";
@@ -115,6 +116,7 @@ export function ServiceLandingView({
             </nav>}
         badge={quote && !quote.useIntro ? <p>{quote.request}</p> : undefined}
         actions={<>
+          {dedicatedPropertyService && <a href="#property-brief" className="service-callback-link">שאלון קצר להצעה בוואטסאפ</a>}
           {dedicatedPropertyService && (
             <a className="service-callback-link" href="#property-pricing">
               {formatPropertyStartingPrice(dedicatedPropertyService.id)} כולל מע״מ · למחירון ולמחשבון לפי חדרים
@@ -153,6 +155,7 @@ export function ServiceLandingView({
             </p>}
           </div> : undefined}
       />
+      {dedicatedPropertyService && <PropertyGuide key={dedicatedPropertyService.key} service={dedicatedPropertyService.key} review={preview || isSiteReview()} />}
       <ServiceIntroduction text={quote?.useIntro ? quote.request : config.intro} links={<>
         <a href="#contact-form">{copy?.heroCta || "לקבלת הצעת מחיר"}</a>
         {dedicatedPropertyService && <a href="#property-pricing">למחירון ולמחשבון</a>}
