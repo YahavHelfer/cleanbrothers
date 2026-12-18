@@ -7,11 +7,22 @@ const films = {
   ac: {
     title: "איך מנקים מזגן עילי?",
     steps: [
-      [0, "פירוק הפלסטיקה", "אחרי ניתוק החשמל מסירים את המעטפת כדי להגיע לסוללה."],
-      [2.584, "התקנת כיסוי", "פורסים כיסוי איסוף סביב המזגן כדי להוביל את מי השטיפה לכלי ניקוז."],
-      [5.042, "ריסוס חומר ניקוי", "מרססים את הסוללה בחומר שמתאים למזגן כדי לשחרר לכלוך שהצטבר בין הצלעות."],
-      [7.084, "שטיפה", "שוטפים את הסוללה בצורה מבוקרת. המים ושאריות הלכלוך מתנקזים לכיסוי."],
-      [10.042, "הרכבה מחדש", "מסירים את הכיסוי, מחזירים את חלקי הפלסטיקה למקום ובודקים את פעולת המזגן."],
+      [0, "הוצאת המסננים", "פותחים את חזית המזגן ומוציאים את המסננים לניקוי בנפרד."],
+      [3.034, "פירוק המעטפת", "מסירים את חלקי הפלסטיק כדי להגיע לחלקים הפנימיים של המזגן."],
+      [6, "התקנת כיסוי איסוף", "פורסים כיסוי סביב המזגן כדי לאסוף את מי השטיפה ולהגן על הקיר."],
+      [7.867, "ריסוס חומר ניקוי", "מרססים חומר ניקוי מתאים כדי לשחרר את הלכלוך שהצטבר בפנים."],
+      [11.867, "שטיפה יסודית", "שוטפים את הלכלוך ואת שאריות חומר הניקוי אל כיסוי האיסוף."],
+      [16.134, "ניגוב והרכבה מחדש", "מנגבים את פתח האוויר, מחזירים את המעטפת למקום וסוגרים את החזית."],
+      [19.5, "אחרי הניקוי", "כך נראה פתח האוויר בסיום העבודה. בהמשך העמוד תוכלו להשוות אותו לצילום מלפני הניקוי."],
+    ],
+  },
+  "ac-results": {
+    title: "ניקוי מזגן לפני ואחרי",
+    steps: [
+      [0, "פתח האוויר מקרוב", "למעלה רואים את הלכלוך על התריסים לפני הניקוי. למטה רואים את פתח האוויר לאחר הניקוי."],
+      [2.534, "ריסוס ושטיפה", "בחלק העליון רואים את חומר הניקוי על המזגן. בחלק התחתון רואים את השטיפה."],
+      [5.134, "הלכלוך במי השטיפה", "בזמן השטיפה הלכלוך מתנקז עם המים דרך כיסוי האיסוף. למעלה רואים את המים שאספנו בעבודה הזו."],
+      [7.7, "התוצאה", "השוו את התריסים בחלק העליון לתריסים הנקיים בחלק התחתון."],
     ],
   },
   sofa: {
@@ -73,7 +84,7 @@ export function CleaningFilm({ service = "ac" }: { service?: keyof typeof films 
     else video.pause();
   }
 
-  return <section id="cleaning-tour" dir="rtl" className={styles.film} data-film={service} aria-label={title}>
+  return <section id={service === "ac-results" ? "ac-results" : "cleaning-tour"} dir="rtl" className={styles.film} data-film={service} aria-label={title}>
     <div className={styles.screen}>
       <video src={`/tour/${service}.mp4`} ref={player} muted playsInline preload="none" aria-label={title}
         onPlaying={() => setRunning(true)} onPause={() => setRunning(false)}
@@ -90,12 +101,11 @@ export function CleaningFilm({ service = "ac" }: { service?: keyof typeof films 
           const time = currentTarget.currentTime;
           setChapter(steps.filter(([at]) => at <= time).length - 1);
         }} />
-      {service === "ac" && <span>Clean Brothers · הדמיית AI</span>}
       <button type="button" onClick={toggle}>{failed ? "טעינה מחדש" : running ? "Ⅱ השהיה" : "▶ הפעלה"}</button>
     </div>
     <div className={styles.details}>
       <h2>{title}</h2>
-      <div role="group" aria-label="בחירת שלב בסרטון" className={styles.steps}>
+      <div role="group" aria-label={`בחירת שלב בסרטון – ${title}`} className={styles.steps}>
         {steps.map(([at, label], i) => <button type="button" key={at} aria-pressed={chapter === i} aria-label={label}
           onClick={() => {
             const video = player.current!;

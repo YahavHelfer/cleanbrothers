@@ -144,6 +144,7 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
       <ServiceIntroduction text={content.serviceDescription}>
         <ul className="service-intro-trust">{trustItems.map(item => <li key={item}>{item}</li>)}</ul>
         <nav aria-label="מידע על ניקוי מזגנים" className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm font-bold underline underline-offset-4">
+          {!preview && <a href="#ac-results">לפני ואחרי הניקוי</a>}
           <a href="#ac-included">{content.copy.cleaningTitle}</a>
           <a href="#ac-pricing">מחיר ניקוי מזגנים</a>
           <a href="#contact-form">{content.copy.contactTitle}</a>
@@ -204,6 +205,7 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
         </div>
       </section>
 
+      {!preview && <CleaningFilm service="ac-results" />}
       <section className="theme-section-soft py-8 sm:py-12">
         <div className="section-container">
           <div className="grid gap-4 rounded-[1.5rem] border border-turquoise/25 bg-turquoise/[0.07] p-5 sm:rounded-[2rem] sm:p-8 lg:grid-cols-[auto_1fr] lg:items-center">
