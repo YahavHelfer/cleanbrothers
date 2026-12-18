@@ -25,7 +25,7 @@ export function briefMessage(service: unknown, code: string | null) {
   if (!page || !code || !/^[0-9]{7,8}$/.test(code)) return null;
   const steps = questions(page.key, { type: Number(code[2]) });
   if (steps.length !== code.length) return null;
-  const lines = [page.whatsapp];
+  const lines: string[] = [page.whatsapp];
   for (const [i, step] of steps.entries()) {
     const value = step.choices[Number(code[i])];
     if (!value) return null;
