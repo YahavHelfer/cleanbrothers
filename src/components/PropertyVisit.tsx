@@ -1,4 +1,5 @@
 "use client";
+import {recordStage} from "./SiteFunnel";
 import { useEffect, useState } from "react";
 import { hasAnalyticsConsent } from "@/lib/consent";
 import { GA4_MEASUREMENT_ID } from "@/lib/google-analytics";
@@ -46,6 +47,8 @@ export function VisitDates({calendar,date,onChange}:{calendar?:Calendar|null;dat
 }
 export function trackBrief(action:"start"|"step"|"estimate"|"personal"|"date"|"whatsapp"|"skip"|"leave"|"reminder",service:string,step:number){
   try{
+    if(action==="start")recordStage(service,"brief_start");
+    if(action==="personal"||action==="estimate")recordStage(service,"brief_finish");
     if(hasAnalyticsConsent() && typeof window.gtag==="function"){
       window.gtag("event","brief_"+action,{send_to:GA4_MEASUREMENT_ID,service,step_number:step,page_path:"/"+service});
     }

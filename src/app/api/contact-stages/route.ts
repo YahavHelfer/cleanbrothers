@@ -7,6 +7,14 @@ import { readWhatsAppAttributionCookie } from "@/lib/whatsapp-redirect";
 export function POST(request: NextRequest) {
   if (isSiteReview() || request.headers.get("origin") !== request.nextUrl.origin ||
     request.cookies.get("cb_analytics_consent")?.value !== "accepted") return new Response(null,{status:204});
+  const stage=request.nextUrl.searchParams.get("stage");
+  if(stage!==null){
+    const service=request.nextUrl.searchParams.get("service")??"";
+    if(["page_view","wa_click","brief_start","brief_finish"].includes(stage) && /^(?:air-conditioner|mini-central-air-conditioner|sofa|after-renovation|before-occupancy|contractor-apartment)-cleaning$/.test(service)){
+      after(()=>recordContactStages(service,"site",[stage]));
+    }
+    return new Response(null,{status:204});
+  }
   const attribution = readWhatsAppAttributionCookie(request.cookies.get("cb_first_touch_attribution")?.value);
   const direct = request.nextUrl.searchParams.get("direct");
   if (direct !== null) {

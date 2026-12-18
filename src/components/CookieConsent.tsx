@@ -68,7 +68,7 @@ export function CookieConsent() {
         </div>
       </fieldset> : <>
         <div>
-          <p id="cookie-description">בלחיצה על ״הבנתי״ אתם מאשרים עוגיות למדידת השימוש באתר ולפרסום מותאם אישית.</p>
+          <p id="cookie-description">בלחיצה על ״הבנתי״ אתם מאשרים עוגיות למדידת השימוש באתר ולפרסום מותאם אישית, לרבות מפות חום והקלטות שימוש באמצעות Microsoft Clarity אם יופעל.</p>
           <div className="cookie-links">
             <a href="#cookie-preferences" onClick={event => { event.preventDefault(); setCustomize(true); }}>הגדרות עוגיות</a>
             <Link href="/privacy-policy">מדיניות פרטיות</Link>

@@ -1,4 +1,5 @@
 "use client";
+import {recordStage} from "./SiteFunnel";
 
 import { useEffect } from "react";
 import { getStoredConsent } from "@/lib/consent";
@@ -79,6 +80,7 @@ export function BusinessEventTracker() {
         const context = getWhatsAppClickContext(
           anchor, window.location.pathname, attribution.utm_source,
         );
+        recordStage(context.service??"","wa_click");
         prepareWhatsAppNavigation(anchor, context.service, attribution);
         if (getStoredConsent() === "accepted" && new URL(anchor.href).hostname === "wa.me") {
           const service = encodeURIComponent(context.service ?? "unknown");

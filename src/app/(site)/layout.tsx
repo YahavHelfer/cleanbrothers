@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { Heebo } from "next/font/google";
 import Script from "next/script";
 import { AccessibilityControls } from "@/components/AccessibilityControls";
+import SiteFunnel from "@/components/SiteFunnel";
 import { BusinessEventTracker } from "@/components/BusinessEventTracker";
 import { CookieConsent } from "@/components/CookieConsent";
 import { GoogleAdsTag } from "@/components/GoogleAdsTag";
@@ -71,7 +72,7 @@ export default async function RootLayout({
       <head>
         <JsonLd id="cleanbrothers-local-business-jsonld" data={buildLocalBusinessJsonLd(chrome.settings)} />
       </head>
-      <body className="flex min-h-full flex-col">
+      <body data-clarity-mask="true" className="flex min-h-full flex-col">
         <Script id="google-consent-defaults" strategy="beforeInteractive">
           {getGoogleConsentBootstrapScript()}
         </Script>
@@ -81,7 +82,7 @@ export default async function RootLayout({
           phoneConversionNumber={googleAdsPhoneConversionNumber}
           phoneConversionCssClass={GOOGLE_CALL_CONVERSION_NUMBER_CLASS}
         />}
-        {!isSiteReview() && <BusinessEventTracker />}
+        {!isSiteReview() && <><BusinessEventTracker /><SiteFunnel /></>}
         {!isSiteReview() && <MarketingAttributionTracker />}
         {!isSiteReview() && <MetaPixel pixelId={metaPixelId} />}
         <a className="skip-link" href="#main-content">דילוג לתוכן הראשי</a>

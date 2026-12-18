@@ -17,6 +17,14 @@ import { reportGoogleAdsLeadConversion } from "@/lib/google-ads";
 import { getStoredMarketingAttribution } from "@/lib/marketing-attribution";
 import { trackMetaPixelEvent } from "@/lib/meta-pixel";
 
+export function postWebsiteLead({submissionId,...fields}:{submissionId:string} & Record<string,unknown>){
+  return fetch("/api/contact-lead",{
+    method: "POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({...fields,submissionId,marketingAttribution:getStoredMarketingAttribution()})
+  });
+}
+
 type FormState = {
   fullName: string;
   phone: string;
@@ -49,6 +57,7 @@ export function ContactForm({ initialService = "", businessAc = false, propertyE
   const defaultService = contactServiceOptions.find(
     (option) => option.value === initialService || option.label === initialService,
   )?.value ?? "";
+  const [addon,setAddon]=useState("");
   const [values, setValues] = useState<FormState>(() => ({
     ...initialState,
     service: defaultService,
@@ -126,6 +135,7 @@ export function ContactForm({ initialService = "", businessAc = false, propertyE
     }
 
     if (review) {
+      setAddon("");
       setSubmitted(true);
       return;
     }
@@ -144,21 +154,14 @@ export function ContactForm({ initialService = "", businessAc = false, propertyE
 
     try {
       // The local API route forwards the lead without exposing the CRM secret.
-      const response = await fetch("/api/contact-lead", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+      const response = await postWebsiteLead({
           full_name: values.fullName,
           phone: values.phone,
           service: values.service,
           city: values.city,
-          message: `עמוד הפנייה: ${window.location.pathname}\n${businessAc ? "פנייה עסקית: ניקוי מזגנים לעסקים, משרדים ומוסדות.\n" : ""}${values.message}`,
+          message: `עמוד הפנייה: ${window.location.pathname}\n${businessAc ? "פנייה עסקית: ניקוי מזגנים לעסקים, משרדים ומוסדות.\n" : ""}${values.message}${addon?"\nנא לתמחר בנפרד גם "+addon:""}`,
           submissionId,
           ...(estimateSelection ? { propertyEstimate: estimateSelection } : {}),
-          marketingAttribution: getStoredMarketingAttribution(),
-        }),
       });
 
       const result = (await response.json().catch(() => null)) as unknown;
@@ -218,6 +221,7 @@ export function ContactForm({ initialService = "", businessAc = false, propertyE
         },
       });
 
+      setAddon("");
       setSubmitted(true);
       setValues({ ...initialState, service: defaultService });
       setEstimateSelection("");
@@ -237,7 +241,7 @@ export function ContactForm({ initialService = "", businessAc = false, propertyE
   }
 
   return (
-    <form
+    <form data-clarity-mask="true"
       ref={formRef}
       onSubmit={handleSubmit}
       noValidate
@@ -322,7 +326,7 @@ export function ContactForm({ initialService = "", businessAc = false, propertyE
             aria-required="true"
             className="field"
             value={values.service}
-            onChange={(event) => updateField("service", event.target.value)}
+            onChange={(event) => {setAddon(""); updateField("service", event.target.value)}}
             aria-invalid={Boolean(errors.service)}
             aria-describedby={errors.service ? "service-error" : undefined}
           >
@@ -340,6 +344,10 @@ export function ContactForm({ initialService = "", businessAc = false, propertyE
           ) : null}
         </label>
 
+        {["ניקוי ספות","ניקוי מזגנים"].includes(values.service) && <label className="flex items-center gap-2">
+          <input type="checkbox" checked={!!addon} onChange={e=>{formRevisionRef.current++;setAddon(e.target.checked?(values.service==="ניקוי ספות"?"ניקוי מזגנים":"ניקוי ספות"):"")}}/>
+          אשמח לתמחור נפרד גם עבור {values.service==="ניקוי ספות"?"ניקוי מזגנים":"ניקוי ספות"} באותו ביקור
+        </label>}
         <label className="grid gap-2 font-bold">
           עיר (לא חובה)
           <input

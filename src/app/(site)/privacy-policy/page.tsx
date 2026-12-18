@@ -4,6 +4,8 @@ import { GoogleCallTrackingNumber } from "@/components/GoogleCallTrackingNumber"
 import { buildMetadata } from "@/lib/seo";
 
 const policySections = [
+  {title:"סרטונים לבקשת מחיר",content:"אפשר לשלוח את השאלון גם ללא סרטון. סרטון שתצרפו יישמר באחסון פרטי המקושר לפנייה ויהיה זמין לצוות המורשה לצורך הערכת העבודה. הימנעו מצילום אנשים, מסמכים ופרטים אישיים. לבקשת מחיקה ניתן לפנות אלינו."},
+  {title:"מדידת שימוש",content:"בהסכמתכם נספור צפיות, התקדמות בשאלון ולחיצות. אם מופעל Microsoft Clarity, מפות חום והקלטות שימוש יופעלו רק בהסכמה. ניתן לשנות את הבחירה בהגדרות העוגיות."},
   {
     title: "מי אנחנו",
     content:

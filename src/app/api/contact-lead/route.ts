@@ -1,3 +1,5 @@
+import { briefMessage } from "@/content/property-brief";
+import { propertyCleaningServices } from "@/content/property-cleaning-services";
 import { sanitizeMarketingAttribution, type MarketingAttribution } from "@/lib/marketing-attribution-shared";
 import { getPropertyEstimateSummary, parsePropertyEstimate } from "@/content/property-cleaning-pricing";
 import { isSiteReview } from "@/lib/site-review";
@@ -21,6 +23,7 @@ type ContactLead = {
   city: string;
   message: string;
   referenceId: string;
+  briefVideo?:string;
   consentSnapshot?: ConsentSnapshot;
   marketingAttribution?: MarketingAttribution;
 };
@@ -77,8 +80,20 @@ export async function POST(request: NextRequest) {
     message: readString(data.message),
     referenceId,
   };
+  if (data.propertyBrief !== undefined) {
+    const page=propertyCleaningServices.find(p=>p.id===lead.service);
+    const message=briefMessage(page?.key,readString(data.propertyBrief));
+    lead.phone=lead.phone.replace(/[ ()-]/g,"").replace(/^\+972/,"0");
+    if (!message || !hasSubmissionId || request.headers.get("origin")!==request.nextUrl.origin ||
+        !/^(?:0[23489]\d{7}|0[57]\d{8})$/.test(lead.phone) || !lead.city || /[\r\n]/.test(lead.city+lead.full_name)
+        || lead.city.length>80 || lead.full_name.length>100)
+      return NextResponse.json({error:"בדקו את השם, היישוב ומספר הטלפון ונסו שוב."},{status:400});
+    lead.message="בקשת מחיר מהאתר · ממתין להצעת מחיר\nיישוב: "+lead.city+"\n"+message;
+    const ext=readString(data.briefVideo);
+    if (["mp4","mov","webm"].includes(ext))lead.briefVideo=ext;
+  }
   const estimate = parsePropertyEstimate(data.propertyEstimate);
-  if (estimate?.service.id === lead.service) {
+  if (data.propertyBrief===undefined && estimate?.service.id === lead.service) {
     lead.message = [lead.message, getPropertyEstimateSummary(estimate)].filter(Boolean).join("\n");
   }
 
@@ -133,7 +148,10 @@ export async function POST(request: NextRequest) {
       conversionEligible: outcome.conversionEligible,
     });
 
-    return NextResponse.json({ success: true, ...outcome });
+    const ticket=(crmResult as {upload?:{path:string,token:string,anon:string}}).upload;
+    const upload=lead.briefVideo && ticket?.path===outcome.eventId+"/clip."+lead.briefVideo && ticket.token && ticket.anon
+      ? {path:ticket.path,token:ticket.token,anon:ticket.anon}:undefined;
+    return NextResponse.json({ success: true, ...outcome,upload },{headers:{"Cache-Control":"no-store"}});
   } catch (error) {
     console.error("Failed to forward contact lead to CRM", error);
     return NextResponse.json({ error: SUBMISSION_ERROR }, { status: 502 });

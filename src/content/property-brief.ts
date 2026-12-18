@@ -35,10 +35,13 @@ export function briefPrice(service: PropertyCleaningKey, a: Answers) {
 
 export const scope = "הערכה לניקיון פנים הדירה לפי מספר חדרים. המחיר תלוי בשטח ובמצב הנכס. חלונות, פנים ארונות, פוליש ושטחי חוץ בתמחור נפרד לפי הצורך ובהסכמה מראש.";
 
+export const packages = ["בסיסי · ניקיון פנים הדירה","יסודי · פנים הדירה וחלונות","פרימיום · פנים הדירה, חלונות ופנים ארונות"];
+export const extras = ["פוליש לרצפה","ניקוי מזגנים","ניקוי ספות","שטיפה בלחץ בשטח החוץ"];
 export function briefMessage(service: unknown, code: string | null) {
   const page = propertyCleaningServices.find(item => item.key === service);
-  if (!page || !code || !/^[0-9]{7,8}(?:~20[0-9]{2}-[0-9]{2}-[0-9]{2})?$/.test(code)) return null;
-  const [digits, date] = code.split("~");
+  if (!page || !code || !/^[0-9]{7,8}(?:~20[0-9]{2}-[0-9]{2}-[0-9]{2})?(?:![0-2][01]{4})?$/.test(code)) return null;
+  const [base,options] = code.split("!");
+  const [digits, date] = base.split("~");
   if (date && (!Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date)) return null;
   code = digits;
   const a: Answers = {};
@@ -54,6 +57,11 @@ export function briefMessage(service: unknown, code: string | null) {
   const price = briefPrice(page.key,a);
   lines.push(price);
   if (price !== personalQuote) lines.push(scope);
+  if (options) {
+    lines.push("חבילה לתמחור: " + packages[Number(options[0])]);
+    const selected = extras.filter((_,i)=>options[i+1]==="1");
+    if (selected.length) lines.push("תוספות לתמחור נפרד: " + selected.join(", "));
+  }
   if (date) lines.push("מועד מבוקש לאישור הצוות: " + date.split("-").reverse().join("/"));
   return lines.join("\n");
 }

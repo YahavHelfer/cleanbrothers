@@ -26,3 +26,13 @@ test("revised bands, custom quotes and validated calendar dates survive redirect
   assert.equal(briefMessage(key,"0003100~2026-02-31"),null);
   assert.equal(briefMessage(key,"0003100~abc"),null);
 });
+test("quoted extras survive both channels and cannot inject free text",()=>{
+  for(const {key} of propertyCleaningServices){
+    const s=briefMessage(key,"0003110~2026-12-28!21010");
+    assert.match(s,/פרימיום/);
+    assert.match(s,/פוליש לרצפה, ניקוי ספות/);
+    assert.match(s,/28\/12\/2026/);
+    assert.doesNotMatch(s,/ניקוי מזגנים/);
+    for(const bad of ["!31111","!20000x","!20112","!101010"])assert.equal(briefMessage(key,"0003110"+bad),null);
+  }
+});

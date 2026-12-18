@@ -3,7 +3,8 @@
 import { RecentVisits, VisitDates, useVisitCalendar, trackBrief } from "./PropertyVisit";
 import { personalQuote } from "@/content/property-cleaning-pricing";
 import { useEffect, useRef, useState } from "react";
-import { briefMessage, briefPrice, scope, questions, type Answers } from "@/content/property-brief";
+import PropertyDirect from "./PropertyDirect";
+import { packages, extras, briefMessage, briefPrice, scope, questions, type Answers } from "@/content/property-brief";
 import { propertyCleaningServices, type PropertyCleaningKey } from "@/content/property-cleaning-services";
 import { buildDirectWhatsAppLink } from "@/lib/whatsapp";
 import styles from "./PropertyGuide.module.css";
@@ -23,7 +24,9 @@ export function PropertyGuide({ service, review }: { service: PropertyCleaningKe
   const sent = useRef(false);
   const calendar = useVisitCalendar(!review);
   const price = !step ? briefPrice(service,answers) : "";
-  const code = steps.map(item => answers[item.id]).join("") + (date ? "~"+date : "");
+  const [plan,setPlan]=useState(0);
+  const [extra,setExtra]=useState(extras.map(()=>false));
+  const code = steps.map(item => answers[item.id]).join("") + (date ? "~"+date : "") + "!" + plan + extra.map(Number).join("");
   const stepId=step?.id;
   useEffect(()=>{
     if(review || !index || !stepId || editing) return;
@@ -61,6 +64,7 @@ export function PropertyGuide({ service, review }: { service: PropertyCleaningKe
       trackBrief("step",service,index+1);
     }
     const updated = { ...answers, [step.id]: value };
+    if (step.id==="outside" && !value) setExtra(extra.map((v,i)=>i===3?false:v));
     if (step.id === "type" && value === 0) delete updated.levels;
     setAnswers(updated);
     const list = questions(service, updated);
@@ -71,7 +75,7 @@ export function PropertyGuide({ service, review }: { service: PropertyCleaningKe
     }
     go(editing ? (missing < 0 ? list.length : missing) : index + 1, editing && missing >= 0);
   }
-  return <div className={styles.guide} dir="rtl">
+  return <div data-clarity-mask="true" className={styles.guide} dir="rtl">
     <section id="property-brief" className={styles.card} aria-label="שאלון להצעת מחיר">
       <div className={styles.top}><strong>{propertyCleaningServices.find(s => s.key === service)?.label}</strong><span>{percent}%</span></div>
       <div className={styles.track} role="progressbar" aria-label="התקדמות בשאלון" aria-valuenow={percent}><div style={{ width: percent + "%" }} /></div>
@@ -100,8 +104,16 @@ export function PropertyGuide({ service, review }: { service: PropertyCleaningKe
         <div className={styles.summary}>
           {steps.map((item, i) => <button type="button" key={item.id} onClick={() => go(i, true)}>{item.label} · {item.choices[answers[item.id]]} ✎</button>)}
         </div>
-        <p>לחצו על פרט כדי לשנות אותו. בוואטסאפ תוכלו לצרף סרטון של 20–30 שניות מהבית ולציין את היישוב והמועד הרצוי.</p>
+        <p>לחצו על פרט כדי לשנות אותו.</p>
+        <fieldset className={styles.plans}><legend>מה תרצו שנכלול בהצעה?</legend>
+          {packages.map((name,i)=><label key={name}><input type="radio" name={"plan-"+service} checked={plan===i} onChange={()=>setPlan(i)}/>{name}</label>)}
+        </fieldset>
+        <fieldset className={styles.plans}><legend>שירותים נוספים באותו ביקור</legend>
+          {extras.map((name,i)=>i===3 && !answers.outside?null:<label key={name}><input type="checkbox" checked={extra[i]} onChange={()=>setExtra(extra.map((v,j)=>i===j?!v:v))}/>{name}</label>)}
+        </fieldset>
+        <small>הטווח מתייחס לניקיון פנים בלבד. חלונות, פנים ארונות ותוספות יתומחרו בנפרד ויבוצעו רק באישורכם.</small>
         {!review && <VisitDates calendar={calendar} date={date} onChange={day=>{setDate(day);if(day) trackBrief("date",service,index)}}/>}
+        {message && !review && <PropertyDirect service={propertyCleaningServices.find(x=>x.key===service)!.id} code={code} onSaved={()=>{sent.current=true}}/>}
         {message && !review ? <a className={styles.send} data-whatsapp-service={service} data-whatsapp-location="quote" data-property-brief={code}
           onClick={()=>{sent.current=true;trackBrief("whatsapp",service,index)}} href={buildDirectWhatsAppLink(message)}>פתיחת בקשת המחיר בוואטסאפ ←</a> :
           <details><summary>תצוגה מקדימה של ההודעה</summary><p style={{ whiteSpace: "pre-line" }}>{message}</p></details>}
