@@ -1,3 +1,4 @@
+import { CleaningFilm } from "./CleaningFilm";
 import { ServiceResources } from "./LocalServiceLinks";
 import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
 import { ServiceHero, ServiceIntroduction } from "@/components/ServiceHero";
@@ -153,6 +154,7 @@ export function ServiceLandingView({
             </p>}
           </div> : undefined}
       />
+      {sofaCleaning && !preview && <CleaningFilm service="sofa" />}
       <ServiceIntroduction text={quote?.useIntro ? quote.request : config.intro} links={<>
         <a href="#contact-form">{copy?.heroCta || "לקבלת הצעת מחיר"}</a>
         {dedicatedPropertyService && <a href="#property-pricing">למחירון ולמחשבון</a>}

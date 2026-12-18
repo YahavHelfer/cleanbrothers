@@ -14,3 +14,12 @@
 .details p {line-height:1.55;min-height:4.65em;margin:5px 0 10px;color:#355667}
 .details a {display:inline-flex;align-items:center;min-height:44px;color:#006960;font-weight:800}
 @media(min-width:900px){.film{grid-template-columns:56% 44%}}
+
+.film[data-film="sofa"] {max-width:820px}
+.film[data-film="sofa"] .screen {aspect-ratio:512/910;width:min(100%, 40svh, 350px);margin:auto}
+.film[data-film="sofa"] .screen button {top:10px;bottom:auto}
+.film[data-film="sofa"] .steps {flex-wrap:wrap;gap:6px}
+.film[data-film="sofa"] .details {min-width:0}
+@media(min-width:680px) {
+  .film[data-film="sofa"] {grid-template-columns:42% 58%}
+}
