@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import {
   getStoredConsent,
@@ -9,6 +10,7 @@ import {
 import { captureFirstTouchMarketingAttribution } from "@/lib/marketing-attribution";
 
 export function MarketingAttributionTracker() {
+  const path=usePathname();
   useEffect(() => {
     const storedConsent = getStoredConsent();
     synchronizeConsentCookie(storedConsent);
@@ -22,7 +24,7 @@ export function MarketingAttributionTracker() {
         captureFirstTouchMarketingAttribution();
       }
     });
-  }, []);
+  }, [path]);
 
   return null;
 }

@@ -87,10 +87,14 @@ function harness({ ageDays = 1, review = false, response, logFailure = false, se
 function readObservation(logs) {
   assert.equal(logs.length, 1);
   const record = JSON.parse(logs[0]);
-  assert.deepEqual(Object.keys(record).sort(), ["cohort", "event", "gate", "redirect", "token_request"]);
+  assert.deepEqual(Object.keys(record).sort(), ["at","blocker","cohort", "event", "gate","generic_landing", "redirect", "token_request"]);
   assert.equal(record.event, "whatsapp_pilot_v1");
   assert.equal(record.redirect, "issued");
-  return record;
+  assert.ok(Date.parse(record.at));
+  assert.equal(typeof record.generic_landing,"boolean");
+  assert.ok([record.gate,"campaign_missing","source_medium","creative_missing","landing_service_mismatch","cohort_mismatch"].includes(record.blocker));
+  const {cohort,event,gate,redirect,token_request}=record;
+  return {cohort,event,gate,redirect,token_request};
 }
 
 const success = () => Response.json({ token });

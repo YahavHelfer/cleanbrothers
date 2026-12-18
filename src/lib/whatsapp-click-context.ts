@@ -41,12 +41,14 @@ export function getWhatsAppClickContext(anchor: HTMLAnchorElement, pathname: str
 }
 
 // Preserve native link navigation (including new tabs); no awaited request or window.open.
-export function prepareWhatsAppNavigation(anchor: HTMLAnchorElement, service: unknown, attribution: MarketingAttribution = {}) {
+export function prepareWhatsAppNavigation(anchor: HTMLAnchorElement, service: unknown, attribution: MarketingAttribution = {}, siteReference=false) {
   const destination = new URL(anchor.href);
   const legacy = destination.origin === window.location.origin && (destination.pathname === "/api/whatsapp" || destination.pathname === "/api/whatsapp/pilot");
   const direct = destination.protocol === "https:" && destination.hostname === "wa.me";
   if ((!legacy && !direct) || !isWhatsAppService(service)) return;
-  const pilotHref = getWhatsAppPilotHref(service, attribution);
+  const pilotHref = siteReference
+    ? "/api/whatsapp/pilot?site=1&service="+encodeURIComponent(service)
+    : getWhatsAppPilotHref(service, attribution);
   const summary = anchor.dataset.whatsappLocation === "sticky" && isPropertyCleaningKey(service) && typeof document !== "undefined"
     ? document.querySelector<HTMLAnchorElement>(`#property-brief a[data-property-brief][data-whatsapp-service="${service}"]`)
     : null;

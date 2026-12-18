@@ -78,11 +78,11 @@ export function captureFirstTouchMarketingAttribution() {
 
   // Keep the original acquisition intact. Never splice a new click into older campaign metadata.
   const current=sanitizeMarketingAttribution(attribution);
-  if(current.gclid || current.gbraid || current.wbraid || current.utm_campaign){
+  if(current.gclid || current.gbraid || current.wbraid || current.utm_campaign || !parseCookieValue("cb_current_click")){
     const encoded=encodeURIComponent(JSON.stringify(current));
     if(encoded!==parseCookieValue("cb_current_click") && encoded.length<3800){
       document.cookie="cb_current_click="+encoded+"; Path=/; Max-Age=1800; SameSite=Lax"+(window.location.protocol==="https:"?"; Secure":"");
-      if(Object.keys(existingAttribution).length && JSON.stringify(chooseFirstTouchAttribution(existingAttribution,current,window.location.origin))===JSON.stringify(existingAttribution)){
+      if((current.gclid || current.gbraid || current.wbraid || current.utm_campaign) && Object.keys(existingAttribution).length && JSON.stringify(chooseFirstTouchAttribution(existingAttribution,current,window.location.origin))===JSON.stringify(existingAttribution)){
         void fetch("/api/contact-stages",{method:"POST",keepalive:true,referrerPolicy:"no-referrer"}).catch(()=>{});
       }
     }

@@ -1,3 +1,5 @@
+import { buildConsentSnapshotFromCookie } from "@/lib/consent";
+import { appendWhatsAppAttributionMarker } from "@/lib/whatsapp-attribution";
 import { briefMessage } from "@/content/property-brief";
 import { recordContactStages } from "@/lib/contact-stages";
 import { getPropertyEstimateWhatsAppMessage, isPropertyCleaningKey, parsePropertyEstimate } from "@/content/property-cleaning-pricing";
@@ -28,6 +30,34 @@ export async function GET(request: NextRequest) {
     .some((header) => header && /\b(?:prefetch|prerender)\b/i.test(header));
   const isNavigation = request.method === "GET" && !speculative;
   const observe = isNavigation && consent === "accepted";
+  // A reference links an inbound message to a visit. Only the CRM's independent
+  // ClickView lookup can attach verified campaign evidence.
+  if(request.nextUrl.searchParams.get("site")==="1"){
+    const snapshot=buildConsentSnapshotFromCookie(consent);
+    let text=humanMessage;
+    if(observe && snapshot && request.headers.get("sec-fetch-site")!=="cross-site"){
+      const landing=attribution.landing_page;
+      const validPath=landing && /^\/[a-zA-Z0-9_%./-]{0,499}$/.test(landing);
+      const click=!!attribution.gclid && /^[a-zA-Z0-9_-]{1,220}$/.test(attribution.gclid);
+      const stages:string[]=["issue_requested"];
+      const token=await requestWhatsAppAttributionToken({
+        endpoint:new URL("https://cleanbrothers-crm.vercel.app/api/integrations/whatsapp/attribution"),
+        secret:process.env.CRM_WEBHOOK_SECRET,consentSnapshot:snapshot,timeoutMs:2000,
+        marketingAttribution:click && validPath ? attribution : {landing_page:validPath?landing:"/"},
+        requireClickProof:click && !!validPath,acceptPendingProof:true,
+        onOutcome:outcome=>{if(outcome!=="issued")stages.push(outcome)}
+      });
+      if(token)text=appendWhatsAppAttributionMarker(text,token);
+      stages.push(token?"redirect_with_token":"redirect_without_token");
+      stages.push(!validPath?"missing_attribution":click?"marketing_available":"gclid_missing_or_invalid");
+      after(()=>recordContactStages(service,"website_whatsapp",stages));
+    }
+    const redirect=NextResponse.redirect(buildDirectWhatsAppLink(text),307);
+    redirect.headers.set("Cache-Control","private, no-store");
+    redirect.headers.set("Referrer-Policy","no-referrer");
+    redirect.headers.set("X-Robots-Tag","noindex, nofollow");
+    return redirect;
+  }
   const observation: {
     gate: WhatsAppPilotGate | null;
     cohort: WhatsAppPilotCohort | null;

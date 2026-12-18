@@ -80,8 +80,10 @@ export function BusinessEventTracker() {
         const context = getWhatsAppClickContext(
           anchor, window.location.pathname, attribution.utm_source,
         );
+        const allowed=getStoredConsent()==="accepted";
+        prepareWhatsAppNavigation(anchor, context.service, attribution,allowed);
+        if(event.type==="contextmenu")return;
         recordStage(context.service??"","wa_click");
-        prepareWhatsAppNavigation(anchor, context.service, attribution);
         if (getStoredConsent() === "accepted" && new URL(anchor.href).hostname === "wa.me") {
           const service = encodeURIComponent(context.service ?? "unknown");
           void fetch("/api/contact-stages?direct=" + service, { method: "POST", keepalive: true, referrerPolicy: "no-referrer" }).catch(() => {});
@@ -99,12 +101,14 @@ export function BusinessEventTracker() {
       capture: true,
       passive: true,
     });
+    document.addEventListener("contextmenu",trackBusinessLink,{capture:true,passive:true});
     document.addEventListener("auxclick", trackBusinessLink, { capture: true, passive: true });
 
     return () => {
       document.removeEventListener("click", trackBusinessLink, {
         capture: true,
       });
+      document.removeEventListener("contextmenu",trackBusinessLink,{capture:true});
       document.removeEventListener("auxclick", trackBusinessLink, { capture: true });
     };
   }, []);
