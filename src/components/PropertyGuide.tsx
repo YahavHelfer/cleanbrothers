@@ -16,6 +16,9 @@ const tour = [
   ["הרצפה והפנלים", "מסיימים בשאיבה ובניקוי שמתאים לסוג הריצוף, ועוברים יחד על התוצאה לפני המסירה."],
 ];
 
+// Scene boundaries in the continuous 24 fps video.
+const chapterFrames = [0, 72, 165, 258, 360, 481, 590];
+
 function Tour() {
   const [slide, setSlide] = useState(0);
   const [mode, setMode] = useState<"auto" | "play" | "pause">("auto");
@@ -30,7 +33,12 @@ function Tour() {
 
   function select(index: number) {
     setSlide(index);
-    setFailed(false);
+    const video = player.current;
+    if (video) video.currentTime = chapterFrames[index] / 24;
+    if (failed) {
+      setFailed(false);
+      video?.load();
+    }
   }
 
   useEffect(() => {
@@ -64,7 +72,7 @@ function Tour() {
       if (active) setMode("pause");
     });
     return () => { active = false; };
-  }, [playing, slide, loaded]);
+  }, [playing, loaded, failed]);
 
   return <section className={styles.tour} aria-label="סיור בשלבי הניקיון" id="property-tour"
     onTouchStart={e => { start.current = [e.touches[0].clientX, e.touches[0].clientY]; }}
@@ -77,20 +85,26 @@ function Tour() {
         select(Math.min(tour.length - 1, Math.max(0, slide + Math.sign(dx))));
     }}>
     <div ref={frame} className={styles.photo}>
-      <div style={slide === 6 ? { backgroundImage: "url(/images/guide-floor.webp)", backgroundSize: "cover", backgroundPosition: "center 65%" }
-        : { backgroundPosition: (slide % 2) * 100 + "% " + Math.floor(slide / 2) * 50 + "%" }} />
-      {loaded && !failed && <video key={slide} ref={player} muted playsInline preload="metadata"
-        src={`/tour/clean-${slide + 1}.mp4`}
-        aria-label={tour[slide][0]}
-        onError={() => setFailed(true)}
-        onEnded={() => {
-          if (next) select(slide + 1);
-          else setMode("pause");
+      <video ref={player} muted playsInline preload={loaded ? "auto" : "none"}
+        src="/tour/walkthrough.mp4"
+        aria-label="סיור בשלבי הניקיון"
+        onLoadedMetadata={e => {
+          if (slide) e.currentTarget.currentTime = chapterFrames[slide] / 24;
         }}
-      />}
+        onTimeUpdate={e => {
+          const video = e.currentTarget;
+          if (video.seeking || !video.readyState) return;
+          const frameNumber = Math.floor(video.currentTime * 24 + 0.001);
+          const chapter = chapterFrames.filter(first => first <= frameNumber).length - 1;
+          if (chapter >= 0 && chapter !== slide) setSlide(chapter);
+        }}
+        onError={() => setFailed(true)}
+        onEnded={() => setMode("pause")}
+      />
       <span>סיור בבית · {slide + 1} מתוך {tour.length}</span>
       <small>Clean Brothers · הדמיה</small>
-      {!failed && <button type="button" className={styles.toggle}
+      {failed ? <button type="button" className={styles.toggle} onClick={() => select(slide)}>טעינה מחדש</button>
+        : <button type="button" className={styles.toggle}
         onClick={() => {
           if (playing) { setMode("pause"); return; }
           if (player.current?.ended) select(0);
