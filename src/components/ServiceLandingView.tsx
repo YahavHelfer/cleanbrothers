@@ -1,3 +1,4 @@
+import { ServiceAnimation } from "@/components/ServiceAnimation";
 import { ApartmentComparison } from "./ApartmentComparison";
 import { ServiceProof } from "./ServiceProof";
 import { Suspense } from "react";
@@ -166,6 +167,7 @@ export function ServiceLandingView({
       {!preview && (dedicatedPropertyService || sofaCleaning) && <Suspense fallback={null}>
         <ServiceProof kind={sofaCleaning?"sofa":"property"} />
       </Suspense>}
+      {sofaCleaning && !preview && <ServiceAnimation service="sofa" />}
       {sofaCleaning && !preview && <CleaningFilm service="sofa" />}
       {(propertyCleaning || dedicatedPropertyService) && !preview && <CleaningFilm service="walkthrough" />}
       {dedicatedPropertyService && !preview && (

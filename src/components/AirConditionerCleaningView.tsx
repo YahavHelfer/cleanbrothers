@@ -1,3 +1,4 @@
+import { ServiceAnimation } from "@/components/ServiceAnimation";
 import { ServiceProof } from "./ServiceProof";
 import { Suspense } from "react";
 import { BeforeAfterCard } from "./BeforeAfterCard";
@@ -144,6 +145,7 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
       />
       {promotion.enabled && (preview ? <aside aria-label="תצוגת המבצע"><AcPromotionContent promotion={promotion} preview /></aside> : popup)}
       {!preview && <Suspense fallback={null}><ServiceProof kind="ac"/></Suspense>}
+      {!preview && <ServiceAnimation service="ac" />}
       {!preview && <CleaningFilm />}
       <ServiceIntroduction text={content.serviceDescription}>
         <ul className="service-intro-trust">{trustItems.map(item => <li key={item}>{item}</li>)}</ul>

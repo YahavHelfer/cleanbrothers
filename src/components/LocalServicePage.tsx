@@ -1,3 +1,4 @@
+import { ServiceAnimation } from "@/components/ServiceAnimation";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -72,6 +73,7 @@ export function LocalServicePage({entry:p}:{entry:Entry}){
     <a className="rounded-full bg-white px-5 py-3 font-bold text-sky-950" href={"tel:"+businessConfig.phoneDisplay}><GoogleCallTrackingNumber/></a>
    </div>
   </header>
+  {p.topic === "sofa" && <ServiceAnimation service="sofa" />}
   <section className="my-8"><h2 className="text-2xl font-black">{p.focus}</h2>
    <h3 className="mt-4 text-lg font-bold">{p.detail}</h3><p className="mt-2 max-w-3xl leading-8">{p.body}</p></section>
   <section className="theme-card rounded-3xl border p-5 sm:p-8"><h2 className="text-2xl font-black">{title}</h2><p className="mt-2 leading-8">{body}</p>
