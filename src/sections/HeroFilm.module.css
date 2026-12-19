@@ -1,0 +1,42 @@
+.film {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 56%;
+  pointer-events: none;
+}
+.film video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 52% center;
+  mask-image: linear-gradient(to right, black 76%, transparent 98%);
+}
+.film button {
+  position: absolute;
+  z-index: 2;
+  top: 1rem;
+  left: 1rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff80;
+  border-radius: 50%;
+  background: #071c2dcc;
+  color: white;
+  cursor: pointer;
+  pointer-events: auto;
+}
+@media (max-width: 1023px) {
+  .film {
+    --height: min(96vw, 35rem);
+    width: 100%;
+    height: var(--height);
+  }
+  .film video {
+    mask-image: linear-gradient(black 74%, transparent);
+  }
+  .film + :global(.premium-hero-grid) {
+    padding-top: calc(min(96vw, 35rem) - 1.5rem);
+  }
+}

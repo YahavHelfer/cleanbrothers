@@ -1,3 +1,4 @@
+import { HeroFilm } from "./HeroFilm";
 import Image from "next/image";
 import Link from "next/link";
 import { getWhatsAppLink } from "@/lib/whatsapp";
@@ -8,7 +9,7 @@ const trustChips = [
   "הערכת מחיר לפי תמונה",
 ];
 
-const mascotAlt = "איור של צוות CleanBrothers";
+
 const reservistCertificate = "/images/reservist-owned-certificate.webp";
 
 export const heroContent = {
@@ -26,7 +27,7 @@ export function Hero({ content = heroContent, preview = false }: {
 } = {}) {
   return (
     <section className="premium-hero relative overflow-hidden">
-      <div aria-hidden="true" className="hero-orbit" />
+      <HeroFilm />
       <div className="section-container premium-hero-grid">
         <div className="hero-copy">
           <p className="hero-eyebrow">{content.eyebrow}</p>
@@ -49,17 +50,6 @@ export function Hero({ content = heroContent, preview = false }: {
             </span>
           </a>
           <ul className="hero-trust">{content.trustChips.map(item => <li key={item}><span aria-hidden="true">✓</span>{item}</li>)}</ul>
-        </div>
-        <div className="hero-art">
-          <Image
-            src="/images/mascots/cleanbrothers-mascots.png"
-            alt={mascotAlt}
-            width={1536}
-            height={1024}
-            quality={90}
-            className="hero-mascot mascot-render-safe h-auto"
-            sizes="(max-width: 639px) 240px, 368px"
-          />
         </div>
       </div>
     </section>
