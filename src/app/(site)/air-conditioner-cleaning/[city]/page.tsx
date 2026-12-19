@@ -1,4 +1,4 @@
-import { ServiceAnimation } from "@/components/ServiceAnimation";
+import { CleaningFilm } from "@/components/CleaningFilm";
 import { wallAcPackagePrices } from "@/content/local-ac-prices";
 import { NearbyServices, MoreReading } from "@/components/LocalServiceLinks";
 import type { Metadata } from "next";
@@ -109,7 +109,7 @@ export default async function LocalAcPage(props: LocalPageProps) {
         </figure>
       </section>
 
-      {!preview && <ServiceAnimation service="ac" />}
+      {!preview && <CleaningFilm service="ac" contactHref="#contact" />}
       <section className="mt-10 max-w-3xl space-y-3">
         <h2 className="text-2xl font-black">{city.localTitle}</h2>
         <p className="leading-7">{city.localCopy}</p>

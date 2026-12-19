@@ -52,7 +52,10 @@ const films = {
   },
 } as const;
 
-export function CleaningFilm({ service = "ac" }: { service?: keyof typeof films }) {
+export function CleaningFilm({ service = "ac", contactHref = "#contact-form" }: {
+  service?: keyof typeof films;
+  contactHref?: string;
+}) {
   const { title, steps } = films[service];
   const player = useRef<HTMLVideoElement>(null);
   const manualPause = useRef(false);
@@ -135,7 +138,7 @@ export function CleaningFilm({ service = "ac" }: { service?: keyof typeof films 
       </div>
       <h3>{steps[chapter][1]}</h3>
       <p>{steps[chapter][2]}</p>
-      <a href="#contact-form">לבקשת הצעת מחיר ←</a>
+      <a href={contactHref}>לבקשת הצעת מחיר ←</a>
     </div>
   </section>;
 }
