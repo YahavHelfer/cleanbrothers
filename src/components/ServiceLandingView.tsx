@@ -1,3 +1,4 @@
+import { ApartmentCleaningMap } from "./ApartmentCleaningMap";
 import { ApartmentComparison } from "./ApartmentComparison";
 import { ServiceProof } from "./ServiceProof";
 import { Suspense } from "react";
@@ -167,6 +168,7 @@ export function ServiceLandingView({
         <ServiceProof kind={sofaCleaning?"sofa":"property"} />
       </Suspense>}
       {sofaCleaning && !preview && <CleaningFilm service="sofa" />}
+      {config.path === "/after-renovation-cleaning" && !preview && <ApartmentCleaningMap />}
       {(propertyCleaning || dedicatedPropertyService) && !preview && <CleaningFilm service="walkthrough" />}
       {dedicatedPropertyService && !preview && (
         <ApartmentComparison />
