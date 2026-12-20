@@ -1,9 +1,10 @@
 .scene {
   background: #092637;
   color: #fff;
-  padding: 2rem 0 calc(2rem + 68svh);
+  padding: 2rem 0;
   scroll-margin-top: 5.5rem;
 }
+.scene::after { content: ""; display: block; height: 68svh; }
 .panel {
   position: sticky;
   top: max(6rem, 14svh);
@@ -37,7 +38,7 @@
   .actions { justify-items: center; gap: .8rem; }
 }
 @media (prefers-reduced-motion: reduce), (max-height: 670px) {
-  .scene { padding-bottom: 2rem; }
+  .scene::after { display: none; }
   .panel { position: static; top: auto; }
   .hint { display: none; }
 }
