@@ -4,7 +4,13 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import styles from "./ApartmentReveal.module.css";
 
-export function ApartmentReveal() {
+const headings = {
+  after_renovation: "מאבק בנייה לדירה מוכנה לכניסה",
+  before_occupancy: "כך נראית הדירה לפני ואחרי ניקיון לקראת המעבר",
+  contractor_apartment: "מדירה שנמסרה מהקבלן לדירה מוכנה לכניסה",
+};
+
+export function ApartmentReveal({ service }: { service: keyof typeof headings }) {
   const root = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const [manual, setManual] = useState<number | null>(null);
@@ -55,7 +61,7 @@ export function ApartmentReveal() {
     <section ref={root} id="apartment-cleaning-map" className={styles.scene} aria-labelledby="reveal-heading">
       <div ref={panel} className={styles.panel}>
         <div className={styles.copy}>
-          <h2 id="reveal-heading">מאבק בנייה לדירה מוכנה לכניסה</h2>
+          <h2 id="reveal-heading">{headings[service]}</h2>
           <p className={styles.hint}>גללו כדי לראות איך הרצפה והחלונות מתנקים.</p>
         </div>
         <figure className={styles.photo}>

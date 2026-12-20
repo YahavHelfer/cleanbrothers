@@ -168,7 +168,7 @@ export function ServiceLandingView({
         <ServiceProof kind={sofaCleaning?"sofa":"property"} />
       </Suspense>}
       {sofaCleaning && !preview && <CleaningFilm service="sofa" />}
-      {config.path === "/after-renovation-cleaning" && !preview && <ApartmentReveal />}
+      {dedicatedPropertyService && !preview && <ApartmentReveal service={dedicatedPropertyService.id} />}
       {(propertyCleaning || dedicatedPropertyService) && !preview && <CleaningFilm service="walkthrough" />}
       {dedicatedPropertyService && !preview && (
         <ApartmentComparison />
