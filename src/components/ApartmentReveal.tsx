@@ -18,11 +18,12 @@ export function ApartmentReveal() {
     function render() {
       frame = 0;
       const rect = section.getBoundingClientRect();
-      const range = rect.height - card.offsetHeight;
+      const padding = parseFloat(getComputedStyle(section).paddingTop);
+      const range = rect.height - card.offsetHeight - padding * 2;
       const offset = parseFloat(getComputedStyle(card).top);
       const fraction = motion.matches || range < 1 || !Number.isFinite(offset)
         ? 0
-        : Math.min(1, Math.max(0, (offset - rect.top) / range));
+        : Math.min(1, Math.max(0, (offset - rect.top - padding) / range));
       card.style.setProperty("--reveal", (fraction * 100) + "%");
     }
 
@@ -59,8 +60,8 @@ export function ApartmentReveal() {
         </div>
         <figure className={styles.photo}>
           <div className={styles.frame}>
-            <Image unoptimized width={1024} height={768} src="/images/before-after/apartment-ai-before.webp" alt="אבק בנייה, שאריות צבע ועקבות על הרצפה מול חלונות מאובקים" />
-            <Image unoptimized width={1024} height={768} src="/images/before-after/apartment-ai-after.webp" alt="אותה דירה עם חלונות צלולים ורצפה נקייה" className={styles.clean}
+            <Image loading="eager" unoptimized width={1024} height={768} src="/images/before-after/apartment-ai-before.webp" alt="אבק בנייה, שאריות צבע ועקבות על הרצפה מול חלונות מאובקים" />
+            <Image loading="eager" unoptimized width={1024} height={768} src="/images/before-after/apartment-ai-after.webp" alt="אותה דירה עם חלונות צלולים ורצפה נקייה" className={styles.clean}
               style={manual === null ? undefined : { clipPath: manual === 1 ? "inset(0)" : "inset(100% 0 0)" }} />
           </div>
           <figcaption>הדמיה להמחשה בלבד</figcaption>

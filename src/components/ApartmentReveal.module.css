@@ -38,6 +38,6 @@
 }
 @media (prefers-reduced-motion: reduce), (max-height: 670px) {
   .scene { padding-bottom: 2rem; }
-  .panel { position: relative; top: auto; }
+  .panel { position: static; top: auto; }
   .hint { display: none; }
 }
