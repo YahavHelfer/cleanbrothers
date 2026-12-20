@@ -35,7 +35,7 @@ export function PropertyCleaningCalculator({ pageService, review }: { pageServic
 
   return (
     <section className="min-w-0 rounded-2xl border theme-card p-4 sm:p-6" aria-labelledby="property-calculator-title">
-      <h3 id="property-calculator-title" className="text-xl font-black sm:text-2xl">מחשבון הערכת מחיר</h3>
+      <h3 id="property-calculator-title" className="scroll-mt-28 text-xl font-black sm:text-2xl">מחשבון הערכת מחיר</h3>
       <p className="mt-2 text-sm leading-6 theme-muted">בחרו את פרטי הנכס כדי לראות טווח משוער.</p>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <label className="grid min-w-0 gap-1.5 text-sm font-bold">
