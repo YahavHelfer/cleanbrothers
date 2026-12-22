@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { publishedLocalAcLinks } from "@/content/local-ac-pilot";
 import { ContactForm } from "@/components/ContactForm";
 import { GoogleCallTrackingNumber } from "@/components/GoogleCallTrackingNumber";
 import { Icon } from "@/components/Icon";
@@ -122,6 +124,22 @@ export default async function ContactPage(props: {
                 ))}
               </div>
             </div>
+            <nav aria-label="ניקוי מזגנים לפי עיר" className="mt-6 border-t border-[var(--card-border)] pt-5">
+              <h2 className="font-black">ניקוי מזגן עילי באזור שלכם</h2>
+              <p className="mt-2 text-sm leading-6 theme-muted">לפני הפנייה אפשר לבדוק מה כולל הניקוי ואילו פרטים כדאי לשלוח לקבלת הצעה.</p>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {publishedLocalAcLinks.filter(({ name }) =>
+                  ["תל אביב", "רמת השרון", "הוד השרון", "רעננה"].includes(name)
+                ).map(({ name, path }) => (
+                  <li key={path}>
+                    <Link prefetch={false} href={path} className="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">
+                      ניקוי מזגנים ב{name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link prefetch={false} className="mt-2 inline-block font-bold text-turquoise-dark underline underline-offset-4" href="/air-conditioner-cleaning">לכל אזורי השירות ולמחירון המזגנים</Link>
+            </nav>
           </aside>
 
           <div className="order-2 lg:order-none">
