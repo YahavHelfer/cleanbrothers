@@ -170,7 +170,7 @@ test("local landing pages use approved areas, distinct copy and self canonicals"
   const {localPages,reading,seoPaths}=load("src/content/local-services.ts");
   const {businessConfig}=load("src/config/business.ts");
   const {apartmentCities}=load("src/content/apartment-cities.ts");
-  assert.equal(apartmentCities.length,18);
+  assert.equal(apartmentCities.length,24);
   assert.equal(new Set(seoPaths).size,27+apartmentCities.length);
   for (const field of ["intro","focus","details","steps","answer"]) {
     assert.equal(new Set(apartmentCities.map(p=>p[field])).size,apartmentCities.length);

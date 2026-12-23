@@ -1,3 +1,4 @@
+import { localPages } from "@/content/local-services";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -64,7 +65,7 @@ export function ApartmentCity({p}:{p:Entry}) {
         <details className="border-b py-4" key={f.question}><summary className="cursor-pointer text-lg font-bold">{f.question}</summary><p className="mt-3 max-w-3xl leading-8">{f.answer}</p></details>)}
       <nav className="my-7 flex flex-wrap gap-5" aria-label="מידע משלים לדירה">
         <Link className={linkStyle} href={s.href}>מדריך {s.label}</Link>
-        {!renovation&&<Link className={linkStyle} href={"/post-renovation-cleaning/"+p.slug}>שיפצתם? ניקיון אחרי שיפוץ ב{p.city}</Link>}
+        {!renovation&&localPages.some(x=>x.topic==="property"&&x.slug===p.slug)&&<Link className={linkStyle} href={"/post-renovation-cleaning/"+p.slug}>שיפצתם? ניקיון אחרי שיפוץ ב{p.city}</Link>}
         {related.map(x=><Link className={linkStyle} key={x.path} href={x.path}>{x.title}</Link>)}
         <MoreReading topic="property"/>
       </nav>
