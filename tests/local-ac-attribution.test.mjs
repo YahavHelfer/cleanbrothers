@@ -21,8 +21,8 @@ function storage() {
   };
 }
 
-function makeHarness({ city, slug, consent, fields, siteReview = false }) {
-  const path = `/air-conditioner-cleaning/${slug}`;
+function makeHarness({ city, slug, consent, fields, landing, siteReview = false }) {
+  const path = landing?.path ?? `/air-conditioner-cleaning/${slug}`;
   const location = new URL(`${origin}${path}?${new URLSearchParams(fields)}`);
   const jar = new Map();
   const document = {
@@ -81,6 +81,7 @@ function makeHarness({ city, slug, consent, fields, siteReview = false }) {
   const loadBrowser = createSourceLoader({
     browser: { window, document },
     mocks: {
+      "next/navigation": { usePathname: () => location.pathname },
       react: {
         useEffect: effect => effect(),
         useState(initial) {
@@ -113,7 +114,7 @@ function makeHarness({ city, slug, consent, fields, siteReview = false }) {
   function renderForm() {
     stateIndex = 0;
     refIndex = 0;
-    return loadBrowser("src/components/ContactForm.tsx").ContactForm({ initialService: "ניקוי מזגנים" });
+    return loadBrowser("src/components/ContactForm.tsx").ContactForm({ initialService: landing?.service.id ?? "ניקוי מזגנים", propertyEstimateEnabled: !!landing });
   }
 
   async function submit() {
@@ -190,3 +191,26 @@ test("review server rejects even a populated synthetic attribution payload befor
   assert.deepEqual(delivered, []);
   assert.deepEqual(reported, []);
 });
+
+const { apartmentCities } = createSourceLoader()("src/content/apartment-cities.ts");
+for (const landing of apartmentCities) {
+  for (const consent of ["accepted", "rejected"]) {
+    test(landing.path + " isolated lead " + consent, async () => {
+      const fields = { ...utm, gclid: "qa_GCLID" };
+      const h = makeHarness({ landing, city: landing.city, fields, consent });
+      h.capture();
+      const { delivered, formRequest, formStatus, reported } = await h.submit();
+      assert.equal(formStatus, 200);
+      assert.equal(delivered.length, 1);
+      assert.equal(formRequest.service, landing.service.id);
+      assert.equal(delivered[0].city, landing.city);
+      assert.equal(delivered[0].referenceId, formRequest.submissionId);
+      if (consent === "accepted") {
+        assert.deepEqual(delivered[0].marketingAttribution, { ...fields, landing_page: landing.path });
+        assert.deepEqual(reported.sort(), ["ads", "analytics", "meta"]);
+      } else {
+        assert.ok(!delivered[0].marketingAttribution);
+      }
+    });
+  }
+}

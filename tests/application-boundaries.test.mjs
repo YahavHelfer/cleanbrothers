@@ -123,7 +123,7 @@ for (const group of ["admin", "preview"]) {
     // functional actions render inert in preview; no tracking runtime enters
     // this graph. Keep the exception closed to the audited section set.
     const homePresentation = new Set([
-      "Hero", "TrustStrip", "Services", "CleaningProcess", "BeforeAfter", "WhyChooseUs",
+      "Hero", "HeroFilm", "TrustStrip", "Services", "CleaningProcess", "BeforeAfter", "WhyChooseUs",
       "PricingGuide", "QuickPriceEstimate", "ServiceAreas", "FAQ", "FinalCTA",
     ].map(name => `src/sections/${name}.tsx`).concat([
       "src/sections/quick-estimate-content.ts",

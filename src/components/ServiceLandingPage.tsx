@@ -1,3 +1,4 @@
+import { PropertyGuide } from "./PropertyGuide";
 import { isAcPriceAlignmentPreview } from "@/lib/local-ac-preview";
 import type { Metadata } from "next";
 import { getPropertyCleaningService } from "@/content/property-cleaning-services";
@@ -37,6 +38,7 @@ export function ServiceLandingPage({ config, crmServiceName = config.serviceName
   return ServiceLandingView({
     preview,
     config,
+    guide: dedicatedPropertyService && !preview ? <PropertyGuide key={dedicatedPropertyService.key} service={dedicatedPropertyService.key} review={isSiteReview()} /> : null,
     contact: <ContactForm initialService={dedicatedPropertyService?.id ?? crmServiceName}
       propertyEstimateEnabled={Boolean(dedicatedPropertyService)} review={Boolean(dedicatedPropertyService) && isSiteReview()} />,
     phoneNumber: <GoogleCallTrackingNumber>055-957-7731</GoogleCallTrackingNumber>,

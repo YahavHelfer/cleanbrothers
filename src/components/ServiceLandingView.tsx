@@ -2,7 +2,6 @@ import { ApartmentReveal } from "./ApartmentReveal";
 import { ApartmentComparison } from "./ApartmentComparison";
 import { ServiceProof } from "./ServiceProof";
 import { Suspense } from "react";
-import { PropertyGuide } from "./PropertyGuide";
 import { CleaningFilm } from "./CleaningFilm";
 import { ServiceResources } from "./LocalServiceLinks";
 import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
@@ -69,10 +68,11 @@ const serviceQuoteCopy: Record<string, { summary?: string; useIntro?: boolean; r
 };
 
 export function ServiceLandingView({
-  config, contact, phoneNumber, phoneHref, whatsappHref, whatsappService, jsonLd, video, preview = false,
+  config, contact, guide, phoneNumber, phoneHref, whatsappHref, whatsappService, jsonLd, video, preview = false,
 }: {
   config: ServiceLandingConfig;
   contact: ReactNode;
+  guide?: ReactNode;
   phoneNumber: ReactNode;
   phoneHref?: string;
   whatsappHref?: string;
@@ -163,7 +163,7 @@ export function ServiceLandingView({
             </p>}
           </div> : undefined}
       />
-      {dedicatedPropertyService && !preview && <PropertyGuide key={dedicatedPropertyService.key} service={dedicatedPropertyService.key} review={isSiteReview()} />}
+      {dedicatedPropertyService && !preview && guide}
       {!preview && (dedicatedPropertyService || sofaCleaning) && <Suspense fallback={null}>
         <ServiceProof kind={sofaCleaning?"sofa":"property"} />
       </Suspense>}
