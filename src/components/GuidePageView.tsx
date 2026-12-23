@@ -37,6 +37,36 @@ export function GuidePageView({ page, revisionId, media = {}, promotions = {} }:
       mainEntityOfPage: url, inLanguage: "he-IL", author: { "@type": "Organization", name: businessConfig.name },
       publisher: { "@id": businessEntityId } }} /> : null}
     <PageBlocksView page={page} revisionId={revisionId} media={media} promotions={promotions} preview={isAcPriceAlignmentPreview()} />
+    {topic === "property" && <section className="section-container my-8">
+      <div className="theme-card rounded-2xl border p-6">
+        {page.canonical === "/before-moving-in-cleaning" ? <>
+          <h2 className="text-2xl font-bold">דף עבודה לקבלת מפתח ולתיאום הניקיון</h2>
+          <p className="mt-3">עברו מחדר לחדר עם הטלפון. בכל חדר רשמו מה נמסר, מה צריך תיקון ומה תרצו לכלול בניקיון. את הרשימה אפשר להעביר גם למנהל הנכס.</p>
+          <ol className="my-4 list-decimal space-y-3 pr-6">
+            <li>צלמו את החדר כולו ואז את הנקודה שדורשת תשומת לב. תנו לשתי התמונות את אותו שם חדר.</li>
+            <li>ליד כל תיקון ציינו מי אחראי ומתי יסיים. השאירו זמן בין קידוח אחרון לניקיון ובין שטיפה להובלה.</li>
+            <li>כתבו כמה ארונות יתרוקנו, אילו מכשירים נשארים ולאילו חלונות יש גישה מתוך הדירה.</li>
+            <li>לפני פריקת הארגזים בדקו את פנים המגירות, את הסף ביציאה למרפסת ואת הפינות שבהן יעמדו רהיטים.</li>
+          </ol>
+          <p>לדוגמה, ליד חלון בחדר שינה אפשר לכתוב ״המתקין מסיר כיסוי ביום שני, לאחר מכן נדרש ניקוי מסילה לפני הגעת הארון״.</p>
+          <div className="mt-5 flex flex-wrap gap-5 font-bold underline">
+            <Link href="/contractor-apartment-cleaning#property-pricing">מחשבון לדירה חדשה מקבלן</Link>
+            <Link href="/before-occupancy-cleaning#property-pricing">מחיר ניקיון בין דיירים</Link>
+            <Link href="/contractor-apartment-cleaning/petah-tikva">תכנון מסירה בפתח תקווה</Link>
+          </div>
+        </> : <>
+          <h2 className="text-2xl font-bold">איך משווים הצעות לניקיון חלונות אחרי שיפוץ?</h2>
+          <p className="mt-3">במקום לציין רק מספר חדרים, הכינו שורה לכל פתח. רשמו מספר כנפיים, האם יש רשת ותריס, באילו צדדים אפשר לעבוד בבטחה ומה נשאר על הזכוכית ובמסילה.</p>
+          <p className="mt-3">בחלון אחד עשוי להספיק איסוף אבק. באחר נשארו שאריות צבע על הפרופיל או חומר בנייה צמוד לאיטום. צלמו את שני המצבים בנפרד ובקשו לציין מה כלול במחיר ומה תלוי בבדיקה במקום.</p>
+          <p className="mt-3">בסיום עברו על המסילה כשהיא יבשה, בדקו את הפינות ואת שולי הזכוכית באור צד, וסמנו בנפרד פגם שנשאר לבדיקת המתקין.</p>
+          <div className="mt-5 flex flex-wrap gap-5 font-bold underline">
+            <Link href="/after-renovation-cleaning#property-pricing">חישוב מחיר אחרי שיפוץ</Link>
+            <Link href="/guides/floor-residue">בדיקת שאריות צבע ורובה</Link>
+            <Link href="/post-renovation-cleaning/herzliya">מסגרות וזכוכית אחרי שיפוץ בהרצליה</Link>
+          </div>
+        </>}
+      </div>
+    </section>}
     {topic === "ac" && <PublishedAcCityLinks />}
     {index && <div className="section-container mb-6"><MoreReading/></div>}
     <nav aria-label={index ? "רשימת המדריכים" : "מדריכים נוספים"} className="section-container pb-12">

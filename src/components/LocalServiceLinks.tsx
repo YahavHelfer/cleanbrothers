@@ -42,10 +42,14 @@ export function ServiceResources({path}:{path:string}) {
  const note=property?notes[property.id]:topic==="mini"?["האם הדגם קובע את מחיר הניקוי?","שם היצרן לבדו אינו מספיק. אם יש לכם דגם של אלקטרה, תדיראן או יצרן אחר, צרפו אותו ואת צילום פתח השירות. נבדוק התאמה לפי מבנה המערכת והגישה למאייד."] : null;
  return <section className="section-container py-8">
    {note&&<><h2 className="text-2xl font-black">{note[0]}</h2><p className="mt-2 max-w-3xl leading-8">{note[1]}</p></>}
-   <h2 className="mt-5 text-xl font-black">מידע לתיאום {services[topic].name} לפי עיר</h2>
-   <nav aria-label="מדריכי שירות לפי עיר" className="my-3 flex flex-wrap gap-3">{localPages.filter(p=>p.topic===topic).map(p=>
-     <Link href={p.path} key={p.path} className="theme-card rounded-full border px-4 py-2 font-bold hover:underline">{p.city}</Link>)}</nav>
-   {property&&<div className="my-4 flex flex-wrap gap-4">{apartmentCities.filter(p=>p.service.href===path).map(p=><Link className={linkStyle} key={p.path} href={p.path}>{p.title}</Link>)}</div>}
+   <h2 className="mt-5 text-xl font-black">{property?.label ?? services[topic].name} לפי עיר</h2>
+   <nav aria-label="מדריכי שירות לפי עיר" className="my-3 flex flex-wrap gap-3">
+     {[
+       ...localPages.filter(p=>p.topic===topic && (!property || property.id==="after_renovation")),
+       ...apartmentCities.filter(p=>p.service.href===path)
+     ].map(p=><Link href={p.path} key={p.path} className="theme-card rounded-full border px-4 py-2 font-bold hover:underline">{property ? property.label+" ב"+p.city : p.city}</Link>)}
+   </nav>
+   {property && <Link className={linkStyle} href={property.id==="after_renovation"?"/after-renovation-cleaning-checklist":"/before-moving-in-cleaning"}>{property.id==="after_renovation"?"רשימת הכנה לסיום השיפוץ":"מה לבדוק בין קבלת המפתח לכניסה לדירה"}</Link>}
    <MoreReading topic={topic}/>
  </section>
 }
