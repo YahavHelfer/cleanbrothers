@@ -1,3 +1,4 @@
+import { apartmentCities } from "@/content/apartment-cities";
 import Link from "next/link";
 import { localPages, reading, services, type Topic } from "@/content/local-services";
 import { propertyCleaningServices } from "@/content/property-cleaning-services";
@@ -7,11 +8,13 @@ export const linkStyle="font-bold text-turquoise-dark underline underline-offset
 export function NearbyServices({slug,current}:{slug:string;current:string}) {
   const pages=localPages.filter(p=>p.slug===slug && p.path!==current);
   const wall="/air-conditioner-cleaning/"+slug;
-  if (!pages.length && current===wall) return null;
+  const extras=apartmentCities.filter(p=>p.slug===slug&&p.path!==current);
+  if (!extras.length && !pages.length && current===wall) return null;
   return <nav aria-label="שירותים נוספים בעיר" className="mt-8 rounded-2xl border theme-card p-5">
     <h2 className="text-xl font-black">שירותים נוספים בעיר</h2>
     <div className="mt-3 flex flex-wrap gap-5">
       {current!==wall && <Link className={linkStyle} href={wall}>ניקוי מזגנים עיליים</Link>}
+      {extras.map(p=><Link key={p.path} className={linkStyle} href={p.path}>{p.title}</Link>)}
       {pages.map(p=><Link className={linkStyle} key={p.path} href={p.path}>{services[p.topic].name}</Link>)}
     </div>
   </nav>;
@@ -42,6 +45,7 @@ export function ServiceResources({path}:{path:string}) {
    <h2 className="mt-5 text-xl font-black">מידע לתיאום {services[topic].name} לפי עיר</h2>
    <nav aria-label="מדריכי שירות לפי עיר" className="my-3 flex flex-wrap gap-3">{localPages.filter(p=>p.topic===topic).map(p=>
      <Link href={p.path} key={p.path} className="theme-card rounded-full border px-4 py-2 font-bold hover:underline">{p.city}</Link>)}</nav>
+   {property&&<div className="my-4 flex flex-wrap gap-4">{apartmentCities.filter(p=>p.service.href===path).map(p=><Link className={linkStyle} key={p.path} href={p.path}>{p.title}</Link>)}</div>}
    <MoreReading topic={topic}/>
  </section>
 }

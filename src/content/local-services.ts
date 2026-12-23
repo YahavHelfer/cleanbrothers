@@ -1,3 +1,4 @@
+import { apartmentCities } from "./apartment-cities";
 import { getLocalAcCity, isPublishedLocalAcCity } from "./local-ac-pilot";
 import { sofaServiceAreas, miniCentralServiceAreas, publicServiceAreas } from "../config/service-areas";
 
@@ -309,4 +310,4 @@ export const reading = articles.map(([topic,slug,title,intro,...copy])=>({
   topic,slug,title,intro,path:"/guides/"+slug,
   sections:copy.flatMap((heading,i)=>i%2===0?[{heading,body:copy[i+1]}]:[]),
 }));
-export const seoPaths = [...localPages,...reading].map(p=>p.path);
+export const seoPaths = [...localPages,...reading,...apartmentCities].map(p=>p.path);

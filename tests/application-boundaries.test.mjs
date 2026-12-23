@@ -49,7 +49,7 @@ function sourceDependencies(filename, visited = new Set()) {
 test("public and local review routes are in the site group without URL collisions", () => {
   const pages = filesIn(resolve(appDirectory, "(site)"))
     .filter((file) => file.endsWith("/page.tsx"));
-  const siteRoutes = [...publicRoutes, "/[slug]", "/air-conditioner-cleaning/[city]", "/sofa-cleaning/[city]", "/mini-central-air-conditioner-cleaning/[city]", "/post-renovation-cleaning/[city]", "/guides/[topic]"];
+  const siteRoutes = [...publicRoutes, "/[slug]", "/air-conditioner-cleaning/[city]", "/sofa-cleaning/[city]", "/mini-central-air-conditioner-cleaning/[city]", "/post-renovation-cleaning/[city]", "/guides/[topic]", "/before-occupancy-cleaning/[city]", "/contractor-apartment-cleaning/[city]"];
   assert.deepEqual(pages.map(routeFor).sort(), siteRoutes.sort());
   const allPages = filesIn(appDirectory).filter((file) => file.endsWith("/page.tsx"));
   const allRoutes = allPages.map(routeFor);
@@ -169,12 +169,17 @@ test("local landing pages use approved areas, distinct copy and self canonicals"
   const load=createSourceLoader();
   const {localPages,reading,seoPaths}=load("src/content/local-services.ts");
   const {businessConfig}=load("src/config/business.ts");
-  assert.equal(new Set(seoPaths).size,27);
+  const {apartmentCities}=load("src/content/apartment-cities.ts");
+  assert.equal(apartmentCities.length,6);
+  assert.equal(new Set(seoPaths).size,33);
+  for (const field of ["intro","focus","details","steps","answer"]) {
+    assert.equal(new Set(apartmentCities.map(p=>p[field])).size,6);
+  }
   assert.equal(localPages.filter(p=>p.topic==="property").length,12);
   for(const key of ["focus","intro","body","question","answer"]) {
     assert.equal(new Set(localPages.map(p=>p[key])).size,localPages.length);
   }
-  for(const p of [...localPages,...reading]){
+  for(const p of [...localPages,...reading,...apartmentCities]){
     const base=p.path.split("/")[1], param=base==="guides"?"topic":"city";
     const route=load("src/app/(site)/"+base+"/["+param+"]/page.tsx");
     assert.equal(route.dynamicParams,false);
