@@ -21,7 +21,7 @@ function storage() {
   };
 }
 
-function makeHarness({ city, slug, consent, fields, landing, siteReview = false }) {
+function makeHarness({ city, slug, consent, fields, landing, direct = false, blocked = false, siteReview = false }) {
   const path = landing?.path ?? `/air-conditioner-cleaning/${slug}`;
   const location = new URL(`${origin}${path}?${new URLSearchParams(fields)}`);
   const jar = new Map();
@@ -38,6 +38,7 @@ function makeHarness({ city, slug, consent, fields, landing, siteReview = false 
   };
   const window = {
     location,
+    gtag: blocked ? undefined : (type, name) => reported.push(name),
     sessionStorage: storage(),
     localStorage: storage(),
     addEventListener() {},
@@ -79,7 +80,7 @@ function makeHarness({ city, slug, consent, fields, landing, siteReview = false 
   let formRequest;
   let formStatus;
   const loadBrowser = createSourceLoader({
-    browser: { window, document },
+    browser: { window, document, FormData: class { constructor(target) { return target; } } },
     mocks: {
       "next/navigation": { usePathname: () => location.pathname },
       react: {
@@ -98,14 +99,14 @@ function makeHarness({ city, slug, consent, fields, landing, siteReview = false 
         },
       },
       "@/lib/google-ads": { reportGoogleAdsLeadConversion: () => reported.push("ads") },
-      "@/lib/google-analytics": { trackGoogleAnalyticsEvent: () => reported.push("analytics") },
+      ...(direct ? {} : { "@/lib/google-analytics": { trackGoogleAnalyticsEvent: () => reported.push("analytics") } }),
       "@/lib/meta-pixel": { trackMetaPixelEvent: () => reported.push("meta") },
     },
     async fetchImpl(url, init) {
       if (url === "/api/contact-stages") return new Response(null, { status: 204 });
       assert.equal(url, "/api/contact-lead");
       formRequest = JSON.parse(init.body);
-      const response = await handler(Object.assign(new Request(origin + url, init), { cookies: { get: name => name === "cb_analytics_consent" ? { value: consent } : undefined } }));
+      const response = await handler(Object.assign(new Request(origin + url, { ...init, headers: { ...init.headers, origin } }), { nextUrl: new URL(origin + url), cookies: { get: name => name === "cb_analytics_consent" ? { value: consent } : undefined } }));
       formStatus = response.status;
       return response;
     },
@@ -130,6 +131,16 @@ function makeHarness({ city, slug, consent, fields, landing, siteReview = false 
   }
 
   return {
+    async sendBrief() {
+      const component = loadBrowser("src/components/PropertyDirect.tsx").default;
+      let saves = 0;
+      const view = component({service:"before_occupancy", code:"0003110!21010", onSaved:()=>saves++});
+      const submit = elementTree(view).find(n => n.type === "form").props.onSubmit;
+      const currentTarget = new Map([["full_name","Synthetic QA"],["phone","0500000000"],["city",city]]);
+      const event = {currentTarget, preventDefault() {}};
+      await Promise.all([submit(event),submit(event)]);
+      return {formStatus, formRequest, delivered, reported, saves};
+    },
     capture() { loadBrowser("src/components/MarketingAttributionTracker.tsx").MarketingAttributionTracker(); },
     attribution: () => plain(loadBrowser("src/lib/marketing-attribution.ts").getStoredMarketingAttribution()),
     submit,
@@ -213,4 +224,24 @@ for (const landing of apartmentCities) {
       }
     });
   }
+}
+
+for (const [consent, blocked, expected] of [
+  ["accepted",false,1], ["analytics",false,1], ["rejected",false,0],
+  ["unknown",false,0], ["marketing",false,0], ["accepted",true,0],
+]) {
+  test(`occupancy brief: double click, ${consent}, GA blocked=${blocked}`, async () => {
+    const path = "/before-occupancy-cleaning";
+    const fields = {google_ads_campaign_id:"24316104947"};
+    const h = makeHarness({landing:{path},city:"פתח תקווה",consent,blocked,fields,direct:true});
+    h.capture();
+    const {formStatus,formRequest,delivered,reported,saves} = await h.sendBrief();
+    assert.equal(formStatus,200);
+    assert.equal(delivered.length,1);
+    assert.equal(delivered[0].referenceId,formRequest.submissionId);
+    assert.equal(saves,1);
+    assert.equal(reported.filter(x=>x==="generate_lead").length,expected);
+    if (consent==="accepted") assert.deepEqual(delivered[0].marketingAttribution,{...fields,landing_page:path});
+    else assert.ok(!delivered[0].marketingAttribution);
+  });
 }

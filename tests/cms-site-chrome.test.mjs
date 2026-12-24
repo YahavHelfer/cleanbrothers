@@ -142,7 +142,7 @@ test("explicit local source resolves only three published snapshots and keeps th
   assert.ok(calls.every(([name])=>name==="cms_read_public_site"));
   assert.deepEqual(plain(chrome.revisions),revisions);
   assert.deepEqual(plain(chrome.navLinks),plain(load("src/data/site.ts").navLinks));
-  assert.deepEqual(plain(chrome.settings),settings);
+  assert.deepEqual(plain(chrome.settings), { ...settings, serviceAreas: ["ראש העין", "פתח תקווה", "תל אביב-יפו", "רמת גן", "גבעתיים", "בני ברק", "קריית אונו", "אור יהודה", "יהוד-מונוסון", "סביון", "מגשימים", "שוהם", "דרום השרון", "הוד השרון", "כפר סבא", "רעננה", "הרצליה", "רמת השרון", "כוכב יאיר–צור יגאל", "בת ים", "חולון", "ראשון לציון", "נס ציונה", "רחובות", "באר יעקב", "מודיעין-מכבים-רעות", "נחלים", "נתניה", "אבן יהודה", "קדימה-צורן", "תל מונד", "חוף השרון", "כפר יונה", "גן רווה", "יבנה"] });
 });
 
 test("Preview rollout reads only allowlisted published documents and leaves others static", async () => {

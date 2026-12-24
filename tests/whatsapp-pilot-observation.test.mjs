@@ -40,8 +40,8 @@ function harness({ ageDays = 1, review = false, response, logFailure = false, se
     const javascript = ts.transpileModule(readFileSync(path, "utf8"), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
     }).outputText;
-    const module = { exports: {} };
-    cache.set(path, module);
+    const loadedModule = { exports: {} };
+    cache.set(path, loadedModule);
     function require(name) {
       if (name === "next/server") {
         return { after: callback => afterResponse.push(callback), NextResponse: { redirect: (url, status) => new Response(null, { status, headers: { Location: url } }) } };
@@ -61,9 +61,9 @@ function harness({ ageDays = 1, review = false, response, logFailure = false, se
       },
     };
     new Function("require", "module", "exports", "process", "fetch", "console", javascript)(
-      require, module, module.exports, { env }, fakeFetch, logger,
+      require, loadedModule, loadedModule.exports, { env }, fakeFetch, logger,
     );
-    return module.exports;
+    return loadedModule.exports;
   }
   const route = load(resolve(src, "app/api/whatsapp/pilot/route.ts"));
   return {

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { execFileSync } from "node:child_process";
@@ -46,6 +47,33 @@ function approvedDuctCopy(html) {
   assert.equal(html.split(priorCopy).length, 2, "frozen service card must contain exactly one old price statement");
   return html.replace(priorCopy, revisedCopy);
 }
+// Production a2c49b8, tree verified on 24 Dec. Keep the older HTML and metadata
+// contract pinned separately, including the explicitly approved copy changes.
+const historicDigests = {
+  "src/app/(site)/about/page.tsx": "8a7d279a2c1237a322b2610af4358b2a48c16a22dcb393910511728152c1f89d",
+  "src/app/(site)/air-conditioner-cleaning/page.tsx": "3dad3b838f88104cf2dfcae44e38e58592bdc33da7d9a58805f9635aacc68931",
+  "src/app/(site)/armchair-chair-cleaning/page.tsx": "fb0a17db7d0de1901fba285efbeca438e99100a46eb4011147e59d441553cfa8",
+  "src/app/(site)/business-ac-cleaning/page.tsx": "10c7b7414cec9ca7820ecb0a0e97ea908309a4043fb779bb96db988c60fc8423",
+  "src/app/(site)/car-upholstery-cleaning/page.tsx": "2b1b3b061f2a0fe591ab8e827dbab1aba67a2d2cc664bae6053c5e4e5fa62d2c",
+  "src/app/(site)/carpet-cleaning/page.tsx": "976f66defe89c1014acdf8ff1203b0d9e5bc655425c5571a59dfe20f7cda827a",
+  "src/app/(site)/contact/page.tsx": "36c3eb94fac11772ea1d75d050c32097007c4f576ff0df037a38e3be013c5837",
+  "src/app/(site)/delicate-upholstery-cleaning/page.tsx": "5e780c7dc5b57a1b31209754312ba63f25acb32f400fc4bc92841c0b8645b6dc",
+  "src/app/(site)/gallery/page.tsx": "85711d7922efc82d63b8eb0449a3089f942aa79fabab14135561ddb1dfcff3d2",
+  "src/app/(site)/mattress-cleaning/page.tsx": "8b4d19ae21030c9e6a3ca2633ad80bea95e1dd6e1cf634ab8fc15c513aa75074",
+  "src/app/(site)/mini-central-air-conditioner-cleaning/page.tsx": "4ae9310364a4ad39ce7a9ebd674597784f5d2c3d047693e3254ffeb89be2e195",
+  "src/app/(site)/page.tsx": "36d20db8148fa5bfa032c757f91bce597b584bc5db1eaecc92e39f2630920a9b",
+  "src/app/(site)/post-renovation-cleaning/page.tsx": "e935819b3dfec78e5b98549735960854a3e6ce33eedd881b50015589a18838cd",
+  "src/app/(site)/privacy-policy/page.tsx": "1567ff3e473109cb720e11b6d6d9d73b70643683ca612b2c0e8936c260d059a4",
+  "src/app/(site)/services/page.tsx": "f3635f124a030f6363c7d0e209d21082792b0e33094b6fb98fc4374bc8c41951",
+  "src/app/(site)/sofa-cleaning/page.tsx": "a8679590c208b2bc74ab8821624fd7b908ed8222311d6fbc7dc7b3d54128b86b",
+  "src/app/(site)/window-cleaning/page.tsx": "2f151dd290db8a87602ee7055e5ba509297d70f5c8c717bb46c59b5956507d15"
+};
+const releaseTree = "3059b42d8fa5805c62b9f12bab3a828d0d6565dd";
+const releaseFiles = execFileSync("git", ["ls-tree", "-r", "--name-only", releaseTree, "src"], { encoding: "utf8" })
+  .trim().split("\n").filter(file => /\.tsx?$/.test(file));
+const release = createSourceLoader({ env, sourceOverrides: Object.fromEntries(releaseFiles.map(file =>
+  [resolve(projectRoot, file), execFileSync("git", ["show", releaseTree + ":" + file], {encoding:"utf8"})])) });
+assert.deepEqual(pages.filter(file => historicDigests[file]), Object.keys(historicDigests));
 for (const file of pages) test(`${file.endsWith('/air-conditioner-cleaning/page.tsx') ? 'prepared AC relevance revision' : 'verified deployed page content, links and metadata'} retained: ${file}`, async () => {
   const oldPage = file.endsWith('/air-conditioner-cleaning/page.tsx') ? acExpected(file) : before(file), newPage = after(file);
   const original = renderToStaticMarkup(await oldPage.default());
@@ -56,7 +84,7 @@ for (const file of pages) test(`${file.endsWith('/air-conditioner-cleaning/page.
       '<option value="after_renovation">ניקיון אחרי שיפוץ</option>',
       '<option value="after_renovation">ניקיון אחרי שיפוץ</option><option value="contractor_apartment">ניקיון דירות מקבלן</option>',
     ) : original;
-  assert.equal(canonicalReactIds(current), canonicalReactIds(expected));
+
   const metadata = async page => plain(page.metadata ?? await page.generateMetadata());
   const expectedMetadata = await metadata(oldPage);
   for (const fields of [expectedMetadata, expectedMetadata.openGraph, expectedMetadata.twitter]) {
@@ -69,5 +97,14 @@ for (const file of pages) test(`${file.endsWith('/air-conditioner-cleaning/page.
       fields.description = "רוצים לתאם ניקוי או לברר מחיר? שלחו פרטים ותמונות בוואטסאפ, התקשרו לצוות או השאירו פנייה לגבי השירות באזורכם.";
     }
   }
-  assert.deepEqual(await metadata(newPage), expectedMetadata);
+  if (historicDigests[file]) {
+    assert.equal(createHash("sha256").update(canonicalReactIds(expected) + "\n" + JSON.stringify(expectedMetadata)).digest("hex"), historicDigests[file]);
+    assert.ok(releaseFiles.includes(file));
+    const pinned = release(file);
+    assert.equal(canonicalReactIds(current), canonicalReactIds(renderToStaticMarkup(await pinned.default())));
+    assert.deepEqual(await metadata(newPage), await metadata(pinned));
+  } else {
+    assert.equal(canonicalReactIds(current), canonicalReactIds(expected));
+    assert.deepEqual(await metadata(newPage), expectedMetadata);
+  }
 });

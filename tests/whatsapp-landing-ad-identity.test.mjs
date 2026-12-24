@@ -74,7 +74,8 @@ test("property cleaning uses an independent window and exact service, campaign a
   const service = "contractor-apartment-cleaning";
   const creative = "833450334937";
   const attribution = tagged(service, campaign, creative);
-  const { WHATSAPP_PROPERTY_CLEANING_PILOT_START_AT: _, ...otherWindows } = env;
+  const otherWindows = { ...env };
+  delete otherWindows.WHATSAPP_PROPERTY_CLEANING_PILOT_START_AT;
   assert.equal(isWhatsAppPilotWindowOpen(otherWindows, now, service, creative), false);
   assert.equal(isWhatsAppPilotWindowOpen(env, now + 14 * 86400000, service, creative), false);
   assert.equal(isWhatsAppPilotWindowOpen(env, now, "after-renovation-cleaning", creative), false);

@@ -49,7 +49,9 @@ test("homepage baseline adds one hidden reviews block without changing public HT
   assert.ok(html.includes(page.h1));
   const hero = html.match(/<section class="premium-hero\b[^>]*>[\s\S]*?<\/section>/)?.[0];
   assert.ok(hero);
-  assert.match(hero, /\/images\/mascots\/cleanbrothers-mascots\.png/);
+  assert.match(hero, /<video aria-hidden="true" muted="" loop="" playsInline="" preload="none"><\/video>/);
+  assert.match(hero, /<button type="button" aria-label="הפעלת סרטון הרקע">/);
+  assert.doesNotMatch(hero, /cleanbrothers-mascots/);
   assert.doesNotMatch(hero, /hero-sofa-cleaning|hero-service-photo/);
   assert.ok(html.includes("https://wa.me/972559577731?text="));
   assert.ok(html.includes("tel:"));

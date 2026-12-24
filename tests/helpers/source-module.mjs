@@ -56,7 +56,7 @@ export function createSourceLoader({ nodeEnv = "test", env = {}, mocks = {}, fet
       URL, URLSearchParams, crypto: webcrypto,
       window: browser.window,
       document: browser.document,
-      Request, Response, FormData, Headers, Uint8Array,
+      Request, Response, File, FormData: browser.FormData ?? FormData, Headers, Uint8Array,
       AbortSignal,
       fetch: fetchImpl, // Explicit test transport; never enable network by default.
     }, { filename: absolute });

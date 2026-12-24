@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import styles from "./booking.module.css";
 import { preparePhoto } from "./prepare-photo";
 type ArrivalSlot = { id: string; start: string; end: string };
@@ -46,13 +46,13 @@ function bookingRequestId() {
   ].join("-");
 }
 function PhotoPreview({file}:{file:File}) {
-  const [url,setUrl] = useState("");
+  const image = useRef<HTMLImageElement>(null);
   useEffect(()=>{
     const src = URL.createObjectURL(file);
-    setUrl(src);
+    if (image.current) image.current.src = src;
     return ()=>URL.revokeObjectURL(src);
   },[file]);
-  return url ? <img src={url} alt={"תצוגה מקדימה של "+file.name} width={84} height={64} className="h-16 w-20 rounded-lg object-cover" /> : null;
+  return <img ref={image} alt={"תצוגה מקדימה של "+file.name} width={84} height={64} className="h-16 w-20 rounded-lg object-cover" />;
 }
 const weekdays = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
 const israelDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jerusalem", dateStyle: "short" });
@@ -169,6 +169,10 @@ function ArrivalCalendar({ slots, slot, onChange }: { slots: ArrivalSlot[]; slot
   );
 }
 
+// Read only the initial receipt fragment, including on hydration.
+const subscribeOnce = () => () => {};
+const receiptHash = /^#request=([a-f0-9-]{36})\.([a-f0-9]{64})$/;
+function getInitialReceipt() { return receiptHash.test(location.hash); }
 export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; acOnly?: boolean }) {
   const [ac, setAc] = useState(sofa ? 0 : 1),
     [seats, setSeats] = useState(sofa ? 3 : 0),
@@ -181,7 +185,9 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
     [revision, refresh] = useState(0);
   const [cities, setCities] = useState<string[]>([]);
   const [receipt, setReceipt] = useState<Receipt | null>(null),
-    [sent, setSent] = useState(false);
+    [submitted, setSent] = useState(false);
+  const restoring = useSyncExternalStore(subscribeOnce, getInitialReceipt, () => false);
+  const sent = submitted || restoring;
   const [step,setStep] = useState(1);
   const [conditions,setConditions] = useState<string[]>([]);
   const [photos,setPhotos] = useState<File[]>([]);
@@ -212,11 +218,16 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
   const keys = useRef({ key: "", secret: "" });
   const optionsQuery = new URLSearchParams({ ac: String(ac), seats: String(seats), city }).toString();
   const options = loadedOptions?.query === optionsQuery && loadedOptions.revision === revision ? loadedOptions.data : null;
-  useEffect(() => {
-    const controller = new AbortController();
+  const selection = optionsQuery + ":" + revision;
+  const [lastSelection, setLastSelection] = useState(selection);
+  if (lastSelection !== selection) {
+    setLastSelection(selection);
     setSlot("");
     setOptions(null);
     setAvailabilityError("");
+  }
+  useEffect(() => {
+    const controller = new AbortController();
     let loading = false;
     const url = "/api/booking?" + optionsQuery;
 
@@ -264,16 +275,13 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
       f.set("amount", String(receipt.acTotal + (receipt.sofaTotal ?? 0)));
     const r = await fetch("/api/booking", { method: "POST", body: f });
     if (!r.ok) throw Error();
-    setReceipt(await r.json());
+    return (await r.json()) as Receipt;
   }
   useEffect(() => {
-    const match = /^#request=([a-f0-9-]{36})\.([a-f0-9]{64})$/.exec(
-      location.hash,
-    );
+    const match = receiptHash.exec(location.hash);
     if (!match) return;
     keys.current = { key: match[1], secret: match[2] };
-    setSent(true);
-    readReceipt().catch(() => setError("לא ניתן להציג את הבקשה כרגע."));
+    readReceipt().then(setReceipt).catch(() => setError("לא ניתן להציג את הבקשה כרגע."));
     // Restore a receipt only on initial navigation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -347,7 +355,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
   async function update(accept = false) {
     setBusy(true);
     try {
-      await readReceipt(accept);
+      setReceipt(await readReceipt(accept));
       setError("");
     } catch {
       setError("הבקשה השתנתה או שהחלון פג. רעננו את הסטטוס.");
