@@ -58,7 +58,7 @@ const advice={
 export function LocalServicePage({entry:p}:{entry:Entry}){
  const s=services[p.topic], [title,body,q,a]=advice[p.topic];
  const price=p.topic==="sofa"?"החל מ־"+sofaStartingPrice+" ₪":p.topic==="mini"?miniCentralStartingPrice:
- "לפני אכלוס ומקבלן "+formatPropertyStartingPrice("before_occupancy")+" · אחרי שיפוץ "+formatPropertyStartingPrice("after_renovation");
+ "לפני אכלוס: "+formatPropertyStartingPrice("before_occupancy")+" · מקבלן: "+formatPropertyStartingPrice("contractor_apartment")+" · אחרי שיפוץ: "+formatPropertyStartingPrice("after_renovation");
  const message=p.topic==="property"?"היי, אשמח להצעת מחיר לניקיון דירה ב"+p.city+". מצב הדירה: ___":getWhatsAppMessage(s.path);
  return <article className="mx-auto max-w-5xl px-5 py-8 sm:py-12">
   <JsonLd id="local-service" data={{...buildPageServiceJsonLd({serviceName:p.title,intro:p.intro,path:p.path}),areaServed:{"@type":"City",name:p.city}}}/>
@@ -66,7 +66,7 @@ export function LocalServicePage({entry:p}:{entry:Entry}){
   <header className="rounded-3xl border bg-sky-950 p-6 text-white sm:p-10">
    <p className="text-sm font-bold text-teal-200">Clean Brothers · עסק בבעלות מילואימניקים</p>
    <h1 className="mt-3 text-3xl font-black leading-tight sm:text-5xl">{p.title}</h1>
-   <p className="my-4 text-xl font-bold">{price} כולל מע״מ</p>
+   <p className="my-4 text-xl font-bold">{price}{p.topic==="property"?"":" כולל מע״מ"}</p>
    <p className="max-w-2xl leading-7">{p.intro}</p>
    <div id="local-service-contact" className="mt-5 flex scroll-mt-24 flex-wrap gap-3">
     <a data-whatsapp-location="hero" data-whatsapp-service={p.topic==="property"?undefined:s.path} className="btn-whatsapp" href={buildDirectWhatsAppLink(message)}>הצעת מחיר בוואטסאפ</a>

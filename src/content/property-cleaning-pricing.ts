@@ -1,11 +1,19 @@
 import { propertyCleaningServices } from "./property-cleaning-services.ts";
 
+// Approved market-pricing workbook, 2026-12-25. Public calculator: 2–6 rooms.
 export const propertyCleaningPrices = [
-  { rooms: 2, typicalArea: 55, before: [1190, 1600], after: [1430, 1920] },
-  { rooms: 3, typicalArea: 75, before: [1360, 1840], after: [1600, 2320] },
-  { rooms: 4, typicalArea: 95, before: [1600, 2240], after: [1840, 2720] },
-  { rooms: 5, typicalArea: 115, before: [1920, 2560], after: [2160, 3200] },
-  { rooms: 6, typicalArea: 140, before: [2240, 3040], after: [2560, 3840] },
+  { rooms: 2, typicalArea: 55, before: [1490, 1990], contractor: [1590, 2190], after: [1790, 2390] },
+  { rooms: 3, typicalArea: 75, before: [1690, 2290], contractor: [1890, 2490], after: [2090, 2790] },
+  { rooms: 4, typicalArea: 95, before: [1990, 2790], contractor: [2290, 3090], after: [2490, 3390] },
+  { rooms: 5, typicalArea: 115, before: [2390, 3190], contractor: [2690, 3690], after: [2990, 3990] },
+  { rooms: 6, typicalArea: 140, before: [2890, 3790], contractor: [3190, 4290], after: [3490, 4790] },
+] as const;
+
+// Internal indicative reference only: never display as an automatic quote.
+export const propertyPersonalQuoteReference = [
+  { rooms: 1, before: [1290, 1690], contractor: [1390, 1790], after: [1590, 2090] },
+  { rooms: 7, before: [3390, 4490], contractor: [3790, 4990], after: [4190, 5590] },
+  { rooms: 8, before: [3890, 5190], contractor: [4290, 5790], after: [4890, 6490] },
 ] as const;
 
 export const personalQuote = "הצעת מחיר אישית";
@@ -25,14 +33,13 @@ export function formatPropertyPrice([min, max]: readonly [number, number]) {
   return `${priceFormat.format(min)}–${priceFormat.format(max)}`;
 }
 
-function getPropertyPriceBand(row: PropertyPriceRow, serviceId: PropertyService["id"]) {
-  // A single contractor apartment uses the before-occupancy band.
-  return serviceId === "after_renovation" ? row.after : row.before;
+export function getPropertyPriceBand(row: PropertyPriceRow, serviceId: PropertyService["id"]) {
+  return serviceId === "after_renovation" ? row.after : serviceId === "contractor_apartment" ? row.contractor : row.before;
 }
 
 export function formatPropertyStartingPrice(serviceId: PropertyService["id"]) {
   const [minimum] = getPropertyPriceBand(propertyCleaningPrices[0], serviceId);
-  return `החל מ־${priceFormat.format(minimum)} ₪`;
+  return `דירת 2 חדרים החל מ־${priceFormat.format(minimum)} ₪`;
 }
 
 export function parsePropertyEstimate(value: unknown) {
@@ -67,8 +74,8 @@ export function getPropertyEstimateSummary(estimate: PropertyEstimate) {
   const roomsLabel = rooms === "house" || rooms === "other" ? roomLabels[rooms] : `${rooms} חדרים`;
   const conditionLabel = propertyConditions.find(item => item.id === condition)?.label;
   const range = getPropertyEstimateRange(estimate);
-  const result = range ? `${formatPropertyPrice(range)} ₪ (כולל מע״מ, הערכה ללא התחייבות)` : personalQuote;
-  return `פרטי מחשבון הניקיון: ${service.label}, ${roomsLabel}, ${area} מ״ר, ${conditionLabel}. תוצאה: ${result}. ניקיון פנים הדירה. חלונות, פנים ארונות, פוליש ושטחי חוץ בתמחור נפרד בהסכמה מראש.`;
+  const result = range ? `${formatPropertyPrice(range)} ₪ (מחיר לצרכן, הערכה ללא התחייבות)` : personalQuote;
+  return `פרטי מחשבון הניקיון: ${service.label}, ${roomsLabel}, ${area} מ״ר, ${conditionLabel}. תוצאה: ${result}. ניקיון פנים הדירה; חלונות, מסילות, תריסים נגישים ופנים ארונות ריקים לפי ההיקף המוסכם. חריגים, פוליש ושטחי חוץ בתמחור נפרד.`;
 }
 
 export function getPropertyEstimateWhatsAppMessage(estimate: PropertyEstimate) {

@@ -1,4 +1,4 @@
-import { propertyCleaningPrices, formatPropertyPrice, personalQuote } from "./property-cleaning-pricing.ts";
+import { propertyCleaningPrices, formatPropertyPrice, getPropertyPriceBand, personalQuote } from "./property-cleaning-pricing.ts";
 import { propertyCleaningServices, type PropertyCleaningKey } from "./property-cleaning-services.ts";
 
 export type Answers = Record<string, number>;
@@ -28,12 +28,12 @@ export function briefPrice(service: PropertyCleaningKey, a: Answers) {
   const lower = [1,51,101,131,161,201,1][a.area];
   const upper = [50,100,130,160,200,Infinity,Infinity][a.area];
   if (!lower || lower > row.typicalArea * 1.5 || a.area === 5) return personalQuote;
-  const band = page.id === "after_renovation" ? row.after : row.before;
-  return formatPropertyPrice(band) + " ₪ כולל מע״מ" +
+  const band = getPropertyPriceBand(row, page.id);
+  return formatPropertyPrice(band) + " ₪ (מחיר לצרכן)" +
     (upper > row.typicalArea * 1.5 ? " עד " + Math.floor(row.typicalArea * 1.5) + " מ״ר" : "");
 }
 
-export const scope = "הערכה לניקיון פנים הדירה לפי מספר חדרים. המחיר תלוי בשטח ובמצב הנכס. חלונות, פנים ארונות, פוליש ושטחי חוץ בתמחור נפרד לפי הצורך ובהסכמה מראש.";
+export const scope = "הערכה לניקיון פנים הדירה לפי מספר חדרים. המחיר תלוי בשטח ובמצב הנכס. חלונות, מסילות, תריסים נגישים ופנים ארונות ריקים לפי ההיקף המוסכם. חריגים, פוליש ושטחי חוץ בתמחור נפרד.";
 
 export const packages = ["בסיסי · ניקיון פנים הדירה","יסודי · פנים הדירה וחלונות","פרימיום · פנים הדירה, חלונות ופנים ארונות"];
 export const extras = ["פוליש לרצפה","ניקוי מזגנים","ניקוי ספות","שטיפה בלחץ בשטח החוץ"];

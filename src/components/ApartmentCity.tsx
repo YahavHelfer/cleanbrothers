@@ -42,7 +42,7 @@ export function ApartmentCity({p}:{p:Entry}) {
           <p className="text-sm font-bold text-teal-200">{p.focus}</p>
           <h1 className="my-4 text-3xl font-black leading-tight sm:text-5xl">{p.title}</h1>
           <p className="max-w-2xl leading-8">{p.intro}</p>
-          <p className="my-5 text-xl font-bold">{formatPropertyStartingPrice(s.id)} כולל מע״מ</p>
+          <p className="my-5 text-xl font-bold">{formatPropertyStartingPrice(s.id)}</p>
           <div className="flex flex-wrap gap-3">
             <a className="btn-primary" href="#property-pricing">חישוב מחיר לפי הדירה</a>
             <a className="rounded-full border px-5 py-3 font-bold" href="#contact-form">בקשת הצעה</a>

@@ -15,7 +15,7 @@ export function PropertyCleaningLinks({ preview = false }: { preview?: boolean }
             <p className="mt-2 leading-7 theme-muted">{service.description}</p>
             <p className="mt-2 text-sm font-bold theme-muted">
               {service.id === "contractor_apartment" && "לדירה בודדת "}
-              {formatPropertyStartingPrice(service.id)}, כולל מע״מ
+              {formatPropertyStartingPrice(service.id)}
             </p>
           </li>
         ))}

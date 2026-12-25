@@ -9,20 +9,21 @@ export function PropertyCleaningPricing({ pageService, review }: { pageService: 
         <h2 id="property-pricing-title" className="text-3xl font-black sm:text-4xl">מחירון ניקיון דירות</h2>
         <p className="mt-3 max-w-3xl leading-7 theme-muted">
           {pageService.id === "contractor_apartment" ? "ניקיון לדירה בודדת מקבלן" : pageService.label}{" "}
-          <strong>{formatPropertyStartingPrice(pageService.id)}</strong>, כולל מע״מ.
+          <strong>{formatPropertyStartingPrice(pageService.id)}</strong>.
           {" "}המחירון והמחשבון מציגים הערכה בלבד. להצעה מותאמת שלחו פרטים ותמונות של הנכס.
         </p>
         {pageService.id === "contractor_apartment" && <p className="mt-2 max-w-3xl leading-7 theme-muted">
-          החישוב לדירה בודדת מבוסס על מחירון לפני אכלוס. למספר דירות אפשר לקבל הצעה לפי הפרויקט.
+          החישוב מבוסס על מחירון ייעודי לדירה בודדת מקבלן. למספר דירות אפשר לקבל הצעה לפי הפרויקט.
         </p>}
         <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
           <div className="min-w-0 rounded-2xl border theme-card p-3 sm:p-6">
-            <table className="w-full table-fixed text-center text-xs sm:text-sm">
+            <table className="w-full table-fixed text-center text-[11px] sm:text-sm">
               <caption className="sr-only">טווחי מחיר לניקיון דירות לפי מספר חדרים וסוג הניקיון</caption>
               <thead>
                 <tr className="border-b border-[var(--card-border)]">
                   <th scope="col" className="px-1 py-3">חדרים</th>
                   <th scope="col" className="px-1 py-3">לפני אכלוס</th>
+                  <th scope="col" className="px-1 py-3">מקבלן</th>
                   <th scope="col" className="px-1 py-3">אחרי שיפוץ</th>
                 </tr>
               </thead>
@@ -31,11 +32,13 @@ export function PropertyCleaningPricing({ pageService, review }: { pageService: 
                   <tr key={row.rooms} className="border-b border-[var(--card-border)]">
                     <th scope="row" className="px-1 py-3">{row.rooms}</th>
                     <td className="px-1 py-3 tabular-nums"><bdi dir="ltr">{formatPropertyPrice(row.before)}</bdi></td>
+                    <td className="px-1 py-3 tabular-nums"><bdi dir="ltr">{formatPropertyPrice(row.contractor)}</bdi></td>
                     <td className="px-1 py-3 tabular-nums"><bdi dir="ltr">{formatPropertyPrice(row.after)}</bdi></td>
                   </tr>
                 ))}
                 <tr>
-                  <th scope="row" className="px-1 py-3">בית פרטי ופנטהאוז</th>
+                  <th scope="row" className="px-1 py-3">1, 7+ חדרים / בית פרטי</th>
+                  <td className="px-1 py-3">{personalQuote}</td>
                   <td className="px-1 py-3">{personalQuote}</td>
                   <td className="px-1 py-3">{personalQuote}</td>
                 </tr>
@@ -43,7 +46,7 @@ export function PropertyCleaningPricing({ pageService, review }: { pageService: 
             </table>
             <h3 className="mt-5 border-t border-[var(--card-border)] pt-4 text-lg font-black">מה משפיע על המחיר?</h3>
             <p className="mt-2 text-sm leading-7 theme-muted">
-              שטח ומספר חדרים, כמות האבק ושאריות הצבע או הרובה, נגישות לנכס והיקף העבודה שסוכם. ניקוי חלונות ומסילות, פנים ארונות ופוליש מתומחרים לפי ההיקף והגישה.
+              שטח ומספר חדרים, כמות האבק ושאריות הצבע או הרובה, נגישות לנכס והיקף העבודה שסוכם. חלונות, מסילות, תריסים נגישים ופנים ארונות ריקים לפי ההיקף המוסכם. חריגים, פוליש ושטחי חוץ בתמחור נפרד.
             </p>
           </div>
           <PropertyCleaningCalculator pageService={pageService} review={review} />

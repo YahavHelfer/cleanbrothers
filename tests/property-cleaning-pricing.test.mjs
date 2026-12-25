@@ -7,22 +7,22 @@ import {
 import { createSourceLoader } from "./helpers/source-module.mjs";
 
 test("all published price bands and starting prices match the new price list", () => {
-  assert.deepEqual(propertyCleaningPrices.map(({ rooms, before, after }) => [rooms, before, after]), [
-    [2, [1190, 1600], [1430, 1920]],
-    [3, [1360, 1840], [1600, 2320]],
-    [4, [1600, 2240], [1840, 2720]],
-    [5, [1920, 2560], [2160, 3200]],
-    [6, [2240, 3040], [2560, 3840]],
+  assert.deepEqual(propertyCleaningPrices.map(({ rooms, before, contractor, after }) => [rooms, before, contractor, after]), [
+    [2, [1490, 1990], [1590, 2190], [1790, 2390]],
+    [3, [1690, 2290], [1890, 2490], [2090, 2790]],
+    [4, [1990, 2790], [2290, 3090], [2490, 3390]],
+    [5, [2390, 3190], [2690, 3690], [2990, 3990]],
+    [6, [2890, 3790], [3190, 4290], [3490, 4790]],
   ]);
-  assert.equal(formatPropertyStartingPrice("before_occupancy"), "החל מ־1,190 ₪");
-  assert.equal(formatPropertyStartingPrice("after_renovation"), "החל מ־1,430 ₪");
-  assert.equal(formatPropertyStartingPrice("contractor_apartment"), "החל מ־1,190 ₪");
+  assert.equal(formatPropertyStartingPrice("before_occupancy"), "דירת 2 חדרים החל מ־1,490 ₪");
+  assert.equal(formatPropertyStartingPrice("after_renovation"), "דירת 2 חדרים החל מ־1,790 ₪");
+  assert.equal(formatPropertyStartingPrice("contractor_apartment"), "דירת 2 חדרים החל מ־1,590 ₪");
 });
 
 test("property estimates stay inside the shared price bands and rise with area and condition", () => {
   for (const row of propertyCleaningPrices) {
     for (const [service, band] of [
-      ["before_occupancy", row.before], ["after_renovation", row.after], ["contractor_apartment", row.before],
+      ["before_occupancy", row.before], ["after_renovation", row.after], ["contractor_apartment", row.contractor],
     ]) {
       const prefix = `${service}:${row.rooms}:`;
       const low = getPropertyEstimateRange(parsePropertyEstimate(prefix + Math.round(row.typicalArea * 0.75) + ":light"));
@@ -68,7 +68,7 @@ test("contact API forwards a server-calculated estimate with the existing lead a
   assert.equal(response.status, 200);
   assert.equal((await response.json()).conversionTransactionId, submissionId);
   assert.match(calls[0].message, /^נכס פנוי\nפרטי מחשבון הניקיון: ניקיון אחרי שיפוץ, 4 חדרים, 95 מ״ר/);
-  assert.match(calls[0].message, /2,040–2,590 ₪ \(כולל מע״מ, הערכה ללא התחייבות\)/);
+  assert.match(calls[0].message, /2,690–3,240 ₪ \(מחיר לצרכן, הערכה ללא התחייבות\)/);
   assert.deepEqual(calls[0].marketingAttribution, marketingAttribution);
   assert.equal(calls[0].referenceId, submissionId);
   await send("before_occupancy:4:95:standard", "rejected");
@@ -112,7 +112,7 @@ test("WhatsApp preserves calculator details through the landing-page proof flow 
     }));
     const message = new URL(response.headers.get("Location")).searchParams.get("text");
     assert.match(message, /ניקיון אחרי שיפוץ[\s\S]+95 מ״ר/);
-    assert.match(message, /2,090–2,640 ₪ \(כולל מע״מ, הערכה ללא התחייבות\)/);
+    assert.match(message, /2,740–3,290 ₪ \(מחיר לצרכן, הערכה ללא התחייבות\)/);
     assert.equal(message.includes("Abcdefghijkl1234567890"), consent === "accepted");
   }
   assert.equal(calls.length, 1);
