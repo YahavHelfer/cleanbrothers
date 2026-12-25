@@ -23,7 +23,7 @@ export function PropertyOptions(){
  return <div className="mt-4 grid gap-3 md:grid-cols-3">{propertyCleaningServices.map(s=>
   <Link key={s.id} href={s.href+"#property-pricing"} className="theme-card rounded-2xl border p-4">
    <strong className={linkStyle}>{s.label}</strong><p className="my-2 leading-7">{s.description}</p>
-   <b>{formatPropertyStartingPrice(s.id)} כולל מע״מ</b>
+   <b>{formatPropertyStartingPrice(s.id)}</b>
   </Link>)}</div>
 }
 export function MoreReading({topic}:{topic?:Topic}){

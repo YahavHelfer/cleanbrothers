@@ -125,7 +125,7 @@ export function ServiceLandingView({
             </nav>}
         badge={quote && !quote.useIntro ? <p>{quote.request}</p> : undefined}
         actions={dedicatedPropertyService && !preview ? <>
-          <a className="service-callback-link" href="#property-pricing">{formatPropertyStartingPrice(dedicatedPropertyService.id)} כולל מע״מ · מחירון לדירה</a>
+          <a className="service-callback-link" href="#property-pricing">{formatPropertyStartingPrice(dedicatedPropertyService.id)} · מחירון לדירה</a>
           <a className="btn-primary justify-center text-center" href="#property-brief">בדיקת מחיר וזמינות</a>
           <a className="service-call-link justify-center" href={phoneHref}><Icon name="phone" className="h-5 w-5"/>שיחה עם הצוות</a>
           <Suspense fallback={null}><ServiceProof kind="property" compact /></Suspense>

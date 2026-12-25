@@ -85,7 +85,7 @@ export const propertyCleaningLandings = Object.fromEntries(propertyCleaningServi
     ...copy[service.key],
     faqs: [...copy[service.key].faqs, {
       question: `כמה עולה ${service.label}?`,
-      answer: `${service.id === "contractor_apartment" ? "ניקיון לדירה בודדת מקבלן" : service.label} ${formatPropertyStartingPrice(service.id)}, כולל מע״מ. המחשבון מציג טווח משוער לפי מספר החדרים, השטח ומצב הנכס. להצעת מחיר מותאמת, שלחו פרטים ותמונות של הנכס.`,
+      answer: `${service.id === "contractor_apartment" ? "ניקיון לדירה בודדת מקבלן" : service.label} ${formatPropertyStartingPrice(service.id)}. המחשבון מציג טווח משוער לפי מספר החדרים, השטח ומצב הנכס. להצעת מחיר מותאמת, שלחו פרטים ותמונות של הנכס.`,
     }],
     path: service.href,
     serviceName: service.label,
