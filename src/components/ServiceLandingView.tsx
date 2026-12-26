@@ -109,9 +109,9 @@ export function ServiceLandingView({
       <ServiceHero
         eyebrow={config.eyebrow}
         summary={dedicatedPropertyService && !preview ? ({
-          before_occupancy:"לפני שהרהיטים מגיעים, מנקים את הדירה ומתאמים מה חשוב לכם ביום המעבר.",
-          after_renovation:"מנקים אבק בנייה ובודקים איך לטפל בשאריות צבע ורובה על כל משטח.",
-          contractor_apartment:"קיבלתם מפתח? נתאם ניקיון של אבק בנייה ושאריות גמר לפני הכנסת הרהיטים."
+          before_occupancy:"צריכים ניקיון דירה לפני מעבר? נגיע עם ציוד לניקוי המטבח וחדרי הרחצה. אפשר לתאם גם ניקוי חלונות ומסילות.",
+          after_renovation:"מנקים אבק בנייה מהרצפה ומהמסילות. שלחו תמונות של כתמי צבע ורובה ונבדוק מה אפשר להסיר בלי לפגוע במשטח.",
+          contractor_apartment:"ניקיון אחרי בנייה בדירה חדשה מקבלן. שלחו את היישוב ומועד המסירה ונבדוק זמינות לפני הכנסת הרהיטים."
         })[dedicatedPropertyService.id] : heroSummary}
         title={miniCentral ? "ניקוי מזגן מיני מרכזי" : config.h1}
         breadcrumbs={<nav aria-label="פירורי לחם" className="mb-5 text-sm font-bold text-white/75">
@@ -128,6 +128,11 @@ export function ServiceLandingView({
           <a className="service-callback-link" href="#property-pricing">{formatPropertyStartingPrice(dedicatedPropertyService.id)} · מחירון לדירה</a>
           <a className="btn-primary justify-center text-center" href="#property-brief">בדיקת מחיר וזמינות</a>
           <a className="service-call-link justify-center" href={phoneHref}><Icon name="phone" className="h-5 w-5"/>שיחה עם הצוות</a>
+          {dedicatedPropertyService.id === "contractor_apartment" && (
+            <NavLink className="service-callback-link" href="/before-occupancy-cleaning">
+              דירה יד שנייה? לניקיון לפני כניסה
+            </NavLink>
+          )}
           <Suspense fallback={null}><ServiceProof kind="property" compact /></Suspense>
         </> : <>
           <a data-whatsapp-location="hero" data-whatsapp-service={whatsappService} href={whatsappHref} aria-disabled={preview || undefined} className="btn-whatsapp inline-flex">
