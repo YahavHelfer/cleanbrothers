@@ -7,6 +7,7 @@ import { buildMetadata } from "@/lib/seo";
 import { buildPageServiceJsonLd } from "@/lib/structured-data";
 import { businessConfig } from "@/config/business";
 import { JsonLd } from "./JsonLd";
+import { ContactForm } from "./ContactForm";
 import { GoogleCallTrackingNumber } from "./GoogleCallTrackingNumber";
 import { buildDirectWhatsAppLink } from "@/lib/whatsapp";
 import { getWhatsAppMessage } from "@/lib/whatsapp-messages";
@@ -58,8 +59,8 @@ const advice={
 export function LocalServicePage({entry:p}:{entry:Entry}){
  const s=services[p.topic], [title,body,q,a]=advice[p.topic];
  const price=p.topic==="sofa"?"החל מ־"+sofaStartingPrice+" ₪":p.topic==="mini"?miniCentralStartingPrice:
- "לפני אכלוס: "+formatPropertyStartingPrice("before_occupancy")+" · מקבלן: "+formatPropertyStartingPrice("contractor_apartment")+" · אחרי שיפוץ: "+formatPropertyStartingPrice("after_renovation");
- const message=p.topic==="property"?"היי, אשמח להצעת מחיר לניקיון דירה ב"+p.city+". מצב הדירה: ___":getWhatsAppMessage(s.path);
+ "ניקיון אחרי שיפוץ · "+formatPropertyStartingPrice("after_renovation");
+ const message=p.topic==="property"?"היי, אשמח להצעת מחיר לניקיון אחרי שיפוץ ב"+p.city+".":getWhatsAppMessage(s.path);
  return <article className="mx-auto max-w-5xl px-5 py-8 sm:py-12">
   <JsonLd id="local-service" data={{...buildPageServiceJsonLd({serviceName:p.title,intro:p.intro,path:p.path}),areaServed:{"@type":"City",name:p.city}}}/>
   <Crumbs name={p.city} path={p.path} parent={"/"+s.path} label={s.name}/>
@@ -67,9 +68,11 @@ export function LocalServicePage({entry:p}:{entry:Entry}){
    <p className="text-sm font-bold text-teal-200">Clean Brothers · עסק בבעלות מילואימניקים</p>
    <h1 className="mt-3 text-3xl font-black leading-tight sm:text-5xl">{p.title}</h1>
    <p className="my-4 text-xl font-bold">{price}{p.topic==="property"?"":" כולל מע״מ"}</p>
+   {p.topic==="property"&&<p className="mb-4 leading-7">מחיר הפתיחה מתייחס לדירה סטנדרטית. ההצעה הסופית תלויה בשטח, במצב הדירה ובהיקף העבודה.</p>}
    <p className="max-w-2xl leading-7">{p.intro}</p>
    <div id="local-service-contact" className="mt-5 flex scroll-mt-24 flex-wrap gap-3">
-    <a data-whatsapp-location="hero" data-whatsapp-service={p.topic==="property"?undefined:s.path} className="btn-whatsapp" href={buildDirectWhatsAppLink(message)}>הצעת מחיר בוואטסאפ</a>
+    <a data-whatsapp-location="hero" data-whatsapp-service={p.topic==="property"?"after-renovation-cleaning":s.path} className="btn-whatsapp" href={buildDirectWhatsAppLink(message)}>הצעת מחיר בוואטסאפ</a>
+    {p.topic==="property"&&<a className="rounded-full border px-5 py-3 font-bold" href="#contact-form">בקשת הצעת מחיר</a>}
     <a className="rounded-full bg-white px-5 py-3 font-bold text-sky-950" href={"tel:"+businessConfig.phoneDisplay}><GoogleCallTrackingNumber/></a>
    </div>
   </header>
@@ -80,6 +83,13 @@ export function LocalServicePage({entry:p}:{entry:Entry}){
   {p.topic==="property"?<PropertyOptions/>:<Link href={p.topic==="sofa"?"/sofa-cleaning-price":"/ac-mini-central-and-ducts"} className={linkStyle}>{p.topic==="sofa"?"מדריך מחיר לניקוי ספה":"מה ההבדל בין ניקוי המערכת לניקוי תעלות?"}</Link>}</section>
   <section className="my-8"><h2 className="text-2xl font-black">שאלות לקראת הביקור ב{p.city}</h2>
   {[[p.question,p.answer],[q,a]].map(([question,answer])=><div className="mt-4" key={question}><h3 className="font-black">{question}</h3><p className="max-w-3xl leading-8">{answer}</p></div>)}</section>
+  {p.topic==="property"&&(
+   <section id="contact-form" className="my-8 scroll-mt-24 rounded-3xl border p-5 md:p-9" aria-labelledby="renovation-quote-title">
+    <h2 id="renovation-quote-title" className="mb-2 text-2xl font-black">הצעה לניקיון אחרי שיפוץ ב{p.city}</h2>
+    <p className="mb-5 leading-7">ציינו מה שופץ, מה שטח הדירה ומתי תרצו שנגיע. אם נשארו כתמי צבע או אבק בנייה בחלונות ובמסילות, ציינו זאת כדי שנוכל להעריך את היקף הניקיון.</p>
+    <ContactForm initialService="after_renovation" propertyEstimateEnabled review={isSiteReview()}/>
+   </section>
+  )}
   <ServicePhoto topic={p.topic}/>
   <NearbyServices slug={p.slug} current={p.path}/>
   <div className="mt-6"><MoreReading topic={p.topic}/><Link href={"/"+s.path} className={linkStyle}>לכל הפרטים על {s.name}</Link></div>
