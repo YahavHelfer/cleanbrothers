@@ -12,6 +12,7 @@ import {
   reportEligibleContactLeadEvents,
   type ContactSubmissionAttempt,
 } from "@/lib/contact-lead-submission";
+import { hasAnalyticsConsent, hasAdStorageConsent } from "@/lib/consent";
 import { trackGoogleAnalyticsEvent } from "@/lib/google-analytics";
 import { reportGoogleAdsLeadConversion } from "@/lib/google-ads";
 import { captureFirstTouchMarketingAttribution, getStoredMarketingAttribution } from "@/lib/marketing-attribution";
@@ -204,6 +205,14 @@ export function ContactForm({ initialService = "", businessAc = false, propertyE
         phone: values.phone,
         alreadyReported,
         reporters: {
+          analyticsConsent: hasAnalyticsConsent,
+          analyticsReady: () => typeof window.gtag === "function",
+          marketingConsent: hasAdStorageConsent,
+          adsReady: () => typeof window.gtag === "function",
+          metaReady: () => typeof window.fbq === "function",
+          observe: (provider, state) => {
+            window.dispatchEvent(new CustomEvent("cb:lead-dispatch", { detail: { provider, state } }));
+          },
           reportGoogleAds: reportGoogleAdsLeadConversion,
           reportGoogleAnalytics: () =>
             trackGoogleAnalyticsEvent("generate_lead"),
