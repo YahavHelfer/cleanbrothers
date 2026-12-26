@@ -7,9 +7,17 @@ export type ContactSubmissionAttempt = {
 
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
 
+type LeadDispatchState = "consent_unavailable" | "waiting" | "unavailable" | "invoked" | "queued" | "failed";
+
 type LeadEventReporters = {
   reportGoogleAds: (transactionId: string, phone: string) => void;
-  reportGoogleAnalytics: () => void;
+  reportGoogleAnalytics: () => boolean | void;
+  analyticsConsent?: () => boolean;
+  analyticsReady?: () => boolean;
+  marketingConsent?: () => boolean;
+  adsReady?: () => boolean;
+  metaReady?: () => boolean;
+  observe?: (provider: "ads" | "ga4" | "meta", state: LeadDispatchState) => void;
   reportMeta: (eventId: string) => void;
   markReported: () => void;
 };
@@ -101,25 +109,60 @@ export function reportEligibleContactLeadEvents({
     return false;
   }
 
-  try {
-    reporters.reportGoogleAds(outcome.conversionTransactionId, phone);
-  } catch {
-    // A provider failure must not turn a persisted CRM lead into a form failure.
+  // The stored guard claims the submission, not delivery by any provider.
+  // A delayed tag must never replay Ads, Meta, or the CRM submission.
+  const transactionId = outcome.conversionTransactionId;
+  function observe(provider: "ads" | "ga4" | "meta", state: LeadDispatchState) {
+    try { reporters.observe?.(provider, state); } catch { /* diagnostics only */ }
   }
   try {
-    reporters.reportGoogleAnalytics();
-  } catch {
-    // Continue attempting the remaining independent providers.
-  }
+    if (reporters.marketingConsent?.() === false) observe("ads", "consent_unavailable");
+    else if (reporters.adsReady?.() === false) observe("ads", "unavailable");
+    else {
+      reporters.reportGoogleAds(transactionId, phone);
+      observe("ads", "invoked");
+    }
+  } catch { observe("ads", "failed"); }
+  dispatchAnalytics(reporters.reportGoogleAnalytics, reporters.analyticsConsent,
+    reporters.analyticsReady, state => observe("ga4", state));
   try {
-    reporters.reportMeta(outcome.eventId);
-  } catch {
-    // The user-facing success state is independent of analytics availability.
-  }
+    if (reporters.marketingConsent?.() === false) observe("meta", "consent_unavailable");
+    else if (reporters.metaReady?.() === false) observe("meta", "unavailable");
+    else {
+      reporters.reportMeta(outcome.eventId);
+      observe("meta", "invoked");
+    }
+  } catch { observe("meta", "failed"); }
   try {
     reporters.markReported();
   } catch {
-    // The in-memory caller guard still prevents duplicates in this component.
+    // The component also protects against duplicates in memory.
   }
   return true;
+}
+
+// No phone, outcome or campaign data in this queue. Never retry an
+// attempted call with ambiguous delivery, or a lead submitted without consent.
+function dispatchAnalytics(
+  send: LeadEventReporters["reportGoogleAnalytics"],
+  consent: LeadEventReporters["analyticsConsent"],
+  ready: LeadEventReporters["analyticsReady"],
+  observe: (state: LeadDispatchState) => void,
+) {
+  const delays = [250, 750, 2000, 5000];
+  const deadline = Date.now() + 10000;
+  function attempt(index: number) {
+    try {
+      if (consent?.() === false) return observe("consent_unavailable");
+      if (Date.now() > deadline) return observe("unavailable");
+      if (ready?.() === false) {
+        if (index >= delays.length) return observe("unavailable");
+        if (index === 0) observe("waiting");
+        setTimeout(() => attempt(index + 1), delays[index]);
+        return;
+      }
+      observe(send() === false ? "failed" : "queued");
+    } catch { observe("failed"); }
+  }
+  attempt(0);
 }
