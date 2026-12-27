@@ -106,7 +106,7 @@ export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
     if (!playing) player.current?.play().catch(()=>setPaused(true));
   }
   const label = failed ? "נסו שוב" : finished ? "ניגון מחדש" : playing ? "השהיה" : "הפעלה";
-  const [tag, x, y] = scene.marker;
+  const time = fraction * 6;
   return <section dir="rtl" id="cleaning-tour" className={css.tour} aria-label="שלבי הניקיון">
     <header><h2>איך מנקים את הדירה?</h2><span>המחשת תהליך הניקיון באמצעות AI</span></header>
     <div className={css.screen} ref={screen} onTouchStart={e=>{touch.current=[e.touches[0].clientX,e.touches[0].clientY];}}
@@ -117,7 +117,9 @@ export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
         onPlaying={()=>{setPlaying(true);if (!viewStart.current){viewStart.current=true;event("cleaning_tour_start");} if(!seenSteps.current.has(clip)){seenSteps.current.add(clip);event("cleaning_tour_step");}}}
         onTimeUpdate={e=>progress(e.currentTarget)}
         onEnded={e=>{progress(e.currentTarget);if(index+1<count) select(index+1);else {setFinished(true);setPlaying(false);}}} />
-      {mounted && !finished && fraction < .68 && <span aria-hidden className={css.tag} style={{left:`${x}%`,top:`${y}%`}}>{tag}</span>}
+      {mounted && !finished && scene.tags.filter(tag => tag.start <= time && time < tag.end).map(tag => (
+        <span key={tag.text} className={css.tag} style={{left: `${tag.x}%`, top: `${tag.y}%`}}>{tag.text}</span>
+      ))}
     </div>
     <progress aria-label="התקדמות בסיור" max={count} value={index+fraction}/>
     <div className={css.copy}><span>שלב {index+1} מתוך {count}</span><h3>{scene.title}</h3><p>{description}</p></div>
