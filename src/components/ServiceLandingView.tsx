@@ -2,6 +2,7 @@ import { ApartmentReveal } from "./ApartmentReveal";
 import { ApartmentComparison } from "./ApartmentComparison";
 import { ServiceProof } from "./ServiceProof";
 import { Suspense } from "react";
+import { TeamCleaningTour } from "./TeamCleaningTour";
 import { CleaningFilm } from "./CleaningFilm";
 import { ServiceResources } from "./LocalServiceLinks";
 import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
@@ -174,7 +175,8 @@ export function ServiceLandingView({
       </Suspense>}
       {sofaCleaning && !preview && <CleaningFilm service="sofa" />}
       {dedicatedPropertyService && !preview && <ApartmentReveal service={dedicatedPropertyService.id} />}
-      {(propertyCleaning || dedicatedPropertyService) && !preview && <CleaningFilm service="walkthrough" />}
+      {dedicatedPropertyService && !preview && <TeamCleaningTour service={dedicatedPropertyService.key} whatsappHref={whatsappHref} whatsappService={whatsappService} />}
+      {propertyCleaning && !dedicatedPropertyService && !preview && <CleaningFilm service="walkthrough" />}
       {dedicatedPropertyService && !preview && (
         <ApartmentComparison />
       )}

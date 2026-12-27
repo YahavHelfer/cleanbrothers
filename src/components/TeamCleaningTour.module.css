@@ -1,0 +1,11 @@
+.tour{max-width:64rem;margin:3rem auto;padding:clamp(1rem,3vw,2rem);color:#10263a;background:#f4f9fa;border-radius:1.5rem;scroll-margin-top:6rem}
+.tour header,.controls,.tour nav,.cta{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+.tour header{justify-content:space-between;margin-bottom:1rem}.tour header span,.copy>span{color:#355768;font-size:.85rem}
+.tour h2,.tour h3{font-weight:800;line-height:1.25}.tour h2{font-size:clamp(1.6rem,4vw,2.4rem)}.tour h3{font-size:1.45rem;margin:.35rem 0}
+.screen{position:relative;aspect-ratio:16/9;background:#132630;border-radius:1rem;overflow:hidden;touch-action:pan-y}
+.screen video{width:100%;height:100%;object-fit:cover;display:block}.tag{position:absolute;transform:translate(-50%,-50%);padding:.2rem .55rem;border-radius:.6rem;color:white;background:#102b40e6;font-size:clamp(.65rem,1.5vw,.9rem);pointer-events:none}
+.tag::before{content:"";display:inline-block;width:.4em;height:.4em;background:#6de2dc;border-radius:50%;margin-inline-end:.4em}
+.tour progress{width:100%;height:5px;display:block;accent-color:#008b89;margin:.65rem 0 1rem}
+.copy{min-height:6rem}.tour nav{margin:.65rem 0}.tour button,.cta a{padding:.5rem .8rem;min-width:44px;min-height:44px;border-radius:.65rem;color:#143649;background:#fff;border:1px solid #b5c9cf;font-weight:700;cursor:pointer}
+.tour button[aria-current],.cta a:first-child{background:#12384b;color:white}.tour button:disabled{opacity:.45;cursor:default}.tour :focus-visible{outline:3px solid #007a7f;outline-offset:2px}.cta{margin-top:.85rem}.cta a{display:inline-flex;align-items:center}
+@media(max-width:550px){.tour{margin:2rem .5rem}.tour nav{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr))}.copy{min-height:7.5rem}}
