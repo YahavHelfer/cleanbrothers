@@ -30,7 +30,6 @@ export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
   const seenSteps = useRef(new Set<string>());
   const watched = useRef(new Set<string>());
   const milestones = useRef(new Set<number>());
-  const lastTime = useRef(0);
   const touch = useRef<[number, number] | null>(null);
   const clip = film.order[index] as Clip;
   const scene = data.clips[clip];
@@ -76,22 +75,29 @@ export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
     if (!el.duration) return;
     const f = Math.min(1, el.currentTime / el.duration);
     setFraction(f);
-    if (visible && foreground && !el.seeking && el.currentTime >= lastTime.current && el.currentTime-lastTime.current < 1.5) {
-      for (let n=Math.floor(lastTime.current / el.duration * 24); n<Math.floor(f*24); n++)
-        watched.current.add(clip + "/" + n);
+    if (visible && foreground && !el.seeking) {
+      const ranges = el.played;
+      for (let n = 0; n < 24; n++) {
+        const midpoint = (n + .5) * el.duration / 24;
+        for (let r = 0; r < ranges.length; r++) {
+          if (ranges.start(r) <= midpoint && midpoint <= ranges.end(r)) {
+            watched.current.add(clip + "/" + n);
+            break;
+          }
+        }
+      }
       for (const pct of [25,50,75,100]) {
         if (!milestones.current.has(pct) && watched.current.size*100 >= pct*count*24) {
           milestones.current.add(pct); event("cleaning_tour_progress", {percent: pct});
         }
       }
     }
-    lastTime.current = el.currentTime;
   }
   function select(next: number, method?: string) {
     if (next < 0 || next >= count) return;
     if (method) event("cleaning_tour_navigate", {method, target_step: next+1});
     if (index === next && player.current) player.current.currentTime = 0;
-    lastTime.current = 0; setFraction(0); setFailed(false); setFinished(false); setIndex(next);
+    setFraction(0); setFailed(false); setFinished(false); setIndex(next);
   }
   function toggle() {
     if (finished) {select(0,"restart");setPaused(false);return;}
