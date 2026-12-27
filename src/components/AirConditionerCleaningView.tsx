@@ -1,6 +1,8 @@
 import { ServiceProof } from "./ServiceProof";
 import { Suspense } from "react";
 import { BeforeAfterCard } from "./BeforeAfterCard";
+import { AcPartsComparison } from "./AcPartsComparison";
+import { TeamCleaningTour } from "./TeamCleaningTour";
 import { CleaningFilm } from "./CleaningFilm";
 import { MoreReading } from "./LocalServiceLinks";
 import { ServiceHero, ServiceIntroduction } from "@/components/ServiceHero";
@@ -144,7 +146,7 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
       />
       {promotion.enabled && (preview ? <aside aria-label="תצוגת המבצע"><AcPromotionContent promotion={promotion} preview /></aside> : popup)}
       {!preview && <Suspense fallback={null}><ServiceProof kind="ac"/></Suspense>}
-      {!preview && <CleaningFilm />}
+      {!preview && <TeamCleaningTour service="air-conditioner-cleaning" whatsappHref={whatsappHref} whatsappService="ניקוי מזגנים" />}
       <ServiceIntroduction text={content.serviceDescription}>
         <ul className="service-intro-trust">{trustItems.map(item => <li key={item}>{item}</li>)}</ul>
         <nav aria-label="מידע על ניקוי מזגנים" className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm font-bold underline underline-offset-4">
@@ -214,7 +216,7 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
           description="גררו את המחוון להשוואה. בצילום הראשון המסגרת במקומה ובשני היא מפורקת, כך שאפשר לראות את הסוללה מקרוב."
           beforeImage="/images/before-after/ac-before.webp" afterImage="/images/before-after/ac-after.webp"/>
       </div>}
-      {!preview && <CleaningFilm service="ac-results" />}
+      {!preview && <><AcPartsComparison /><CleaningFilm service="ac-results" /></>}
       <section className="theme-section-soft py-8 sm:py-12">
         <div className="section-container">
           <div className="grid gap-4 rounded-[1.5rem] border border-turquoise/25 bg-turquoise/[0.07] p-5 sm:rounded-[2rem] sm:p-8 lg:grid-cols-[auto_1fr] lg:items-center">

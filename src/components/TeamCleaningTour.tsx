@@ -8,11 +8,13 @@ import css from "./TeamCleaningTour.module.css";
 
 type Service = keyof typeof data.services;
 type Clip = keyof typeof data.clips;
-const media = (clip: string, mobile: boolean) => `/tour/team/${clip}${mobile ? "-mobile" : ""}.mp4`;
+const folder = (clip: string) => clip.startsWith("ac0") ? "/tour/ac" : "/tour/team";
+const media = (clip: string, mobile: boolean) => `${folder(clip)}/${clip}${mobile ? "-mobile" : ""}.mp4`;
 
 export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
   service: Service; whatsappHref?: string; whatsappService?: string;
 }) {
+  const isAc = service === "air-conditioner-cleaning";
   const film = data.services[service];
   const screen = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLVideoElement>(null);
@@ -71,6 +73,12 @@ export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
     next.preload = "metadata"; next.src = media(film.order[index+1], mobile);
     return () => { next.removeAttribute("src"); next.load(); };
   }, [warm, index, mobile, film]);
+  useEffect(() => {
+    if (isAc && warm) {
+      const poster = new Image();
+      poster.src = `/tour/ac/${film.order[index + 1]}.webp`;
+    }
+  }, [isAc, warm, film, index]);
   function progress(el: HTMLVideoElement) {
     if (!el.duration) return;
     const f = Math.min(1, el.currentTime / el.duration);
@@ -107,12 +115,12 @@ export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
   }
   const label = failed ? "נסו שוב" : finished ? "ניגון מחדש" : playing ? "השהיה" : "הפעלה";
   const time = fraction * 6;
-  return <section dir="rtl" id="cleaning-tour" className={css.tour} aria-label="שלבי הניקיון">
-    <header><h2>איך מנקים את הדירה?</h2><span>המחשת תהליך הניקיון באמצעות AI</span></header>
+  return <section dir="rtl" id="cleaning-tour" className={css.tour} data-ac={isAc || undefined} aria-label="שלבי הניקיון">
+    <header><h2>{isAc ? "איך מנקים מזגן עילי?" : "איך מנקים את הדירה?"}</h2><span>המחשת תהליך הניקיון באמצעות AI</span></header>
     <div className={css.screen} ref={screen} onTouchStart={e=>{touch.current=[e.touches[0].clientX,e.touches[0].clientY];}}
       onTouchEnd={e=>{if (!touch.current) return; const dx=e.changedTouches[0].clientX-touch.current[0],dy=e.changedTouches[0].clientY-touch.current[1]; touch.current=null; if(Math.abs(dx)>50 && Math.abs(dx)>2*Math.abs(dy)) select(index+(dx>0?1:-1),"swipe");}}>
       <video key={clip} ref={player} muted playsInline preload="none" src={url}
-        poster={mounted ? `/tour/team/${clip}.webp` : undefined} aria-label={scene.title}
+        poster={mounted ? `${folder(clip)}/${clip}.webp` : undefined} aria-label={scene.title}
         onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onError={()=>{if(url){setFailed(true);setPlaying(false);}}}
         onPlaying={()=>{setPlaying(true);if (!viewStart.current){viewStart.current=true;event("cleaning_tour_start");} if(!seenSteps.current.has(clip)){seenSteps.current.add(clip);event("cleaning_tour_step");}}}
         onTimeUpdate={e=>progress(e.currentTarget)}
@@ -121,6 +129,7 @@ export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
         <span key={tag.text} className={css.tag} style={{left: `${tag.x}%`, top: `${tag.y}%`}}>{tag.text}</span>
       ))}
     </div>
+    {isAc && index === count - 1 && <img className={css.endLogo} src="/tour/ac/brand.webp" alt="Clean Brothers" width="100" height="60" loading="lazy" />}
     <progress aria-label="התקדמות בסיור" max={count} value={index+fraction}/>
     <div className={css.copy}><span>שלב {index+1} מתוך {count}</span><h3>{scene.title}</h3><p>{description}</p></div>
     <nav aria-label="בחירת שלב">{film.order.map((key,i)=><button type="button" key={key} aria-label={data.clips[key as Clip].title} aria-current={i===index?"step":undefined} onClick={()=>select(i,"chapter")}>{i+1}</button>)}</nav>
