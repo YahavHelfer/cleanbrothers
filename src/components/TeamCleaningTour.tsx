@@ -33,11 +33,15 @@ export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
   const watched = useRef(new Set<string>());
   const milestones = useRef(new Set<number>());
   const touch = useRef<[number, number] | null>(null);
+  const nextAc = useRef<{ key: string; blob: Blob } | null>(null);
+  const [buffered, setBuffered] = useState<{ key: string; url: string } | null>(null);
+  useEffect(() => () => { if (buffered) URL.revokeObjectURL(buffered.url); }, [buffered]);
   const clip = film.order[index] as Clip;
   const scene = data.clips[clip];
   const description = (film.overrides as Record<string,string>)[clip] ?? scene.description;
   const canPlay = visible && foreground && !paused && !finished && !failed;
-  const url = mounted ? media(clip, mobile) : undefined;
+  const source = media(clip, mobile);
+  const url = mounted ? (buffered?.key === source ? buffered.url : source) : undefined;
   const count = film.order.length;
   function event(name: string, extra: Record<string,string | number> = {}) {
     if (!hasAnalyticsConsent() || typeof window.gtag !== "function") return;
@@ -66,13 +70,23 @@ export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
     else el.pause();
     return () => { active = false; };
   }, [canPlay, url]);
-  const warm = canPlay && playing && fraction >= .75 && index + 1 < count;
+  const warm = canPlay && playing && fraction >= (isAc ? .15 : .75) && index + 1 < count;
   useEffect(() => {
     if (!warm || (navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData) return;
+    if (isAc) {
+      const key = media(film.order[index+1], mobile);
+      if (nextAc.current?.key === key) return;
+      const controller = new AbortController();
+      fetch(key, {signal: controller.signal, cache: "force-cache"})
+        .then(response => { if (!response.ok) throw new Error("Media unavailable"); return response.blob(); })
+        .then(blob => { if (!controller.signal.aborted) nextAc.current = {key, blob}; })
+        .catch(() => {});
+      return () => controller.abort();
+    }
     const next = document.createElement("video");
     next.preload = "metadata"; next.src = media(film.order[index+1], mobile);
     return () => { next.removeAttribute("src"); next.load(); };
-  }, [warm, index, mobile, film]);
+  }, [warm, index, mobile, film, isAc]);
   useEffect(() => {
     if (isAc && warm) {
       const poster = new Image();
@@ -103,6 +117,12 @@ export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
   }
   function select(next: number, method?: string) {
     if (next < 0 || next >= count) return;
+    if (isAc && next !== index) {
+      const key = media(film.order[next], mobile);
+      const cached = nextAc.current;
+      setBuffered(cached?.key === key ? {key, url: URL.createObjectURL(cached.blob)} : null);
+      nextAc.current = null;
+    }
     if (method) event("cleaning_tour_navigate", {method, target_step: next+1});
     if (index === next && player.current) player.current.currentTime = 0;
     setFraction(0); setFailed(false); setFinished(false); setIndex(next);
@@ -119,7 +139,7 @@ export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
     <header><h2>{isAc ? "איך מנקים מזגן עילי?" : "איך מנקים את הדירה?"}</h2><span>המחשת תהליך הניקיון באמצעות AI</span></header>
     <div className={css.screen} ref={screen} onTouchStart={e=>{touch.current=[e.touches[0].clientX,e.touches[0].clientY];}}
       onTouchEnd={e=>{if (!touch.current) return; const dx=e.changedTouches[0].clientX-touch.current[0],dy=e.changedTouches[0].clientY-touch.current[1]; touch.current=null; if(Math.abs(dx)>50 && Math.abs(dx)>2*Math.abs(dy)) select(index+(dx>0?1:-1),"swipe");}}>
-      <video key={clip} ref={player} muted playsInline preload="none" src={url}
+      <video data-clip={isAc ? clip : undefined} key={clip} ref={player} muted playsInline preload="none" src={url}
         poster={mounted ? `${folder(clip)}/${clip}.webp` : undefined} aria-label={scene.title}
         onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onError={()=>{if(url){setFailed(true);setPlaying(false);}}}
         onPlaying={()=>{setPlaying(true);if (!viewStart.current){viewStart.current=true;event("cleaning_tour_start");} if(!seenSteps.current.has(clip)){seenSteps.current.add(clip);event("cleaning_tour_step");}}}
