@@ -1,8 +1,1 @@
-{
-  "buildCommand": "node deployment/cms-production-preflight.mjs && npm run build -- --webpack",
-  "git": {
-    "deploymentEnabled": {
-      "review/whatsapp-pilot-aggregate": false
-    }
-  }
-}
+{"buildCommand":"npm install --prefix /tmp/qa --ignore-scripts --no-audit --no-fund @sparticuz/chromium@138.0.2 && node qa-only/build.cjs && node qa-only/local-mobile.cjs && node deployment/cms-production-preflight.mjs && npm run build -- --webpack"}
