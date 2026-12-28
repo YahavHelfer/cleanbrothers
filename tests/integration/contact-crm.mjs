@@ -192,3 +192,22 @@ for (const form of ["brief", "regular"]) {
     checkEvents(h, false, false);
   });
 }
+
+for (const [field, edit, status] of [
+  ["phone", {phone:"0500000001"}, "converted"],
+  ["brief", {code:"0003110!11010"}, "duplicate_contact"],
+]) {
+  test("correcting " + field + " after a lost acknowledgement reaches the CRM on its own ID", async t => {
+    const crm = isolatedCrm(t);
+    const h = await send(crm, "brief", { consent: "accepted", fields: clicks, loseFirstReply: true });
+    await Promise.all([h.retry(edit), h.retry()]);
+    assert.equal(crm.calls.length, 2);
+    const [original, changed] = crm.calls;
+    assert.notEqual(changed.target_submission_id, original.target_submission_id);
+    if (field === "phone") assert.notEqual(changed.target_normalized_phone, original.target_normalized_phone);
+    else assert.notEqual(changed.target_normalized_message, original.target_normalized_message);
+    assert.equal(h.outcomes[1].status, status);
+    assert.equal(crm.automations.length, status === "converted" ? 2 : 1);
+    checkEvents(h, status === "converted", status === "converted");
+  });
+}
