@@ -51,7 +51,7 @@ const serviceJsonLd = {
       <JsonLd id="window-cleaning-service-jsonld" data={serviceJsonLd} />
 
       <ServiceHero title={content.h1} eyebrow={content.copy.heroEyebrow}
-        summary="ניקוי חלונות נגישים בבתים, בחנויות ואחרי שיפוץ. צלמו את החלונות מרחוק וציינו כמה יש, באיזו קומה ומה הגישה אליהם."
+        summary="אנחנו מנקים את הזכוכית, המסגרות והמסילות בחלונות שאפשר להגיע אליהם בבטחה. אם תרצו שננקה גם תריסים ורשתות, נבדוק מראש את מצבם ואת הגישה אליהם."
         breadcrumbs={<nav aria-label="פירורי לחם" className="mb-7 text-sm font-bold text-white/70">
             <ol className="flex flex-wrap items-center gap-2">
               <li><Link href="/" className="hover:text-turquoise focus:ring-2 focus:ring-turquoise">דף הבית</Link></li>

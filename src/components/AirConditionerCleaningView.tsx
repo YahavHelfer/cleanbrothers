@@ -85,7 +85,7 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
 
       <ServiceHero title={content.h1} eyebrow={content.copy.heroEyebrow}
         summary={includedAreas
-          ? `שטיפת מזגן עילי בבית הלקוח כוללת ניקוי של החלקים הנגישים: ${includedAreas}.`
+          ? `אנחנו פותחים את הכיסוי של המזגן העילי ומנקים אבק ולכלוך מהחלקים הנגישים ביחידה שבתוך הבית, ובהם ${includedAreas}.`
           : content.copy.heroDescription}
         breadcrumbs={<nav aria-label="פירורי לחם" className="mb-5 text-sm font-bold text-white/75">
               <ol className="flex flex-wrap gap-2">

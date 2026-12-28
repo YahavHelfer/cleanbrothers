@@ -39,6 +39,14 @@ const trustItems = [
   "בדיקת זמינות לפי היישוב",
 ];
 
+const serviceScopeCopy: Record<string, string> = {
+  "/sofa-cleaning": "אנחנו בודקים את סוג הבד, מטפלים בכתמים ושואבים מהריפוד את הלכלוך שהצטבר.",
+  "/mattress-cleaning": "אנחנו שואבים אבק מפני המזרן ומטפלים בכתמים בחומר שמתאים לבד.",
+  "/carpet-cleaning": "אנחנו שואבים את השטיח ומטפלים בלכלוך ובכתמים לפי סוג הסיבים. בשטיח עדין נבדוק קודם איזו שיטת ניקוי מתאימה לו.",
+  "/armchair-chair-cleaning": "אנחנו מנקים את ריפוד המושב והמשענת בכורסאות, בכיסאות אוכל ובכיסאות משרדיים. לפני הניקוי בודקים את סוג הבד ומתאימים את החומר לכתמים שעליו.",
+  "/delicate-upholstery-cleaning": "בריפוד עדין אנחנו בודקים את הוראות היצרן ומנסים את חומר הניקוי באזור נסתר. לפי תגובת הבד נחליט איך לנקות את הריפוד ולטפל בכתמים.",
+};
+
 const serviceQuoteCopy: Record<string, { summary?: string; useIntro?: boolean; request: string; cta: string }> = {
   "/mattress-cleaning": {
     useIntro: true,
@@ -46,7 +54,7 @@ const serviceQuoteCopy: Record<string, { summary?: string; useIntro?: boolean; r
     cta: "שלחו תמונת מזרן להערכת מחיר",
   },
   "/car-upholstery-cleaning": {
-    summary: "ניקוי מושבי בד ברכב אצלכם, לטיפול בלכלוך, בכתמים ובריחות. נדרשות נקודת מים ונקודת חשמל בקרבת הרכב.",
+    summary: "אנחנו שואבים את מושבי הבד ברכב ומטפלים בלכלוך ובכתמים לפי סוג הריפוד. הניקוי מתבצע אצלכם, ליד נקודת מים ושקע חשמל.",
     request: "שלחו תמונה של המושבים, ציינו את דגם הרכב ואת היישוב ונבדוק מחיר וזמינות.",
     cta: "שלחו תמונת מושבים להערכת מחיר",
   },
@@ -56,12 +64,12 @@ const serviceQuoteCopy: Record<string, { summary?: string; useIntro?: boolean; r
     cta: "שלחו תמונת ספה להערכת מחיר",
   },
   "/mini-central-air-conditioner-cleaning": {
-    summary: `ניקוי המערכת ${miniCentralStartingPrice}, כולל מע״מ ובכפוף לבדיקת גישה ולהיקף העבודה.`,
+    summary: `אנחנו מנקים את המסננים ופתחי האוויר של המזגן המיני־מרכזי, ואת החלקים ביחידה הפנימית שאפשר להגיע אליהם דרך פתח השירות בתקרה. המחיר ${miniCentralStartingPrice} כולל מע״מ. ניקוי תעלות מתומחר בנפרד.`,
     request: "צלמו את פתח השירות בתקרה. לפי התמונה נבדוק אם יש גישה למערכת ומה אפשר לנקות.",
     cta: "שלחו תמונת פתח שירות לבדיקת התאמה",
   },
   "/post-renovation-cleaning": {
-    summary: "ניקיון דירה אחרי שיפוץ או לפני כניסה. ציינו את שטח הדירה, היישוב ומועד הכניסה כדי שנוכל להעריך את העבודה.",
+    summary: "לפני מעבר דירה אנחנו מנקים את הרצפות, הפנלים והמשטחים שסיכמנו איתכם. אחרי שיפוץ אנחנו מנקים גם אבק בנייה ובודקים אילו שאריות צבע או רובה אפשר להסיר בלי לפגוע במשטח.",
     request: "צרפו תמונות של החדרים והמשטחים שדורשים טיפול וציינו אם הדירה ריקה.",
     cta: "שלחו תמונות של הדירה להצעת מחיר",
   },
@@ -96,7 +104,8 @@ export function ServiceLandingView({
     request: `כתבו לנו את היישוב ואת פרטי הנכס. כדאי לציין ${dedicatedPropertyService.quotePrompt}.`,
     cta: "בקשת הצעת מחיר בוואטסאפ",
   } : serviceQuoteCopy[config.path];
-  const heroSummary = quote?.useIntro ? config.intro : quote?.summary;
+  const heroSummary = [serviceScopeCopy[config.path], quote?.useIntro ? config.intro : quote?.summary]
+    .filter(Boolean).join(" ");
   const NavLink = preview ? DisabledLink : Link;
   const serviceImages = getServiceImages(config);
   const primaryImage = getPrimaryServiceImage(config);

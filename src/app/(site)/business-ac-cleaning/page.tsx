@@ -26,7 +26,7 @@ export default function BusinessAcCleaningPage() {
       <section className="rounded-3xl bg-sky-50 px-6 py-12 text-slate-900 md:px-12">
         <p className="mb-4 text-sm font-bold text-sky-800">CleanBrothers לעסקים</p>
         <h1 className="max-w-3xl text-3xl font-extrabold leading-tight md:text-5xl">ניקוי מזגנים לעסקים ומוסדות</h1>
-        <p className="mt-6 max-w-2xl text-lg leading-8">ניקוי מקצועי למזגנים במשרדים, חנויות, מסעדות ומבנים מסחריים. שירות חד-פעמי או תוכנית ניקוי תקופתית המותאמת לצורכי העסק ולמספר היחידות.</p>
+        <p className="mt-6 max-w-2xl text-lg leading-8">אנחנו מנקים מסננים, פתחי אוויר וחלקים פנימיים נגישים במזגנים עיליים ובמערכות מיני־מרכזיות בעסק. אפשר לתאם ביקור חד־פעמי או ניקוי תקופתי לפי מספר המזגנים והיקף השימוש בהם.</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a className="rounded-xl bg-sky-700 px-6 py-4 font-bold text-white hover:bg-sky-800" data-whatsapp-service="business-ac-cleaning" data-whatsapp-location="hero" href={whatsapp} target="_blank" rel="noopener noreferrer">קבלת הצעת מחיר בוואטסאפ</a>
           <a className="rounded-xl border border-sky-700 px-6 py-4 font-bold text-sky-900" href={`tel:${businessConfig.phoneDisplay}`}>שיחה עם נציג</a>
