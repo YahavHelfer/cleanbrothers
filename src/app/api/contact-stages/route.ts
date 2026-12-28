@@ -2,6 +2,7 @@ import { getWhatsAppPilotHref } from "@/lib/whatsapp-measurement-pilot";
 import { after, NextRequest } from "next/server";
 import { isSiteReview } from "@/lib/site-review";
 import { recordContactStages } from "@/lib/contact-stages";
+import { contactFunnelService } from "@/lib/contact-funnel-service";
 import { readWhatsAppAttributionCookie } from "@/lib/whatsapp-redirect";
 
 export function POST(request: NextRequest) {
@@ -9,8 +10,8 @@ export function POST(request: NextRequest) {
     request.cookies.get("cb_analytics_consent")?.value !== "accepted") return new Response(null,{status:204});
   const stage=request.nextUrl.searchParams.get("stage");
   if(stage!==null){
-    const service=request.nextUrl.searchParams.get("service")??"";
-    if((["page_view","wa_click","brief_start","brief_finish"].includes(stage) || /^(seen|answered)_(units|work|move|furniture|type|levels|rooms|area|outside|region)$/.test(stage)) && /^(?:air-conditioner|mini-central-air-conditioner|sofa|after-renovation|before-occupancy|contractor-apartment)-cleaning$/.test(service)){
+    const service=contactFunnelService(request.nextUrl.searchParams.get("service")??"");
+    if(service && (["page_view","wa_click","brief_start","brief_finish"].includes(stage) || /^(seen|answered)_(units|work|move|furniture|type|levels|rooms|area|outside|region)$/.test(stage))){
       after(()=>recordContactStages(service,"site",[stage]));
     }
     return new Response(null,{status:204});

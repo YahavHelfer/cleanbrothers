@@ -161,8 +161,11 @@ function dispatchAnalytics(
   ready: LeadEventReporters["analyticsReady"],
   observe: (state: LeadDispatchState) => void,
 ) {
-  const delays = [250, 750, 2000, 5000];
-  const deadline = Date.now() + 10000;
+  // Keep the readiness listener through the full window. Use absolute offsets
+  // so slow timers cannot push the final check beyond the original deadline.
+  const checkAt = [250, 1000, 3000, 8000, 10000];
+  const started = Date.now();
+  const deadline = started + checkAt[checkAt.length - 1];
   let finished = false;
   let listening = false;
   function complete(state: LeadDispatchState) {
@@ -172,7 +175,7 @@ function dispatchAnalytics(
   }
   function onReady() {
     // Ignore early signals. The actual consent, tag and deadline checks still apply.
-    if (!finished && ready?.()) attempt(delays.length);
+    if (!finished && ready?.()) attempt(checkAt.length);
   }
   function attempt(index: number) {
     if (finished) return;
@@ -180,7 +183,7 @@ function dispatchAnalytics(
       if (consent?.() === false) return complete("consent_unavailable");
       if (Date.now() > deadline) return complete("unavailable");
       if (ready?.() === false) {
-        if (index >= delays.length) return complete("unavailable");
+        if (index >= checkAt.length) return complete("unavailable");
         if (index === 0) {
           if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
             window.addEventListener(GA_READY_EVENT, onReady);
@@ -188,7 +191,7 @@ function dispatchAnalytics(
           }
           observe("waiting");
         }
-        setTimeout(() => attempt(index + 1), delays[index]);
+        setTimeout(() => attempt(index + 1), Math.max(0, started + checkAt[index] - Date.now()));
         return;
       }
       // Claim before dispatch so even a synchronous callback cannot replay it.

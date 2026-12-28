@@ -2,10 +2,12 @@
 import {useEffect,useRef} from "react";
 import {usePathname} from "next/navigation";
 import {getStoredConsent,subscribeToConsentChanges} from "@/lib/consent";
+import { contactFunnelService } from "@/lib/contact-funnel-service";
 
-export function recordStage(service:string,stage:string){
+export function recordStage(sourceService:string,stage:string){
   try{
-    if(getStoredConsent()!=="accepted" || !/^(?:air-conditioner|mini-central-air-conditioner|sofa|after-renovation|before-occupancy|contractor-apartment)-cleaning$/.test(service))return;
+    const service = contactFunnelService(sourceService);
+    if(getStoredConsent()!=="accepted" || !service)return;
     void fetch("/api/contact-stages?"+new URLSearchParams({stage,service}),{method:"POST",keepalive:true,referrerPolicy:"no-referrer"}).catch(()=>{});
   }catch{/* Optional measurement. */}
 }

@@ -396,3 +396,63 @@ test("Meta receives the stable CRM event ID and logs expose no identifiers", () 
     /console\.(?:log|info|warn|error)\([^\n]*(?:leadId|eventId|submissionId|referenceId)/,
   );
 });
+
+test("analytics diagnostics accept only booleans and never reach CRM, response, or consent decisions", async () => {
+  const { createSourceLoader, plain } = await import("./helpers/source-module.mjs");
+  const logs = [], forwards = [];
+  const capture = (...args) => logs.push(plain(args));
+  const load = createSourceLoader({
+    env: { CRM_WEBHOOK_SECRET: "test-only", CRM_LEAD_ENDPOINT: "https://mock.invalid/lead" },
+    consoleImpl: { info: capture, error: capture, log: capture, warn: capture },
+    fetchImpl: async (_, init) => {
+      const lead = JSON.parse(init.body);
+      forwards.push(lead);
+      return Response.json(makeOutcome({submissionId: lead.referenceId, conversionTransactionId: lead.referenceId}));
+    },
+  });
+  const { POST } = load("src/app/api/contact-lead/route.ts");
+  const unsafe = "synthetic\ncontact-identifier";
+  for (const value of [true, false, undefined, null, "true", 1, unsafe, [true], {leadId: unsafe}]) {
+    const legacy = value === undefined;
+    // Even a claimed true signal cannot grant consent. A false diagnostic
+    // cannot change the consent already proved separately by the cookie.
+    const cookie = value === false ? "accepted" : "rejected";
+    const body = JSON.stringify({
+      full_name: "Synthetic", phone: "0500000000", service: "before_occupancy", message: unsafe,
+      analyticsConsentAtSubmit: value, marketingAttribution: { gclid: "qa-click" },
+      ...(legacy ? {} : { submissionId: SUBMISSION_ID }),
+    });
+    const response = await POST({json:async()=>JSON.parse(body), cookies:{get:()=>({value:cookie})}});
+    assert.equal(response.status,200);
+    const result = await response.json();
+    assert.equal(result.conversionEligible,true);
+    assert.equal(Object.hasOwn(result,"analyticsConsentAtSubmit"),false);
+    assert.equal(forwards.length,1);
+    const forwarded = forwards.shift();
+    assert.equal(Object.hasOwn(forwarded,"analyticsConsentAtSubmit"),false);
+    assert.equal(Boolean(forwarded.consentSnapshot),cookie === "accepted");
+    assert.equal(Boolean(forwarded.marketingAttribution),cookie === "accepted");
+    assert.deepEqual(logs.splice(0),[["CRM lead webhook outcome", {
+      form:"contact", status:"converted", created:true, conversionEligible:true,
+      attribution:cookie==="accepted" ? "click_present" : "no_full_consent_cookie",
+      analyticsConsentAtSubmit:typeof value === "boolean" ? value : "unknown",
+    }]]);
+  }
+});
+
+test("a retry's anonymous flag reflects the narrowed attempt, even after consent is granted again", async () => {
+  const { createSourceLoader } = await import("./helpers/source-module.mjs");
+  const flags = [];
+  const load = createSourceLoader({fetchImpl:async (url, init) => {
+    assert.equal(url,"/api/contact-lead");
+    flags.push(JSON.parse(init.body).analyticsConsentAtSubmit);
+    return new Response(null,{status:204});
+  }});
+  const { postWebsiteLead } = load("src/components/ContactForm.tsx");
+  let attempt = null;
+  for (const analytics of [true,false,true]) {
+    attempt=getOrCreateContactSubmissionAttempt(attempt,0,()=>SUBMISSION_ID,{analytics,marketing:false});
+    await postWebsiteLead({submissionId:attempt.submissionId,consent:attempt.consent});
+  }
+  assert.deepEqual(flags,[true,false,false]);
+});

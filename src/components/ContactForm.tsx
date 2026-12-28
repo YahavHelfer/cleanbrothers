@@ -30,7 +30,8 @@ export function postWebsiteLead({submissionId, consent, ...fields}:{submissionId
   return fetch("/api/contact-lead",{
     method: "POST",
     headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({...fields,submissionId,marketingAttribution})
+    body: JSON.stringify({...fields,submissionId,marketingAttribution,
+      analyticsConsentAtSubmit: consent.analytics === true})
   });
 }
 

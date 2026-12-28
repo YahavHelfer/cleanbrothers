@@ -22,7 +22,7 @@ export function resolveSourceImport(specifier, parent) {
 
 // Compile project modules in memory: no generated files, server, or HTTP calls.
 // React/Next components are inspected as element trees or rendered with SSR.
-export function createSourceLoader({ nodeEnv = "test", env = {}, mocks = {}, fetchImpl, sourceOverrides = {}, browser = {} } = {}) {
+export function createSourceLoader({ nodeEnv = "test", env = {}, mocks = {}, fetchImpl, consoleImpl, sourceOverrides = {}, browser = {} } = {}) {
   const cache = new Map();
   function load(filename) {
     const absolute = resolve(projectRoot, filename);
@@ -62,6 +62,7 @@ export function createSourceLoader({ nodeEnv = "test", env = {}, mocks = {}, fet
       document: browser.document,
       Request, Response, File, FormData: browser.FormData ?? FormData, Headers, Uint8Array,
       AbortSignal,
+      ...(consoleImpl ? { console: consoleImpl } : {}),
       fetch: fetchImpl, // Explicit test transport; never enable network by default.
     }, { filename: absolute });
     return loadedModule.exports;
