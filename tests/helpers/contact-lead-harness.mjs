@@ -153,7 +153,7 @@ export function makeHarness({
 
   return {
     google, meta, outcomes,
-    retry: () => retry(),
+    retry: edits => retry(edits),
     changeConsent(value) {
       const key = "cleanbrothers-cookie-consent";
       window.localStorage.setItem(key, value);
@@ -163,14 +163,18 @@ export function makeHarness({
       for (let i = google.length - 1; i >= 0; i--) if (google[i][0] === "consent") google.splice(i, 1);
     },
     ready() { window.__cleanBrothersGAConfigured = true; for (const fn of timers.splice(0)) fn(); },
-    async sendBrief() {
+    async sendBrief(initial = {}) {
       const component = loadBrowser("src/components/PropertyDirect.tsx").default;
       let saves = 0;
-      const view = component({service:"before_occupancy", code:"0003110!21010", onSaved:()=>saves++});
-      const submit = elementTree(view).find(n => n.type === "form").props.onSubmit;
-      const currentTarget = new Map([["full_name","Synthetic QA"],["phone","0500000000"],["city",city]]);
-      const event = {currentTarget, preventDefault() {}};
-      retry = () => submit(event);
+      const values = {service:"before_occupancy",code:"0003110!21010",full_name:"Synthetic QA",phone:"0500000000",city,...initial};
+      retry = (edits = {}) => {
+        Object.assign(values, edits);
+        const {service, code, ...inputs} = values;
+        stateIndex = refIndex = 0;
+        const view = component({service, code, onSaved:()=>saves++});
+        const form = elementTree(view).find(n => n.type === "form");
+        return form?.props.onSubmit({currentTarget:new Map(Object.entries(inputs)), preventDefault() {}});
+      };
       await Promise.all([retry(), retry()]);
       return {formStatus, formRequest, delivered, reported, saves};
     },

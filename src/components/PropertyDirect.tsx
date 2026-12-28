@@ -12,7 +12,7 @@ import styles from "./PropertyGuide.module.css";
 
 const formats:Record<string,string>={"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"};
 export default function PropertyDirect({service,code,onSaved}:{service:string,code:string,onSaved:()=>void}){
-  const attempt=useRef<ContactSubmissionAttempt | null>(null);
+  const attempt=useRef<(ContactSubmissionAttempt & { requestKey: string }) | null>(null);
   const pending=useRef(false);
   const reported=useRef("");
   const [busy,setBusy]=useState(false);
@@ -30,15 +30,26 @@ export default function PropertyDirect({service,code,onSaved}:{service:string,co
     }
     pending.current=true;setBusy(true);setError("");
     try{
-      attempt.current = getOrCreateContactSubmissionAttempt(attempt.current, 0, () => crypto.randomUUID(),
+      const phone=String(form.get("phone") ?? "").trim().replace(/[ ()-]/g,"").replace(/^\+972/,"0");
+      const fullName=String(form.get("full_name") ?? "").trim();
+      const city=String(form.get("city") ?? "").trim();
+      // Compare the submitted values, including quote changes outside this form.
+      // Keep this key only in component memory while awaiting acknowledgement.
+      // Browsers can wrap the same selected file in a new File on each submit.
+      const requestKey=JSON.stringify([service,code,fullName,phone,city,
+        clip && [clip.name,clip.type,clip.size,clip.lastModified]]);
+      const previous=attempt.current;
+      const revision=previous ? previous.formRevision + Number(previous.requestKey !== requestKey) : 0;
+      const next=getOrCreateContactSubmissionAttempt(previous, revision, () => crypto.randomUUID(),
         { analytics: hasAnalyticsConsent(), marketing: hasAdStorageConsent() });
+      attempt.current = { ...next, requestKey };
       const { submissionId, consent } = attempt.current;
-      const phone=String(form.get("phone"));
-      const response=await postWebsiteLead({service,submissionId,consent,phone,full_name:form.get("full_name"),city:form.get("city"),
+      const response=await postWebsiteLead({service,submissionId,consent,phone,full_name:fullName,city,
           propertyBrief:code,briefVideo:clip?formats[clip.type]:undefined});
       const result=await response.json();
       const outcome=parseContactLeadOutcome(result,submissionId);
       if(!response.ok||!outcome){setError(result.error||"השליחה נכשלה. נסו שוב או עברו לוואטסאפ.");return}
+      attempt.current=null;
       setSaved("הבקשה התקבלה. הצוות יחזור אליכם לתיאום.");
       // A storage or callback exception after a confirmed write is not a failed submission.
       let alreadyReported = reported.current === submissionId;
