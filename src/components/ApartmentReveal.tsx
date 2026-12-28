@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { apartmentComparisonSizes } from "@/lib/service-images";
 import { useEffect, useRef, useState } from "react";
 import styles from "./ApartmentReveal.module.css";
 
@@ -66,8 +67,8 @@ export function ApartmentReveal({ service }: { service: keyof typeof headings })
         </div>
         <figure className={styles.photo}>
           <div className={styles.frame}>
-            <Image loading="lazy" unoptimized width={1024} height={768} src="/images/before-after/apartment-ai-before.webp" alt="אבק בנייה, שאריות צבע ועקבות על הרצפה מול חלונות מאובקים" />
-            <Image loading="lazy" unoptimized width={1024} height={768} src="/images/before-after/apartment-ai-after.webp" alt="אותה דירה עם חלונות צלולים ורצפה נקייה" className={styles.clean}
+            <Image loading="lazy" sizes={apartmentComparisonSizes} width={1024} height={768} src="/images/before-after/apartment-ai-before.webp" alt="אבק בנייה, שאריות צבע ועקבות על הרצפה מול חלונות מאובקים" />
+            <Image loading="lazy" sizes={apartmentComparisonSizes} width={1024} height={768} src="/images/before-after/apartment-ai-after.webp" alt="אותה דירה עם חלונות צלולים ורצפה נקייה" className={styles.clean}
               style={manual === null ? undefined : { clipPath: manual === 1 ? "inset(0)" : "inset(100% 0 0)" }} />
           </div>
           <figcaption>הדמיה להמחשה בלבד</figcaption>

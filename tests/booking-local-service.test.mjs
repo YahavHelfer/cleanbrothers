@@ -135,3 +135,28 @@ test("public pages include the correct lazy tour, before/after, and optional boo
     assert.match(html, service==="before-occupancy-cleaning" ? /שלב 1 מתוך 7/ : /שלב 1 מתוך 8/);
   }
 });
+
+test("booking uses one current consented touch without mixing an old click into it", async () => {
+  const forwarded = [];
+  const api = booking(({ args }) => {
+    forwarded.push(args);
+    return Response.json("synthetic-booking");
+  });
+  const first = { utm_campaign: "original", gclid: "synthetic_old" };
+  const encode = value => encodeURIComponent(JSON.stringify(value));
+  for (const [choice, current, expected] of [
+    ["accepted", { wbraid: "synthetic_new", landing_page: "/ac", unknown: "ignored" }, { wbraid: "synthetic_new" }],
+    ["accepted", { google_ads_campaign_id: "123456" }, { google_ads_campaign_id: "123456" }],
+    ["accepted", { landing_page: "/contact" }, {}],
+    ["accepted", "malformed", {}],
+    ["accepted", null, first],
+    ["rejected", { gclid: "synthetic_new" }, {}],
+  ]) {
+    const req = await makeRequest();
+    req.headers.set("cookie", "cb_analytics_consent=" + choice + "; cb_first_touch_attribution=" + encode(first)
+      + (current === null ? "" : "; cb_current_click=" + (current === "malformed" ? "%ZZ" : encode(current))));
+    assert.equal((await api.POST(req)).status, 200);
+    assert.deepEqual(forwarded.at(-1).campaign, expected);
+    assert.equal(Boolean(forwarded.at(-1).consent), choice === "accepted");
+  }
+});

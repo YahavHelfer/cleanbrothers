@@ -20,3 +20,25 @@ test("a new consented click stays separate from the acquisition cookie",()=>{
  consent=false;
  assert.equal(Object.keys(m.getStoredMarketingAttribution()).length,0);
 });
+
+test("a new numeric Google campaign ID supersedes an older click for forms, without inheriting its click identifier", async () => {
+  const { makeHarness } = await import("./helpers/contact-lead-harness.mjs");
+  const h = makeHarness({
+    consent: "accepted", city: "QA", slug: "test", fields: { gclid: "qa_old", utm_campaign: "qa_original" },
+  });
+  h.capture();
+  h.location.search = "?google_ads_campaign_id=123456";
+  h.capture();
+  h.location.search = "";
+  const { delivered } = await h.submit();
+  assert.deepEqual(delivered[0].marketingAttribution, { google_ads_campaign_id: "123456", landing_page: h.path });
+});
+
+test("blocked cookie storage cannot break consent initialization or the lead form", async () => {
+  const { makeHarness } = await import("./helpers/contact-lead-harness.mjs");
+  const h = makeHarness({ consent: "accepted", city: "QA", slug: "test", fields: { gclid: "qa_old" }, cookiesBlocked: true });
+  h.capture();
+  const { delivered, formStatus } = await h.submit();
+  assert.equal(formStatus, 200);
+  assert.equal(delivered[0].marketingAttribution, undefined);
+});

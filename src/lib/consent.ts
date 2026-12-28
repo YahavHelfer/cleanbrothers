@@ -125,6 +125,12 @@ export function hasAdUserDataConsent() {
 
 export function synchronizeConsentCookie(choice: ConsentChoice) {
   if (typeof window === "undefined") return;
+  try { writeConsentCookie(choice); } catch {
+    // A blocked cookie must not prevent a visitor from changing consent.
+  }
+}
+
+function writeConsentCookie(choice: ConsentChoice) {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
   const sharedOptions = `Path=/; SameSite=Lax${secure}`;
 

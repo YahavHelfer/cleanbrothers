@@ -5,6 +5,7 @@ import type {
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
 } from "react";
+import { apartmentComparisonSizes } from "@/lib/service-images";
 import { ImageWithFallback } from "@/components/ImageWithFallback";
 
 type BeforeAfterCardProps = {
@@ -42,7 +43,7 @@ export function BeforeAfterCard({
   const dragStartX = useRef(0);
   const didDrag = useRef(false);
   const modalStartX = useRef<number | null>(null);
-  const imageSizes =
+  const imageSizes = simulation ? apartmentComparisonSizes :
     variant === "gallery"
       ? "(min-width: 768px) 45vw, 92vw"
       : "(min-width: 1024px) 40vw, 92vw";

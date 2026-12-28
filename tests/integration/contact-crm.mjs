@@ -167,3 +167,28 @@ for (const form of ["brief", "regular"]) {
     checkEvents(other, false, false);
   });
 }
+
+for (const form of ["brief", "regular"]) {
+  for (const [consent, ga, marketing] of [["rejected", false, false], ["analytics", true, false], ["marketing", false, true]]) {
+    test(form + " cannot expand " + consent + " consent on a retry after response loss", async t => {
+      const crm = isolatedCrm(t);
+      const h = await send(crm, form, { consent, fields: clicks, loseFirstReply: true });
+      h.changeConsent("accepted");
+      await h.retry();
+      assert.equal(h.outcomes[1].status, "duplicate_submission");
+      assert.equal(h.outcomes[1].submissionId, h.outcomes[0].submissionId);
+      assert.deepEqual(crm.calls[1].target_marketing_attribution, {});
+      checkEvents(h, ga, marketing);
+    });
+  }
+
+  test(form + " revoking consent before retry suppresses delayed conversion events", async t => {
+    const crm = isolatedCrm(t);
+    const h = await send(crm, form, { consent: "accepted", fields: clicks, loseFirstReply: true });
+    h.changeConsent("rejected");
+    await h.retry();
+    assert.equal(h.outcomes[1].status, "duplicate_submission");
+    assert.deepEqual(crm.calls[1].target_marketing_attribution, {});
+    checkEvents(h, false, false);
+  });
+}
