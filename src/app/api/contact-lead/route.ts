@@ -144,6 +144,9 @@ export async function POST(request: NextRequest) {
 
     console.info("CRM lead webhook outcome", {
       form: data.propertyBrief === undefined ? "contact" : "brief",
+      // Browser diagnostic only. Never authorize tracking or infer dispatch from it.
+      analyticsConsentAtSubmit: typeof data.analyticsConsentAtSubmit === "boolean"
+        ? data.analyticsConsentAtSubmit : "unknown",
       attribution: !consent ? "no_full_consent_cookie" : !lead.marketingAttribution
         ? "no_context" : marketingAttribution.gclid || marketingAttribution.gbraid || marketingAttribution.wbraid
         ? "click_present" : "context_only",

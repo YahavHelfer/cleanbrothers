@@ -81,10 +81,13 @@ async function send(crm, form, options) {
   assert.equal(submission.formStatus, 200);
   assert.equal(submission.delivered.length, 1);
   assert.equal(h.outcomes.length, 1);
+  assert.equal(submission.formRequest.analyticsConsentAtSubmit, ["accepted", "analytics"].includes(options.consent));
+  assert.equal(Object.hasOwn(h.outcomes[0], "analyticsConsentAtSubmit"), false);
   const id = submission.formRequest.submissionId;
   const rpc = crm.calls.at(-1);
   assert.equal(rpc.target_submission_id, id);
   assert.equal(rpc.target_raw_payload.referenceId, id);
+  assert.equal(Object.hasOwn(rpc.target_raw_payload, "analyticsConsentAtSubmit"), false);
   assert.equal(rpc.target_normalized_service, "ניקיון לפני אכלוס");
   assert.equal(rpc.target_normalized_message.startsWith("בקשת מחיר מהאתר"), form === "brief");
   assert.equal(h.outcomes[0].submissionId, id);

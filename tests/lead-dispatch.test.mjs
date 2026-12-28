@@ -33,8 +33,10 @@ test('a false provider result is not marked queued, and cannot replay paid event
   assert.ok(f.status.includes('ga4-failed'));assert.deepEqual(f.seen,['ads','meta']);
 });
 test('a missing script times out without a synthetic conversion',t=>{
-  t.mock.timers.enable({apis:['setTimeout']});
+  t.mock.timers.enable({apis:['setTimeout','Date']});
   const f=fixture();f.submit();for(const ms of [250,750,2000,5000])t.mock.timers.tick(ms);
+  assert.ok(!f.status.includes('ga4-unavailable'));
+  t.mock.timers.tick(2000);
   assert.ok(f.status.includes('ga4-unavailable'));assert.deepEqual(f.seen,['ads','meta']);
 });
 test("GA configuration between the 3s and 8s polls releases a pending event immediately and exactly once", t => {
@@ -61,4 +63,55 @@ test("GA configuration between the 3s and 8s polls releases a pending event imme
     if (original === undefined) delete globalThis.window;
     else globalThis.window = original;
   }
+});
+
+function delayedFixture(t) {
+  t.mock.timers.enable({apis:["setTimeout","Date"],now:100000});
+  const original = globalThis.window;
+  const browser = new EventTarget();
+  globalThis.window = browser;
+  t.after(() => {
+    if (original === undefined) delete globalThis.window;
+    else globalThis.window = original;
+  });
+  const f = fixture();
+  f.submit();
+  for (const ms of [250, 750, 2000, 5000]) t.mock.timers.tick(ms);
+  return {...f, signal: () => browser.dispatchEvent(new Event("cb:ga-ready"))};
+}
+
+test("GA at 9.6s still releases one pending lead, without replaying Ads or Meta", t => {
+  const f=delayedFixture(t);
+  t.mock.timers.tick(1600);
+  f.enable(); f.signal(); f.signal(); f.submit();
+  t.mock.timers.tick(1000);
+  assert.deepEqual(f.seen,["ads","meta","ga4"]);
+  assert.deepEqual(f.status,["ads-invoked","ga4-waiting","meta-invoked","ga4-queued"]);
+});
+
+test("the deadline poll can confirm readiness even without a tag event",t=>{
+  const f=delayedFixture(t);
+  t.mock.timers.tick(1999);
+  f.enable();
+  assert.deepEqual(f.seen,["ads","meta"]);
+  t.mock.timers.tick(1);
+  f.signal();
+  assert.deepEqual(f.seen,["ads","meta","ga4"]);
+});
+
+test("consent withdrawn between the 8s poll and the deadline prevents dispatch", t => {
+  const f=delayedFixture(t);
+  f.deny(); f.enable(); f.signal();
+  t.mock.timers.tick(2100);
+  assert.deepEqual(f.seen,["ads","meta"]);
+  assert.deepEqual(f.status.slice(3),["ga4-consent_unavailable"]);
+});
+
+test("a delayed timer cannot authorize a GA signal beyond the original 10s deadline", t => {
+  const f=delayedFixture(t);
+  t.mock.timers.setTime(110001);
+  f.enable(); f.signal();
+  t.mock.timers.tick(1);
+  assert.deepEqual(f.seen,["ads","meta"]);
+  assert.deepEqual(f.status.slice(3),["ga4-unavailable"]);
 });
