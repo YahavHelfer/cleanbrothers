@@ -11,6 +11,7 @@ import {
   markContactSubmissionReported,
   reportEligibleContactLeadEvents,
   type ContactSubmissionAttempt,
+  type LeadConsent,
 } from "@/lib/contact-lead-submission";
 import { hasAnalyticsConsent, hasAdStorageConsent } from "@/lib/consent";
 import { trackGoogleAnalyticsEvent } from "@/lib/google-analytics";
@@ -18,11 +19,13 @@ import { reportGoogleAdsLeadConversion } from "@/lib/google-ads";
 import { captureFirstTouchMarketingAttribution, getStoredMarketingAttribution } from "@/lib/marketing-attribution";
 import { trackMetaPixelEvent } from "@/lib/meta-pixel";
 
-export function postWebsiteLead({submissionId,...fields}:{submissionId:string} & Record<string,unknown>){
+export function postWebsiteLead({submissionId, consent, ...fields}:{submissionId:string; consent: LeadConsent} & Record<string,unknown>){
   let marketingAttribution = {};
   try {
-    captureFirstTouchMarketingAttribution();
-    marketingAttribution = getStoredMarketingAttribution();
+    if (consent.analytics && consent.marketing) {
+      captureFirstTouchMarketingAttribution();
+      marketingAttribution = getStoredMarketingAttribution();
+    }
   } catch { /* Cookie access can throw in restricted browsers. Never block the lead. */ }
   return fetch("/api/contact-lead",{
     method: "POST",
@@ -151,9 +154,10 @@ export function ContactForm({ initialService = "", businessAc = false, propertyE
       submissionAttemptRef.current,
       formRevisionRef.current,
       () => crypto.randomUUID(),
+      { analytics: hasAnalyticsConsent(), marketing: hasAdStorageConsent() },
     );
     submissionAttemptRef.current = submissionAttempt;
-    const { submissionId } = submissionAttempt;
+    const { submissionId, consent } = submissionAttempt;
     setIsSubmitting(true);
     setSubmitted(false);
     setSubmissionError("");
@@ -166,7 +170,7 @@ export function ContactForm({ initialService = "", businessAc = false, propertyE
           service: values.service,
           city: values.city,
           message: `עמוד הפנייה: ${window.location.pathname}\n${businessAc ? "פנייה עסקית: ניקוי מזגנים לעסקים, משרדים ומוסדות.\n" : ""}${values.message}${addon?"\nנא לתמחר בנפרד גם "+addon:""}`,
-          submissionId,
+          submissionId, consent,
           ...(estimateSelection ? { propertyEstimate: estimateSelection } : {}),
       });
 
@@ -209,9 +213,9 @@ export function ContactForm({ initialService = "", businessAc = false, propertyE
         phone: values.phone,
         alreadyReported,
         reporters: {
-          analyticsConsent: hasAnalyticsConsent,
+          analyticsConsent: () => consent.analytics && hasAnalyticsConsent(),
           analyticsReady: () => window.__cleanBrothersGAConfigured === true && typeof window.gtag === "function",
-          marketingConsent: hasAdStorageConsent,
+          marketingConsent: () => consent.marketing && hasAdStorageConsent(),
           adsReady: () => typeof window.gtag === "function",
           metaReady: () => typeof window.fbq === "function",
           observe: (provider, state) => {

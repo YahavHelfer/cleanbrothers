@@ -3,7 +3,7 @@ import {useRef,useState,type FormEvent} from "react";
 import Link from "next/link";
 import {postWebsiteLead} from "./ContactForm";
 import {parseContactLeadOutcome} from "@/lib/contact-lead-contract";
-import {hasReportedContactSubmission,markContactSubmissionReported,reportEligibleContactLeadEvents} from "@/lib/contact-lead-submission";
+import {type ContactSubmissionAttempt,getOrCreateContactSubmissionAttempt,hasReportedContactSubmission,markContactSubmissionReported,reportEligibleContactLeadEvents} from "@/lib/contact-lead-submission";
 import {trackGoogleAnalyticsEvent} from "@/lib/google-analytics";
 import {reportGoogleAdsLeadConversion} from "@/lib/google-ads";
 import {trackMetaPixelEvent} from "@/lib/meta-pixel";
@@ -12,7 +12,7 @@ import styles from "./PropertyGuide.module.css";
 
 const formats:Record<string,string>={"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"};
 export default function PropertyDirect({service,code,onSaved}:{service:string,code:string,onSaved:()=>void}){
-  const attempt=useRef("");
+  const attempt=useRef<ContactSubmissionAttempt | null>(null);
   const pending=useRef(false);
   const reported=useRef("");
   const [busy,setBusy]=useState(false);
@@ -30,9 +30,11 @@ export default function PropertyDirect({service,code,onSaved}:{service:string,co
     }
     pending.current=true;setBusy(true);setError("");
     try{
-      const submissionId=attempt.current ||= crypto.randomUUID();
+      attempt.current = getOrCreateContactSubmissionAttempt(attempt.current, 0, () => crypto.randomUUID(),
+        { analytics: hasAnalyticsConsent(), marketing: hasAdStorageConsent() });
+      const { submissionId, consent } = attempt.current;
       const phone=String(form.get("phone"));
-      const response=await postWebsiteLead({service,submissionId,phone,full_name:form.get("full_name"),city:form.get("city"),
+      const response=await postWebsiteLead({service,submissionId,consent,phone,full_name:form.get("full_name"),city:form.get("city"),
           propertyBrief:code,briefVideo:clip?formats[clip.type]:undefined});
       const result=await response.json();
       const outcome=parseContactLeadOutcome(result,submissionId);
@@ -45,9 +47,9 @@ export default function PropertyDirect({service,code,onSaved}:{service:string,co
       reportEligibleContactLeadEvents({
         outcome, phone, alreadyReported,
         reporters: {
-          analyticsConsent: hasAnalyticsConsent,
+          analyticsConsent: () => consent.analytics && hasAnalyticsConsent(),
           analyticsReady: () => window.__cleanBrothersGAConfigured === true && typeof window.gtag === "function",
-          marketingConsent: hasAdStorageConsent,
+          marketingConsent: () => consent.marketing && hasAdStorageConsent(),
           adsReady: () => typeof window.gtag === "function",
           metaReady: () => typeof window.fbq === "function",
           observe: (provider, state) => {

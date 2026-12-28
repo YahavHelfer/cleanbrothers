@@ -56,7 +56,10 @@ async function bookingRpc(request: Request, operation: string, args: Record<stri
     let campaign = {};
     if (consent) {
       try {
-        const source = sanitizeMarketingAttribution(JSON.parse(decodeURIComponent(cookies.get(ATTRIBUTION_COOKIE_NAME) || "{}")));
+        // Follow the contact forms. Never combine an earlier click ID with
+        // a later campaign, or substitute old evidence for a malformed touch.
+        const touch = cookies.get("cb_current_click") ?? cookies.get(ATTRIBUTION_COOKIE_NAME);
+        const source = sanitizeMarketingAttribution(JSON.parse(decodeURIComponent(touch || "{}")));
         campaign = Object.fromEntries(CAMPAIGN_ATTRIBUTION_FIELDS.filter(key => source[key]).map(key => [key,source[key]]));
       } catch { /* A malformed optional cookie must not interrupt a booking. */ }
     }

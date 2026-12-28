@@ -9,6 +9,7 @@ import {
   hasAdStorageConsent,
   subscribeToConsentChanges,
 } from "@/lib/consent";
+import { GA_READY_EVENT } from "@/lib/contact-lead-submission";
 import { GA4_MEASUREMENT_ID } from "@/lib/google-analytics";
 import {
   receiveGoogleCallConversion,
@@ -31,6 +32,13 @@ type GoogleAdsTagProps = {
   phoneConversionCssClass: string;
 };
 
+function configureAnalytics() {
+  if (!hasAnalyticsConsent() || window.__cleanBrothersGAConfigured || typeof window.gtag !== "function") return;
+  window.gtag("config", GA4_MEASUREMENT_ID);
+  window.__cleanBrothersGAConfigured = true;
+  window.dispatchEvent(new Event(GA_READY_EVENT));
+}
+
 export function GoogleAdsTag({
   adsId,
   phoneConversionId,
@@ -41,7 +49,6 @@ export function GoogleAdsTag({
   const initialized = useRef(false);
   const [consent, setConsent] = useState<ConsentChoice>("unknown");
   const [loaderId, setLoaderId] = useState<string | null>(null);
-  const gaConfigured = useRef(false);
 
   const configureGoogleCallTracking = useCallback(() => {
     if (!googleTagLoadedRef.current || !hasAdStorageConsent()) return;
@@ -88,10 +95,7 @@ export function GoogleAdsTag({
       if (choice !== "unknown" && choice !== "rejected")
         setLoaderId(id => id ?? (choice === "analytics" ? GA4_MEASUREMENT_ID : adsId));
       if (googleTagLoadedRef.current && window.gtag) {
-        if (hasAnalyticsConsent() && !gaConfigured.current) {
-          window.gtag("config", GA4_MEASUREMENT_ID);
-          window.__cleanBrothersGAConfigured = gaConfigured.current = true;
-        }
+        configureAnalytics();
         if (hasAdStorageConsent() && !window.__cleanBrothersGoogleAdsConfigured) {
           window.__cleanBrothersGoogleAdsConfigured = true; window.gtag("config", adsId);
         }
@@ -124,10 +128,7 @@ export function GoogleAdsTag({
       window.gtag("config", adsId);
     }
 
-    if (hasAnalyticsConsent() && !gaConfigured.current && window.gtag) {
-      window.gtag("config", GA4_MEASUREMENT_ID);
-      window.__cleanBrothersGAConfigured = gaConfigured.current = true;
-    }
+    configureAnalytics();
     configureGoogleCallTracking();
   }
 

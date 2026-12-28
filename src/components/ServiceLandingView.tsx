@@ -87,7 +87,10 @@ export function ServiceLandingView({
   const propertyCleaning = config.path === "/post-renovation-cleaning";
   const sofaCleaning = config.path === "/sofa-cleaning";
   const dedicatedPropertyService = getPropertyCleaningService(config.path);
-  const prioritizePropertyImage = config.path === "/after-renovation-cleaning" || config.path === "/before-occupancy-cleaning";
+  // The hero is a single column below 768px. Above that it gets 46% of
+  // the grid after padding and gap. Subtract its border from the 512px cap.
+  const propertyImageSizes = "(max-width: 543px) calc(100vw - 40px), (max-width: 767px) 504px, " +
+    "(max-width: 1023px) calc(46vw - 59px), (max-width: 1256px) calc(46vw - 74px), 504px";
   const quote = dedicatedPropertyService ? {
     useIntro: true,
     request: `כתבו לנו את היישוב ואת פרטי הנכס. כדאי לציין ${dedicatedPropertyService.quotePrompt}.`,
@@ -149,7 +152,7 @@ export function ServiceLandingView({
             השאירו שם וטלפון ונחזור אליכם
           </a>}
         </>}
-        media={!miniCentral ? <div className={`${prioritizePropertyImage ? "" : "reveal stagger-2 "}relative mx-auto aspect-[4/5] w-full max-w-lg overflow-hidden rounded-[2rem] border border-white/15 bg-navy shadow-2xl`}>
+        media={!miniCentral ? <div className={`${dedicatedPropertyService ? "" : "reveal stagger-2 "}relative mx-auto aspect-[4/5] w-full max-w-lg overflow-hidden rounded-[2rem] border border-white/15 bg-navy shadow-2xl`}>
             <ServiceImageCarousel
               images={serviceImages}
               alt={config.imageAlt}
@@ -158,9 +161,7 @@ export function ServiceLandingView({
               imageClassName="object-cover"
               imagePosition={config.imagePosition}
               imagePositions={config.imagePositions}
-              sizes={prioritizePropertyImage
-                ? "(min-width: 1024px) min(42vw, 512px), (min-width: 576px) 512px, calc(100vw - 40px)"
-                : "(min-width: 1024px) 42vw, 100vw"}
+              sizes={dedicatedPropertyService ? propertyImageSizes : "(min-width: 1024px) 42vw, 100vw"}
               priority
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/50 via-transparent to-transparent" />

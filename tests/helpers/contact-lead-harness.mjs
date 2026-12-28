@@ -18,7 +18,7 @@ function storage() {
 export function makeHarness({
   city, slug, consent, fields, landing, direct = false, blocked = false,
   storageError = false, late = false, siteReview = false,
-  crmPost, loseFirstReply = false, serverConsent = consent,
+  crmPost, loseFirstReply = false, serverConsent = consent, cookiesBlocked = false,
 }) {
   const google = [], meta = [], outcomes = [];
   let retry;
@@ -27,8 +27,9 @@ export function makeHarness({
   const jar = new Map();
   const document = {
     referrer: "",
-    get cookie() { return [...jar].map(([key, value]) => `${key}=${value}`).join("; "); },
+    get cookie() { if (cookiesBlocked) throw Error("storage blocked"); return [...jar].map(([key, value]) => `${key}=${value}`).join("; "); },
     set cookie(value) {
+      if (cookiesBlocked) throw Error("storage blocked");
       const [pair, ...options] = value.split("; ");
       const equals = pair.indexOf("=");
       const name = pair.slice(0, equals);
@@ -38,6 +39,7 @@ export function makeHarness({
   };
   const session = storage();
   const timers = [];
+  const storageListeners = new Set();
   const window = {
     fbq(...args) { meta.push(plain(args)); },
     __cleanBrothersGAConfigured: !blocked && !late,
@@ -48,8 +50,8 @@ export function makeHarness({
     },
     get sessionStorage() { if (storageError) throw Error("blocked"); return session; },
     localStorage: storage(),
-    addEventListener() {},
-    removeEventListener() {},
+    addEventListener(type, fn) { if (type === "storage") storageListeners.add(fn); },
+    removeEventListener(type, fn) { if (type === "storage") storageListeners.delete(fn); },
   };
   if (consent != null) window.localStorage.setItem("cleanbrothers-cookie-consent", consent);
 
@@ -118,7 +120,7 @@ export function makeHarness({
       formRequest = JSON.parse(init.body);
       const request = Object.assign(new Request(origin + url, { ...init, headers: { ...init.headers, origin } }), {
         nextUrl: new URL(origin + url),
-        cookies: { get: name => name === "cb_analytics_consent" && serverConsent != null ? { value: serverConsent } : undefined },
+        cookies: { get: name => name === "cb_analytics_consent" && !cookiesBlocked && serverConsent != null ? { value: serverConsent } : undefined },
       });
       const response = await handler(request);
       formStatus = response.status;
@@ -152,6 +154,14 @@ export function makeHarness({
   return {
     google, meta, outcomes,
     retry: () => retry(),
+    changeConsent(value) {
+      const key = "cleanbrothers-cookie-consent";
+      window.localStorage.setItem(key, value);
+      serverConsent = value;
+      for (const listener of storageListeners) listener({ key, newValue: value });
+      // Consent updates are outside the conversion-event assertions.
+      for (let i = google.length - 1; i >= 0; i--) if (google[i][0] === "consent") google.splice(i, 1);
+    },
     ready() { window.__cleanBrothersGAConfigured = true; for (const fn of timers.splice(0)) fn(); },
     async sendBrief() {
       const component = loadBrowser("src/components/PropertyDirect.tsx").default;

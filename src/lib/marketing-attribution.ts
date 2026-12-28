@@ -53,6 +53,12 @@ function readTouch(cookieValue:string):MarketingAttribution {
 }
 
 export function captureFirstTouchMarketingAttribution() {
+  // Cookie access can be denied independently of local storage. Do not let
+  // optional tracking break hydration, consent changes or form submission.
+  try { captureFromPage(); } catch { /* No attribution in restricted browsers. */ }
+}
+
+function captureFromPage() {
   if (typeof window === "undefined" || (!hasAnalyticsConsent() || !hasAdStorageConsent())) {
     return;
   }
@@ -78,7 +84,8 @@ export function captureFirstTouchMarketingAttribution() {
 
   // Keep the original acquisition intact. Never splice a new click into older campaign metadata.
   const current=sanitizeMarketingAttribution(attribution);
-  if(current.gclid || current.gbraid || current.wbraid || current.utm_campaign || !parseCookieValue("cb_current_click")){
+  // A numeric campaign ID can supersede older evidence, but is never proof of a click.
+  if(current.gclid || current.gbraid || current.wbraid || current.utm_campaign || current.google_ads_campaign_id || !parseCookieValue("cb_current_click")){
     const encoded=encodeURIComponent(JSON.stringify(current));
     if(encoded!==parseCookieValue("cb_current_click") && encoded.length<3800){
       document.cookie="cb_current_click="+encoded+"; Path=/; Max-Age=1800; SameSite=Lax"+(window.location.protocol==="https:"?"; Secure":"");
