@@ -18,6 +18,7 @@ import {
 
 declare global {
   interface Window {
+    __cleanBrothersGAConfigured?: boolean;
     __cleanBrothersGoogleAdsConfigured?: boolean;
     __cleanBrothersGoogleCallTrackingConfigured?: boolean;
   }
@@ -88,7 +89,8 @@ export function GoogleAdsTag({
         setLoaderId(id => id ?? (choice === "analytics" ? GA4_MEASUREMENT_ID : adsId));
       if (googleTagLoadedRef.current && window.gtag) {
         if (hasAnalyticsConsent() && !gaConfigured.current) {
-          gaConfigured.current = true; window.gtag("config", GA4_MEASUREMENT_ID);
+          window.gtag("config", GA4_MEASUREMENT_ID);
+          window.__cleanBrothersGAConfigured = gaConfigured.current = true;
         }
         if (hasAdStorageConsent() && !window.__cleanBrothersGoogleAdsConfigured) {
           window.__cleanBrothersGoogleAdsConfigured = true; window.gtag("config", adsId);
@@ -123,8 +125,8 @@ export function GoogleAdsTag({
     }
 
     if (hasAnalyticsConsent() && !gaConfigured.current && window.gtag) {
-      gaConfigured.current = true;
       window.gtag("config", GA4_MEASUREMENT_ID);
+      window.__cleanBrothersGAConfigured = gaConfigured.current = true;
     }
     configureGoogleCallTracking();
   }

@@ -44,6 +44,8 @@ function fireGoogleAdsLeadConversion(
   transactionId: string,
   hashedPhone: string | null,
 ) {
+  // The visitor can withdraw consent while Web Crypto resolves.
+  if (!hasAdStorageConsent()) return;
   const canSendEnhancedConversion =
     Boolean(hashedPhone) && hasAdUserDataConsent();
   let enhancedConversionDataWasSet = false;

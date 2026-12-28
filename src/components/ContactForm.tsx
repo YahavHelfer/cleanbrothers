@@ -19,11 +19,15 @@ import { captureFirstTouchMarketingAttribution, getStoredMarketingAttribution } 
 import { trackMetaPixelEvent } from "@/lib/meta-pixel";
 
 export function postWebsiteLead({submissionId,...fields}:{submissionId:string} & Record<string,unknown>){
-  try { captureFirstTouchMarketingAttribution(); } catch { /* keep the form available */ }
+  let marketingAttribution = {};
+  try {
+    captureFirstTouchMarketingAttribution();
+    marketingAttribution = getStoredMarketingAttribution();
+  } catch { /* Cookie access can throw in restricted browsers. Never block the lead. */ }
   return fetch("/api/contact-lead",{
     method: "POST",
     headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({...fields,submissionId,marketingAttribution:getStoredMarketingAttribution()})
+    body: JSON.stringify({...fields,submissionId,marketingAttribution})
   });
 }
 
@@ -206,7 +210,7 @@ export function ContactForm({ initialService = "", businessAc = false, propertyE
         alreadyReported,
         reporters: {
           analyticsConsent: hasAnalyticsConsent,
-          analyticsReady: () => typeof window.gtag === "function",
+          analyticsReady: () => window.__cleanBrothersGAConfigured === true && typeof window.gtag === "function",
           marketingConsent: hasAdStorageConsent,
           adsReady: () => typeof window.gtag === "function",
           metaReady: () => typeof window.fbq === "function",

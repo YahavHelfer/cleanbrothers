@@ -73,6 +73,8 @@ async function bookingRpc(request: Request, operation: string, args: Record<stri
   return { data: await r.json(), error: null };
 }
 function failure(err: unknown) {
+  // AbortSignal.timeout rejects with a DOMException whose message varies by runtime.
+  if (err && typeof err === "object" && "name" in err && err.name === "TimeoutError") return json({},503);
   if (err instanceof Error && err.message === "rate_limited") return json({},429);
   if (err instanceof Error && ["offline","TimeoutError","fetch failed"].includes(err.message)) return json({},503);
   return json({},400);
@@ -158,7 +160,8 @@ export async function POST(request: Request) {
       acTotal: count(source.acTotal, 100000),
       photo: "",
     };
-    if (!/^05\d{8}$/.test(payload.phone) || (!payload.ac && !payload.seats))
+    if (payload.name.length < 2 || payload.address.length < 3 || !payload.city.trim() || !payload.slot.trim() ||
+        !/^05\d{8}$/.test(payload.phone) || (!payload.ac && !payload.seats))
       return json({}, 400);
     const attachments = form.getAll("acPhoto");
     if (attachments.length > 3 || (attachments.length && (!payload.ac || payload.seats))) return json({},400);

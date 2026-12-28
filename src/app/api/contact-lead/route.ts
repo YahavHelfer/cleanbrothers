@@ -143,6 +143,10 @@ export async function POST(request: NextRequest) {
     }
 
     console.info("CRM lead webhook outcome", {
+      form: data.propertyBrief === undefined ? "contact" : "brief",
+      attribution: !consent ? "no_full_consent_cookie" : !lead.marketingAttribution
+        ? "no_context" : marketingAttribution.gclid || marketingAttribution.gbraid || marketingAttribution.wbraid
+        ? "click_present" : "context_only",
       status: outcome.status,
       created: outcome.created,
       conversionEligible: outcome.conversionEligible,
@@ -152,8 +156,8 @@ export async function POST(request: NextRequest) {
     const upload=lead.briefVideo && ticket?.path===outcome.eventId+"/clip."+lead.briefVideo && ticket.token && ticket.anon
       ? {path:ticket.path,token:ticket.token,anon:ticket.anon}:undefined;
     return NextResponse.json({ success: true, ...outcome,upload },{headers:{"Cache-Control":"no-store"}});
-  } catch (error) {
-    console.error("Failed to forward contact lead to CRM", error);
+  } catch {
+    console.error("Failed to forward contact lead to CRM");
     return NextResponse.json({ error: SUBMISSION_ERROR }, { status: 502 });
   }
 }

@@ -29,6 +29,10 @@ export function createSourceLoader({ nodeEnv = "test", env = {}, mocks = {}, fet
     if (cache.has(absolute)) return cache.get(absolute).exports;
     const loadedModule = { exports: {} };
     cache.set(absolute, loadedModule);
+    if (absolute.endsWith(".json")) {
+      loadedModule.exports = JSON.parse(sourceOverrides[absolute] ?? readFileSync(absolute, "utf8"));
+      return loadedModule.exports;
+    }
     const require = (specifier) => {
       if (Object.hasOwn(mocks, specifier)) return mocks[specifier];
       if (specifier === "server-only") return {};
@@ -54,7 +58,7 @@ export function createSourceLoader({ nodeEnv = "test", env = {}, mocks = {}, fet
       require,
       process: { env: { NODE_ENV: nodeEnv, ...env } },
       URL, URLSearchParams, crypto: webcrypto,
-      window: browser.window,
+      window: browser.window, setTimeout: browser.setTimeout,
       document: browser.document,
       Request, Response, File, FormData: browser.FormData ?? FormData, Headers, Uint8Array,
       AbortSignal,

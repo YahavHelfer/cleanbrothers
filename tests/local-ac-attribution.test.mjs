@@ -21,7 +21,7 @@ function storage() {
   };
 }
 
-function makeHarness({ city, slug, consent, fields, landing, direct = false, blocked = false, siteReview = false }) {
+function makeHarness({ city, slug, consent, fields, landing, direct = false, blocked = false, storageError = false, late = false, siteReview = false }) {
   const path = landing?.path ?? `/air-conditioner-cleaning/${slug}`;
   const location = new URL(`${origin}${path}?${new URLSearchParams(fields)}`);
   const jar = new Map();
@@ -36,10 +36,14 @@ function makeHarness({ city, slug, consent, fields, landing, direct = false, blo
       else jar.set(name, pair.slice(equals + 1));
     },
   };
+  const session = storage();
+  const timers = [];
   const window = {
+    fbq() {},
+    __cleanBrothersGAConfigured: !blocked && !late,
     location,
     gtag: blocked ? undefined : (type, name) => reported.push(name),
-    sessionStorage: storage(),
+    get sessionStorage() { if (storageError) throw Error("blocked"); return session; },
     localStorage: storage(),
     addEventListener() {},
     removeEventListener() {},
@@ -80,7 +84,7 @@ function makeHarness({ city, slug, consent, fields, landing, direct = false, blo
   let formRequest;
   let formStatus;
   const loadBrowser = createSourceLoader({
-    browser: { window, document, FormData: class { constructor(target) { return target; } } },
+    browser: { window, document, setTimeout: fn => timers.push(fn), FormData: class { constructor(target) { return target; } } },
     mocks: {
       "next/navigation": { usePathname: () => location.pathname },
       react: {
@@ -131,6 +135,7 @@ function makeHarness({ city, slug, consent, fields, landing, direct = false, blo
   }
 
   return {
+    ready() { window.__cleanBrothersGAConfigured = true; for (const fn of timers.splice(0)) fn(); },
     async sendBrief() {
       const component = loadBrowser("src/components/PropertyDirect.tsx").default;
       let saves = 0;
@@ -245,3 +250,26 @@ for (const [consent, blocked, expected] of [
     else assert.ok(!delivered[0].marketingAttribution);
   });
 }
+
+for (const direct of [true,false]) {
+  test('wait for GA configuration, not just its stub, without replay: '+direct, async () => {
+    const h=makeHarness({direct,late:true,consent:'accepted',fields:{gclid:'qa_click'},city:'QA',slug:'test'});
+    const {reported,delivered}=await (direct?h.sendBrief():h.submit());
+    const name=direct?'generate_lead':'analytics';
+    assert.equal(reported.includes(name),false);
+    h.ready(); h.ready();
+    assert.equal(reported.filter(v=>v===name).length,1);
+    assert.equal(reported.filter(v=>v==='ads').length,1);
+    assert.equal(delivered.length,1);
+  });
+}
+test('blocked sessionStorage does not suppress an eligible brief event',async()=>{
+  const h=makeHarness({storageError:true,direct:true,consent:'accepted',fields:{},slug:'test',city:'QA'});
+  const {reported,saves,delivered}=await h.sendBrief();
+  assert.deepEqual([reported.filter(x=>x==='generate_lead').length,saves,delivered.length],[1,1,1]);
+});
+test('denying consent prevents every provider for a brief, even with loaded scripts', async()=>{
+  const h=makeHarness({direct:true,consent:'rejected',fields:{},slug:'test',city:'QA'});
+  const {reported}=await h.sendBrief();
+  assert.deepEqual(reported,[]);
+});

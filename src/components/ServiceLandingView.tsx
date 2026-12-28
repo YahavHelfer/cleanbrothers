@@ -2,7 +2,6 @@ import { ApartmentReveal } from "./ApartmentReveal";
 import { ApartmentComparison } from "./ApartmentComparison";
 import { ServiceProof } from "./ServiceProof";
 import { Suspense } from "react";
-import { TeamCleaningTour } from "./TeamCleaningTour";
 import { CleaningFilm } from "./CleaningFilm";
 import { ServiceResources } from "./LocalServiceLinks";
 import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
@@ -69,11 +68,12 @@ const serviceQuoteCopy: Record<string, { summary?: string; useIntro?: boolean; r
 };
 
 export function ServiceLandingView({
-  config, contact, guide, phoneNumber, phoneHref, whatsappHref, whatsappService, jsonLd, video, preview = false,
+  config, contact, guide, tour, phoneNumber, phoneHref, whatsappHref, whatsappService, jsonLd, video, preview = false,
 }: {
   config: ServiceLandingConfig;
   contact: ReactNode;
   guide?: ReactNode;
+  tour?: ReactNode;
   phoneNumber: ReactNode;
   phoneHref?: string;
   whatsappHref?: string;
@@ -175,7 +175,7 @@ export function ServiceLandingView({
       </Suspense>}
       {sofaCleaning && !preview && <CleaningFilm service="sofa" />}
       {dedicatedPropertyService && !preview && <ApartmentReveal service={dedicatedPropertyService.id} />}
-      {dedicatedPropertyService && !preview && <TeamCleaningTour service={dedicatedPropertyService.key} whatsappHref={whatsappHref} whatsappService={whatsappService} />}
+      {dedicatedPropertyService && !preview && tour}
       {propertyCleaning && !dedicatedPropertyService && !preview && <CleaningFilm service="walkthrough" />}
       {dedicatedPropertyService && !preview && (
         <ApartmentComparison />

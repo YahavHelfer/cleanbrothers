@@ -216,6 +216,8 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
     finally { setProcessing(false); }
   }
   const keys = useRef({ key: "", secret: "" });
+  const submitting = useRef(false);
+  const skipOptions = sent || (acOnly && ac > 8);
   const optionsQuery = new URLSearchParams({ ac: String(ac), seats: String(seats), city }).toString();
   const options = loadedOptions?.query === optionsQuery && loadedOptions.revision === revision ? loadedOptions.data : null;
   const selection = optionsQuery + ":" + revision;
@@ -227,15 +229,18 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
     setAvailabilityError("");
   }
   useEffect(() => {
+    if (skipOptions) return;
     const controller = new AbortController();
     let loading = false;
+    let throttled = false;
     const url = "/api/booking?" + optionsQuery;
 
     async function loadOptions() {
-      if (loading) return;
+      if (loading || throttled) return;
       loading = true;
       try {
         const r = await fetch(url, { signal: controller.signal, cache: "no-store" });
+        if (r.status === 429) throttled = true;
         if (!r.ok) throw Error();
         const nextOptions: Options = await r.json();
         if (controller.signal.aborted) return;
@@ -245,7 +250,9 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
       } catch {
         if (controller.signal.aborted) return;
         setOptions(null);
-        setAvailabilityError("לא ניתן לטעון זמינות כרגע.");
+        setAvailabilityError(throttled
+          ? "התקבלו כמה בקשות ברצף. המתינו מעט לפני טעינה מחדש."
+          : "לא ניתן לטעון זמינות כרגע.");
       } finally {
         loading = false;
       }
@@ -263,7 +270,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", refreshCalendar);
     };
-  }, [optionsQuery, city, revision]);
+  }, [optionsQuery, city, revision, skipOptions]);
   const selectedSlot = options?.slots.find((window) => window.id === slot);
   const total = options ? options.acTotal ?? ac * (ac >= 2 ? options.multi : options.single) : 0;
   async function readReceipt(accept = false) {
@@ -288,7 +295,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (step < 3) { if (step === 1 || (city && selectedSlot)) navigate(step + 1); return; }
-    if (busy || processing || !options || !city || !selectedSlot) return;
+    if (busy || submitting.current || processing || !options || !city || !selectedSlot) return;
     const f = new FormData(e.currentTarget);
     setBusy(true);
     setError("");
@@ -320,11 +327,26 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
     const photo = f.get("photo");
     if (photo instanceof File && photo.size) body.set("photo", photo);
     for (const image of photos) body.append("acPhoto", image);
+    submitting.current = true;
     try {
       const r = await fetch("/api/booking", { method: "POST", body });
       if (!r.ok) {
-        if (r.status === 429) throw Error("התקבלו כמה בקשות ברצף. נסו שוב בעוד עשר דקות.");
+        if (r.status === 429) throw Error("התקבלו כמה בקשות ברצף. המתינו מעט ונסו שוב באותו מסך.");
         if (r.status === 409) {
+          const conflict = await r.json().catch(() => null);
+          if (conflict?.code === "retry_conflict") {
+            // The first reply may have been lost after a successful write.
+            // Resolve only the original receipt. Never allocate a second key.
+            const original = await readReceipt().catch(() => null);
+            if (!original?.id || !Object.hasOwn(statusLabels, original.status)) {
+              throw Error("ייתכן שהבקשה הקודמת נקלטה. בדקו עם הצוות לפני שליחה נוספת.");
+            }
+            setReceipt(original);
+            history.replaceState(null, "", "#request=" + keys.current.key + "." + keys.current.secret);
+            setSent(true);
+            setError("מצאנו את הבקשה המקורית. השינויים מהניסיון האחרון לא נשמרו. לעדכון הפרטים פנו לצוות.");
+            return;
+          }
           navigate(2);
           throw Error("המחיר או הזמינות דורשים בדיקה חוזרת. בחרו מועד מחדש.");
         }
@@ -333,6 +355,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
         );
       }
       const data = await r.json();
+      if (typeof data?.id !== "string" || !data.id.trim()) throw Error("לא התקבל אישור. נסו שוב באותו מסך.");
       setReceipt({
         id: data.id,
         status: "requested",
@@ -349,6 +372,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
     } catch (err) {
       setError(err instanceof Error ? err.message : "השליחה נכשלה");
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }
