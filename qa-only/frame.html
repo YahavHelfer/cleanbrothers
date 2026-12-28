@@ -1,0 +1,19 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; connect-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>בדיקת טפסים מבודדת</title><style>/*CSS*/
+body{font-family:Arial,sans-serif;padding:10px} main{max-width:390px;margin:auto} #controls{padding:12px;background:#0b364b;border-radius:14px;color:white;margin-bottom:10px;font-size:14px}#controls label{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#controls select,#controls button{background:white;color:#013551;padding:6px 9px;border-radius:8px;min-height:36px;cursor:pointer}
+#controls>div{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
+#controls h1{font-size:17px;font-weight:bold;color:white}#results{display:block;background:#d6fff6;border-radius:9px;line-height:1.65;padding:9px 12px;min-height:44px;color:#003d37;font:14px/1.5 monospace}
+#controls button.run{background:#90eee1;font-weight:bold} #root input[type=file], #root small{display:none} #root{overflow-wrap:anywhere} #brief details{display:block}#brief details form{display:block}#brief .direct{margin:0}
+</style></head>
+<body><main>
+<section id="controls"><h1>בדיקת טפסים מקומית</h1>
+<p>נתוני דמה בלבד. החיבור לרשת חסום וה־CRM מדומה.</p>
+<div><label>טופס<select id="mode"><option value="regular">רגיל</option><option value="brief">מקוצר</option></select></label><label>הסכמה<select id="choice"><option value="accepted">מלאה</option><option value="rejected">דחייה</option><option value="analytics">מדידה</option><option value="marketing">פרסום</option></select></label></div>
+<div><label><input type="checkbox" id="loss">אובדן תשובה ראשונה</label><label><input type="checkbox" id="delay">השהיית GA4</label></div>
+<div><button class="run" id="run">מילוי ושליחה</button><button id="ready">הפעלת GA4</button><button id="reset">איפוס</button></div>
+<output id="results" dir="ltr">Starting…</output></section>
+<div id="root"></div>
+</main><script>/*SCRIPT*/</script></body></html>
