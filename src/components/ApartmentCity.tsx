@@ -48,7 +48,9 @@ export function ApartmentCity({p}:{p:Entry}) {
             <a className="rounded-full border px-5 py-3 font-bold" href="#contact-form">בקשת הצעה</a>
           </div>
         </div>
-        {photo&&<Image src={photo} alt={cfg.imageAlt} width={760} height={820} sizes="(max-width: 767px) 96vw, 40vw" priority className="h-60 w-full object-cover md:h-full"/>}
+        {photo&&<Image src={photo} alt={cfg.imageAlt} width={1086} height={1448}
+          sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 767px) calc(100vw - 64px), (max-width: 1023px) calc(40vw - 26px), (max-width: 1279px) calc(40vw - 38px), 474px"
+          preload className="h-60 w-full object-cover md:h-full"/>}
       </header>
       <div className="my-8 grid gap-6 md:grid-cols-2">
         {[[p.scope,p.details],[p.order,p.steps]].map(([heading,body])=>

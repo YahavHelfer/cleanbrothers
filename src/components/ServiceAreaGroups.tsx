@@ -15,7 +15,7 @@ export function ServiceAreaGroups({ areas, cityLinks }: {
               const href = cityLinks?.get(area === "תל אביב-יפו" ? "תל אביב" : area);
               return (
                 <li key={area} className="rounded-full border border-turquoise/20 bg-turquoise/[0.08] px-3 py-1.5 text-sm">
-                  {href ? <Link className="font-bold underline underline-offset-2" href={href}>{area}</Link> : area}
+                  {href ? <Link className="font-bold underline underline-offset-2" href={href} prefetch={false}>{area}</Link> : area}
                 </li>
               );
             })}

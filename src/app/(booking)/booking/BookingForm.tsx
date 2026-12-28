@@ -217,6 +217,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
   }
   const keys = useRef({ key: "", secret: "" });
   const submitting = useRef(false);
+  const attempted = useRef(false);
   const skipOptions = sent || (acOnly && ac > 8);
   const optionsQuery = new URLSearchParams({ ac: String(ac), seats: String(seats), city }).toString();
   const options = loadedOptions?.query === optionsQuery && loadedOptions.revision === revision ? loadedOptions.data : null;
@@ -327,35 +328,51 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
     const photo = f.get("photo");
     if (photo instanceof File && photo.size) body.set("photo", photo);
     for (const image of photos) body.append("acPhoto", image);
+    async function recoverOriginal(changed: boolean) {
+      // A read-only receipt lookup cannot create a second booking.
+      const original = await readReceipt().catch(() => null);
+      if (!original?.id || !Object.hasOwn(statusLabels, original.status)) {
+        throw Error(changed
+          ? "ייתכן שהבקשה הקודמת נקלטה. בדקו עם הצוות לפני שליחה נוספת."
+          : "טרם קיבלנו אישור. המתינו מעט ונסו שוב באותו מסך בלי לשנות פרטים.");
+      }
+      setReceipt(original);
+      history.replaceState(null, "", "#request=" + keys.current.key + "." + keys.current.secret);
+      setSent(true);
+      if (changed) setError("מצאנו את הבקשה המקורית. השינויים מהניסיון האחרון לא נשמרו. לעדכון הפרטים פנו לצוות.");
+    }
+    const retry = attempted.current;
+    attempted.current = true;
     submitting.current = true;
     try {
-      const r = await fetch("/api/booking", { method: "POST", body });
+      const r = await fetch("/api/booking", { method: "POST", body }).catch(() => null);
+      if (!r || r.status >= 500) {
+        await recoverOriginal(false);
+        return;
+      }
       if (!r.ok) {
         if (r.status === 429) throw Error("התקבלו כמה בקשות ברצף. המתינו מעט ונסו שוב באותו מסך.");
         if (r.status === 409) {
           const conflict = await r.json().catch(() => null);
           if (conflict?.code === "retry_conflict") {
-            // The first reply may have been lost after a successful write.
-            // Resolve only the original receipt. Never allocate a second key.
-            const original = await readReceipt().catch(() => null);
-            if (!original?.id || !Object.hasOwn(statusLabels, original.status)) {
-              throw Error("ייתכן שהבקשה הקודמת נקלטה. בדקו עם הצוות לפני שליחה נוספת.");
-            }
-            setReceipt(original);
-            history.replaceState(null, "", "#request=" + keys.current.key + "." + keys.current.secret);
-            setSent(true);
-            setError("מצאנו את הבקשה המקורית. השינויים מהניסיון האחרון לא נשמרו. לעדכון הפרטים פנו לצוות.");
+            await recoverOriginal(true);
             return;
           }
-          navigate(2);
-          throw Error("המחיר או הזמינות דורשים בדיקה חוזרת. בחרו מועד מחדש.");
+          if (conflict?.code === "slot_unavailable" || conflict?.code === "price_changed") {
+            navigate(2);
+            throw Error("המחיר או הזמינות דורשים בדיקה חוזרת. בחרו מועד מחדש.");
+          }
         }
         throw Error(
           "לא הצלחנו לקלוט את הבקשה. בדקו את הפרטים ואת גודל התמונה ונסו שוב.",
         );
       }
-      const data = await r.json();
-      if (typeof data?.id !== "string" || !data.id.trim()) throw Error("לא התקבל אישור. נסו שוב באותו מסך.");
+      const data = await r.json().catch(() => null);
+      // An idempotent retry can refer to an already scheduled or declined request.
+      if (retry || typeof data?.id !== "string" || !data.id.trim()) {
+        await recoverOriginal(false);
+        return;
+      }
       setReceipt({
         id: data.id,
         status: "requested",
