@@ -7,12 +7,14 @@ import {hasReportedContactSubmission,markContactSubmissionReported,reportEligibl
 import {trackGoogleAnalyticsEvent} from "@/lib/google-analytics";
 import {reportGoogleAdsLeadConversion} from "@/lib/google-ads";
 import {trackMetaPixelEvent} from "@/lib/meta-pixel";
+import {hasAnalyticsConsent,hasAdStorageConsent} from "@/lib/consent";
 import styles from "./PropertyGuide.module.css";
 
 const formats:Record<string,string>={"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"};
 export default function PropertyDirect({service,code,onSaved}:{service:string,code:string,onSaved:()=>void}){
   const attempt=useRef("");
   const pending=useRef(false);
+  const reported=useRef("");
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [saved,setSaved]=useState("");
@@ -35,13 +37,32 @@ export default function PropertyDirect({service,code,onSaved}:{service:string,co
       const result=await response.json();
       const outcome=parseContactLeadOutcome(result,submissionId);
       if(!response.ok||!outcome){setError(result.error||"השליחה נכשלה. נסו שוב או עברו לוואטסאפ.");return}
-      onSaved();
       setSaved("הבקשה התקבלה. הצוות יחזור אליכם לתיאום.");
-      try{
-        reportEligibleContactLeadEvents({outcome,phone,alreadyReported:hasReportedContactSubmission(window.sessionStorage,submissionId),
-          reporters:{reportGoogleAds:reportGoogleAdsLeadConversion,reportGoogleAnalytics:()=>trackGoogleAnalyticsEvent("generate_lead"),
-          reportMeta:id=>trackMetaPixelEvent("Lead",id),markReported:()=>markContactSubmissionReported(window.sessionStorage,submissionId)}});
-      }catch{/* Storage may be blocked. */}
+      // A storage or callback exception after a confirmed write is not a failed submission.
+      let alreadyReported = reported.current === submissionId;
+      try { alreadyReported ||= hasReportedContactSubmission(window.sessionStorage, submissionId); }
+      catch { /* the in-memory guard remains available */ }
+      reportEligibleContactLeadEvents({
+        outcome, phone, alreadyReported,
+        reporters: {
+          analyticsConsent: hasAnalyticsConsent,
+          analyticsReady: () => window.__cleanBrothersGAConfigured === true && typeof window.gtag === "function",
+          marketingConsent: hasAdStorageConsent,
+          adsReady: () => typeof window.gtag === "function",
+          metaReady: () => typeof window.fbq === "function",
+          observe: (provider, state) => {
+            window.dispatchEvent(new CustomEvent("cb:lead-dispatch", { detail: { provider, state } }));
+          },
+          reportGoogleAds: reportGoogleAdsLeadConversion,
+          reportGoogleAnalytics: () => trackGoogleAnalyticsEvent("generate_lead"),
+          reportMeta: id => trackMetaPixelEvent("Lead", id),
+          markReported: () => {
+            reported.current = submissionId;
+            markContactSubmissionReported(window.sessionStorage, submissionId);
+          },
+        },
+      });
+      try { onSaved(); } catch { /* the confirmed request stays saved */ }
       if(clip){
         setSaved("הבקשה התקבלה. הסרטון עולה, השאירו את העמוד פתוח…");
         try{

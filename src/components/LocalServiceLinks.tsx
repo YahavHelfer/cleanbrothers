@@ -1,4 +1,5 @@
 import { apartmentCities } from "@/content/apartment-cities";
+import { isPublishedLocalAcCity } from "@/content/local-ac-pilot";
 import Link from "next/link";
 import { localPages, reading, services, type Topic } from "@/content/local-services";
 import { propertyCleaningServices } from "@/content/property-cleaning-services";
@@ -9,13 +10,14 @@ export function NearbyServices({slug,current}:{slug:string;current:string}) {
   const pages=localPages.filter(p=>p.slug===slug && p.path!==current);
   const wall="/air-conditioner-cleaning/"+slug;
   const extras=apartmentCities.filter(p=>p.slug===slug&&p.path!==current);
-  if (!extras.length && !pages.length && current===wall) return null;
+  const linkAc = current !== wall && isPublishedLocalAcCity(slug);
+  if (!extras.length && !pages.length && !linkAc) return null;
   return <nav aria-label="שירותים נוספים בעיר" className="mt-8 rounded-2xl border theme-card p-5">
     <h2 className="text-xl font-black">שירותים נוספים בעיר</h2>
     <div className="mt-3 flex flex-wrap gap-5">
-      {current!==wall && <Link className={linkStyle} href={wall}>ניקוי מזגנים עיליים</Link>}
+      {linkAc && <Link className={linkStyle} href={wall}>ניקוי מזגנים עיליים</Link>}
       {extras.map(p=><Link key={p.path} className={linkStyle} href={p.path}>{p.title}</Link>)}
-      {pages.map(p=><Link className={linkStyle} key={p.path} href={p.path}>{services[p.topic].name}</Link>)}
+      {pages.map(p=><Link className={linkStyle} key={p.path} href={p.path}>{p.title}</Link>)}
     </div>
   </nav>;
 }

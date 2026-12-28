@@ -1,0 +1,173 @@
+import assert from "node:assert/strict";
+import { createSourceLoader, elementTree, plain } from "./source-module.mjs";
+
+const origin = "https://local-ac-preview.invalid";
+const syntheticCrm = "https://synthetic-crm.invalid/api/integrations/leads/website";
+export const syntheticSecret = "fixture-only-secret";
+
+function storage() {
+  const values = new Map();
+  return {
+    setItem(key, value) { values.set(key, value); },
+    getItem(key) { return values.get(key) ?? null; },
+  };
+}
+
+// Optional integration mode injects only a local CRM transport, leaving
+// the actual analytics adapters wired to in-memory gtag and fbq sinks.
+export function makeHarness({
+  city, slug, consent, fields, landing, direct = false, blocked = false,
+  storageError = false, late = false, siteReview = false,
+  crmPost, loseFirstReply = false, serverConsent = consent,
+}) {
+  const google = [], meta = [], outcomes = [];
+  let retry;
+  const path = landing?.path ?? `/air-conditioner-cleaning/${slug}`;
+  const location = new URL(`${origin}${path}?${new URLSearchParams(fields)}`);
+  const jar = new Map();
+  const document = {
+    referrer: "",
+    get cookie() { return [...jar].map(([key, value]) => `${key}=${value}`).join("; "); },
+    set cookie(value) {
+      const [pair, ...options] = value.split("; ");
+      const equals = pair.indexOf("=");
+      const name = pair.slice(0, equals);
+      if (options.includes("Max-Age=0")) jar.delete(name);
+      else jar.set(name, pair.slice(equals + 1));
+    },
+  };
+  const session = storage();
+  const timers = [];
+  const window = {
+    fbq(...args) { meta.push(plain(args)); },
+    __cleanBrothersGAConfigured: !blocked && !late,
+    location,
+    gtag: blocked ? undefined : (...args) => {
+      reported.push(args[1]);
+      google.push(plain(args));
+    },
+    get sessionStorage() { if (storageError) throw Error("blocked"); return session; },
+    localStorage: storage(),
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  if (consent != null) window.localStorage.setItem("cleanbrothers-cookie-consent", consent);
+
+  const delivered = [];
+  const reported = [];
+  const loadServer = createSourceLoader({
+    env: {
+      CRM_LEAD_ENDPOINT: syntheticCrm,
+      CRM_WEBHOOK_SECRET: syntheticSecret,
+      SITE_REVIEW_MODE: siteReview ? "1" : "0",
+    },
+    async fetchImpl(url, init) {
+      assert.equal(url, syntheticCrm);
+      assert.equal(init.method, "POST");
+      assert.equal(init.headers["x-webhook-secret"], syntheticSecret);
+      const lead = JSON.parse(init.body);
+      delivered.push(lead);
+      if (crmPost) return crmPost(new Request(url, init), { params: Promise.resolve({ source: "website" }) });
+      return Response.json({
+        status: "converted",
+        leadId: "synthetic-lead",
+        eventId: "synthetic-event",
+        duplicate: false,
+        created: true,
+        conversionEligible: true,
+        submissionId: lead.referenceId,
+        conversionTransactionId: lead.referenceId,
+      });
+    },
+  });
+  const handler = loadServer("src/app/api/contact-lead/route.ts").POST;
+  const states = [];
+  const refs = [];
+  let stateIndex = 0;
+  let refIndex = 0;
+  let formRequest;
+  let formStatus;
+  const loadBrowser = createSourceLoader({
+    browser: { window, document, setTimeout: fn => timers.push(fn), FormData: class { constructor(target) { return target; } } },
+    mocks: {
+      "next/navigation": { usePathname: () => location.pathname },
+      react: {
+        useEffect: effect => effect(),
+        useState(initial) {
+          const index = stateIndex++;
+          if (!(index in states)) states[index] = typeof initial === "function" ? initial() : initial;
+          return [states[index], value => {
+            states[index] = typeof value === "function" ? value(states[index]) : value;
+          }];
+        },
+        useRef(initial) {
+          const index = refIndex++;
+          refs[index] ??= { current: initial };
+          return refs[index];
+        },
+      },
+      ...(crmPost ? {} : {
+        "@/lib/google-ads": { reportGoogleAdsLeadConversion: () => reported.push("ads") },
+        ...(direct ? {} : { "@/lib/google-analytics": { trackGoogleAnalyticsEvent: () => reported.push("analytics") } }),
+        "@/lib/meta-pixel": { trackMetaPixelEvent: () => reported.push("meta") },
+      }),
+    },
+    async fetchImpl(url, init) {
+      if (url === "/api/contact-stages") return new Response(null, { status: 204 });
+      assert.equal(url, "/api/contact-lead");
+      formRequest = JSON.parse(init.body);
+      const request = Object.assign(new Request(origin + url, { ...init, headers: { ...init.headers, origin } }), {
+        nextUrl: new URL(origin + url),
+        cookies: { get: name => name === "cb_analytics_consent" && serverConsent != null ? { value: serverConsent } : undefined },
+      });
+      const response = await handler(request);
+      formStatus = response.status;
+      if (crmPost) {
+        outcomes.push(await response.clone().json());
+        if (loseFirstReply && outcomes.length === 1) throw Error("Simulated loss after the CRM response");
+      }
+      return response;
+    },
+  });
+
+  function renderForm() {
+    stateIndex = 0;
+    refIndex = 0;
+    return loadBrowser("src/components/ContactForm.tsx").ContactForm({ initialService: landing?.service.id ?? "ניקוי מזגנים", propertyEstimateEnabled: !!landing });
+  }
+
+  async function submit() {
+    const nodes = elementTree(renderForm());
+    for (const [id, value] of Object.entries({ fullName: "Synthetic QA", phone: "0500000000", city })) {
+      const input = nodes.find(node => node.props.id === id);
+      assert.ok(input, id);
+      input.props.onChange({ target: { value } });
+    }
+    retry = () => renderForm().props.onSubmit({ preventDefault() {} });
+    await retry();
+    assert.match(formRequest.message, new RegExp(path));
+    return { formRequest, formStatus, delivered, reported };
+  }
+
+  return {
+    google, meta, outcomes,
+    retry: () => retry(),
+    ready() { window.__cleanBrothersGAConfigured = true; for (const fn of timers.splice(0)) fn(); },
+    async sendBrief() {
+      const component = loadBrowser("src/components/PropertyDirect.tsx").default;
+      let saves = 0;
+      const view = component({service:"before_occupancy", code:"0003110!21010", onSaved:()=>saves++});
+      const submit = elementTree(view).find(n => n.type === "form").props.onSubmit;
+      const currentTarget = new Map([["full_name","Synthetic QA"],["phone","0500000000"],["city",city]]);
+      const event = {currentTarget, preventDefault() {}};
+      retry = () => submit(event);
+      await Promise.all([retry(), retry()]);
+      return {formStatus, formRequest, delivered, reported, saves};
+    },
+    capture() { loadBrowser("src/components/MarketingAttributionTracker.tsx").MarketingAttributionTracker(); },
+    attribution: () => plain(loadBrowser("src/lib/marketing-attribution.ts").getStoredMarketingAttribution()),
+    submit,
+    path,
+    location,
+  };
+}

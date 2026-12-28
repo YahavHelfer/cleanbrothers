@@ -10,7 +10,7 @@ import { PublishedAcCityLinks } from "@/components/PublishedAcCityLinks";
 import { ContactForm } from "@/components/ContactForm";
 import { JsonLd } from "@/components/JsonLd";
 import { businessConfig } from "@/config/business";
-import { getLocalAcCity, isPublishedLocalAcCity, localAcBasePath } from "@/content/local-ac-pilot";
+import { getLocalAcCity, isPublishedLocalAcCity, localAcBasePath, localAcCityLinks, publishedLocalAcLinks } from "@/content/local-ac-pilot";
 import { bookingPreviewEnabled } from "@/lib/booking-preview";
 import { serviceRegistry } from "@/content/service-registry";
 import { buildMetadata } from "@/lib/seo";
@@ -24,15 +24,30 @@ import { PreviewContactActions } from "./PreviewContactActions";
 
 type LocalPageProps = { params: Promise<{ city: string }> };
 
+// Keep the full-site review separate from the AC-only branch's global redirects.
+function isCityReview() {
+  return process.env.VERCEL_ENV === "preview" &&
+    process.env.VERCEL_GIT_COMMIT_REF === "review/lead-booking-20261228";
+}
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  const isolated = isLocalAcPreview();
+  if (isSiteReview() && !isolated && !isCityReview()) return [];
+  return (isolated ? localAcCityLinks : publishedLocalAcLinks)
+    .map(({ path }) => ({ city: path.slice(localAcBasePath.length + 1) }));
+}
+
 const servicePhoto = {
   url: "/images/services/Air-conditioner-cleaning4.JPG",
   alt: "צילום מעבודת ניקוי מזגן עילי",
 };
 
 async function getPilotPage({ params }: LocalPageProps) {
-  const preview = isLocalAcPreview();
+  const isolated = isLocalAcPreview();
+  const preview = isolated || isCityReview();
   const { city: slug } = await params;
-  if (!preview && (isSiteReview() || !isPublishedLocalAcCity(slug))) notFound();
+  if ((!preview && isSiteReview()) || (!isolated && !isPublishedLocalAcCity(slug))) notFound();
   const city = getLocalAcCity(slug);
   if (!city) notFound();
 
@@ -136,12 +151,12 @@ export default async function LocalAcPage(props: LocalPageProps) {
       {!preview && <><NearbyServices slug={path.split("/").pop()!} current={path}/><MoreReading topic="mini"/></>}
       <div id="contact" className="mt-10 max-w-3xl scroll-mt-24">
         {preview && <p className="mb-3 text-sm font-semibold" id="contact-review-notice">טופס בדיקה בלבד. הזינו נתוני דמה. הפרטים לא יועברו לצוות.</p>}
-        <ContactForm initialService={serviceName} />
+        <ContactForm initialService={serviceName} review={preview} />
       </div>
 
       <section className="mt-9" aria-labelledby="local-ac-nearby-title">
         <h2 id="local-ac-nearby-title" className="text-xl font-black">ניקוי מזגנים ביישובים נוספים</h2>
-        <PublishedAcCityLinks currentPath={path} preview={preview} />
+        <PublishedAcCityLinks currentPath={path} preview={isLocalAcPreview()} />
       </section>
     </article>
   );

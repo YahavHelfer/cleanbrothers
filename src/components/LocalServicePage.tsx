@@ -27,8 +27,9 @@ export function lookup(topic:Topic,slug:string){
 type Entry=ReturnType<typeof lookup>;
 export function localMetadata(p:Entry){
  const tail={sofa:"מחיר ותיאום בבית",mini:"מחיר ובדיקת גישה",property:"מחירון לדירות"};
+ const focus = /[?.!]$/u.test(p.focus) ? p.focus : p.focus + ".";
  return {...buildMetadata({title:p.title+" | "+tail[p.topic]+" | Clean Brothers",
-  description:p.title+". "+p.focus+" "+({sofa:"בדקו מחיר פתיחה ושלחו תמונות של הספה והכתמים להצעה לפי גודל וסוג הבד.",mini:"ראו מה כולל הניקוי ואילו תמונות לשלוח לבדיקת התאמה והצעת מחיר.",property:"השוו בין מסירת קבלן, מעבר דירה וסיום שיפוץ ובדקו מחיר לפי חדרים."})[p.topic],path:p.path}),
+  description:p.title+". "+focus+" "+({sofa:"בדקו מחיר פתיחה ושלחו תמונות של הספה והכתמים להצעה לפי גודל וסוג הבד.",mini:"ראו מה כולל הניקוי ואילו תמונות לשלוח לבדיקת התאמה והצעת מחיר.",property:"בדקו מחיר לפי חדרים ושטח ושלחו תמונות של שאריות השיפוץ להצעה מותאמת."})[p.topic],path:p.path}),
   keywords:null,...(isSiteReview()?{robots:{index:false,follow:false}}:{})};
 }
 export function Crumbs({name,path,parent,label}:{name:string;path:string;parent:string;label:string}) {
@@ -58,12 +59,15 @@ const advice={
 };
 export function LocalServicePage({entry:p}:{entry:Entry}){
  const s=services[p.topic], [title,body,q,a]=advice[p.topic];
+ // Keep city URLs stable while matching the parent of newer renovation pages.
+ const parent=p.topic==="property"?"/after-renovation-cleaning":"/"+s.path;
+ const parentLabel=p.topic==="property"?"ניקיון אחרי שיפוץ":s.name;
  const price=p.topic==="sofa"?"החל מ־"+sofaStartingPrice+" ₪":p.topic==="mini"?miniCentralStartingPrice:
  "ניקיון אחרי שיפוץ · "+formatPropertyStartingPrice("after_renovation");
  const message=p.topic==="property"?"היי, אשמח להצעת מחיר לניקיון אחרי שיפוץ ב"+p.city+".":getWhatsAppMessage(s.path);
  return <article className="mx-auto max-w-5xl px-5 py-8 sm:py-12">
   <JsonLd id="local-service" data={{...buildPageServiceJsonLd({serviceName:p.title,intro:p.intro,path:p.path}),areaServed:{"@type":"City",name:p.city}}}/>
-  <Crumbs name={p.city} path={p.path} parent={"/"+s.path} label={s.name}/>
+  <Crumbs name={p.city} path={p.path} parent={parent} label={parentLabel}/>
   <header className="rounded-3xl border bg-sky-950 p-6 text-white sm:p-10">
    <p className="text-sm font-bold text-teal-200">Clean Brothers · עסק בבעלות מילואימניקים</p>
    <h1 className="mt-3 text-3xl font-black leading-tight sm:text-5xl">{p.title}</h1>
@@ -92,6 +96,6 @@ export function LocalServicePage({entry:p}:{entry:Entry}){
   )}
   <ServicePhoto topic={p.topic}/>
   <NearbyServices slug={p.slug} current={p.path}/>
-  <div className="mt-6"><MoreReading topic={p.topic}/><Link href={"/"+s.path} className={linkStyle}>לכל הפרטים על {s.name}</Link></div>
+  <div className="mt-6"><MoreReading topic={p.topic}/><Link href={parent} className={linkStyle}>לכל הפרטים על {parentLabel}</Link></div>
  </article>
 }

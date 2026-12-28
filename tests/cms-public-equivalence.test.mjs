@@ -74,6 +74,66 @@ const releaseFiles = execFileSync("git", ["ls-tree", "-r", "--name-only", releas
 const release = createSourceLoader({ env, sourceOverrides: Object.fromEntries(releaseFiles.map(file =>
   [resolve(projectRoot, file), execFileSync("git", ["show", releaseTree + ":" + file], {encoding:"utf8"})])) });
 assert.deepEqual(pages.filter(file => historicDigests[file]), Object.keys(historicDigests));
+// Transform only the reviewed fragments of the Dec 24 release. Keep both
+// historicDigests and the full-page comparison for all surrounding HTML.
+function replaceOnce(html, fragment, replacement) {
+  assert.equal(html.split(fragment).length, 2, "expected one frozen fragment");
+  return html.replace(fragment, () => replacement);
+}
+
+const propertyCardPages = new Set([
+  "src/app/(site)/page.tsx",
+  "src/app/(site)/services/page.tsx",
+  "src/app/(site)/post-renovation-cleaning/page.tsx",
+]);
+function approvedTwoRoomCards(pinned) {
+  const cards = pinned.match(/<section aria-label="שירותי ניקיון לדירות ולבתים">[\s\S]*?<\/section>/g);
+  assert.equal(cards?.length, 1);
+  let updated = cards[0];
+  // Independent Dec 25 price list. Bind each amount to its destination;
+  // two of the old cards had the same price but the new offers differ.
+  for (const [slug, oldLabel, price] of [
+    ["before-occupancy-cleaning", "החל מ־1,190 ₪, כולל מע״מ", "1,490"],
+    ["after-renovation-cleaning", "החל מ־1,430 ₪, כולל מע״מ", "1,790"],
+    ["contractor-apartment-cleaning", "לדירה בודדת החל מ־1,190 ₪, כולל מע״מ", "1,590"],
+  ]) {
+    const matches = updated.match(/<li\b[^>]*>[\s\S]*?<\/li>/g).filter(item => item.includes(`href="/${slug}"`));
+    assert.equal(matches.length, 1, slug);
+    const card = matches[0];
+    updated = replaceOnce(updated, card, replaceOnce(card, `>${oldLabel}</p>`, `>דירת 2 חדרים החל מ־${price} ₪</p>`));
+  }
+  return replaceOnce(pinned, cards[0], updated);
+}
+
+function approvedAcChanges(pinned, current) {
+  // These independent section hashes come from production a4d64cc (Dec 27).
+  // Reject any markup change, including extra links or tracking elements.
+  const section = (pattern, digest) => {
+    const found = current.match(pattern);
+    assert.equal(found?.length, 1, String(pattern));
+    assert.equal(createHash("sha256").update(found[0]).digest("hex"), digest);
+    return found[0];
+  };
+  const tour = section(/<section dir="rtl" id="cleaning-tour"[^>]*>[\s\S]*?<\/section>/g,
+    "0bcf87afe3643adef4dc196d604fb9193208ee8717a666193bd1345238adf2be");
+  assert.match(tour, /<video data-clip="ac01" muted="" playsInline="" preload="none"/);
+  assert.equal(tour.match(/<button type="button" aria-label=/g)?.length, 8);
+  const comparison = section(/<section dir="rtl" aria-label="השוואת רכיבי המזגן">[\s\S]*?<\/section>/g,
+    "6b8975301f82a4e8b8dd4137cad1f566e260eda80d8e1e27edec88e2560d94e2");
+  assert.match(comparison, /type="range" min="0" max="100"/);
+  assert.equal(comparison.match(/loading="lazy"/g)?.length, 2);
+  const originalTour = pinned.match(/<section id="cleaning-tour"[^>]*data-film="ac"[^>]*>[\s\S]*?<\/section>/g);
+  assert.equal(originalTour?.length, 1);
+  let html = replaceOnce(pinned, originalTour[0], tour);
+  const results = '<section id="ac-results"';
+  html = replaceOnce(html, results, comparison + results);
+  const anchor = 'ומה מצריך בדיקה של טכנאי.</p>';
+  const clarification = '<h2 class="mt-5 text-2xl font-black">מחפשים ניקוי וחיטוי מזגנים?</h2>' +
+    '<p class="my-3 max-w-3xl leading-8">ניקוי עמוק מסיר לכלוך מחלקי המזגן הנגישים. אם חשוב לכם גם חיטוי, ציינו זאת ' +
+    '<a class="font-bold underline underline-offset-4" href="#contact-form">בבקשה להצעת מחיר</a>. נבדוק מה מתאים לדגם שלכם ונפרט מראש מה כלול בטיפול. אין התחייבות לחיטוי מלא או להסרת כל ריח.</p>';
+  return replaceOnce(html, anchor, anchor + clarification);
+}
+
 for (const file of pages) test(`${file.endsWith('/air-conditioner-cleaning/page.tsx') ? 'prepared AC relevance revision' : 'verified deployed page content, links and metadata'} retained: ${file}`, async () => {
   const oldPage = file.endsWith('/air-conditioner-cleaning/page.tsx') ? acExpected(file) : before(file), newPage = after(file);
   const original = renderToStaticMarkup(await oldPage.default());
@@ -101,7 +161,11 @@ for (const file of pages) test(`${file.endsWith('/air-conditioner-cleaning/page.
     assert.equal(createHash("sha256").update(canonicalReactIds(expected) + "\n" + JSON.stringify(expectedMetadata)).digest("hex"), historicDigests[file]);
     assert.ok(releaseFiles.includes(file));
     const pinned = release(file);
-    assert.equal(canonicalReactIds(current), canonicalReactIds(renderToStaticMarkup(await pinned.default())));
+    const frozen = renderToStaticMarkup(await pinned.default());
+    const approved = propertyCardPages.has(file) ? approvedTwoRoomCards(frozen)
+      : file.endsWith("/air-conditioner-cleaning/page.tsx") ? approvedAcChanges(frozen, current)
+      : frozen;
+    assert.equal(canonicalReactIds(current), canonicalReactIds(approved));
     assert.deepEqual(await metadata(newPage), await metadata(pinned));
   } else {
     assert.equal(canonicalReactIds(current), canonicalReactIds(expected));

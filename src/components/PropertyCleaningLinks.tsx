@@ -14,7 +14,6 @@ export function PropertyCleaningLinks({ preview = false }: { preview?: boolean }
             </h3>
             <p className="mt-2 leading-7 theme-muted">{service.description}</p>
             <p className="mt-2 text-sm font-bold theme-muted">
-              {service.id === "contractor_apartment" && "לדירה בודדת "}
               {formatPropertyStartingPrice(service.id)}
             </p>
           </li>

@@ -1,3 +1,4 @@
+import { TeamCleaningTour } from "./TeamCleaningTour";
 import { PropertyGuide } from "./PropertyGuide";
 import { isAcPriceAlignmentPreview } from "@/lib/local-ac-preview";
 import type { Metadata } from "next";
@@ -35,6 +36,7 @@ export function ServiceLandingPage({ config, crmServiceName = config.serviceName
   const dedicatedPropertyService = getPropertyCleaningService(config.path);
   const phoneHref = "tel:0559577731";
   const preview = isAcPriceAlignmentPreview();
+  const whatsappHref = preview ? undefined : getWhatsAppLink(miniCentral ? "היי, אשמח לתאם ניקוי מזגן מיני מרכזי. היישוב שלי: ___. מצרף/ת תמונות של המזגן ופתח הגישה." : propertyCleaning ? "היי, אשמח לקבל הצעת מחיר לניקיון אחרי שיפוץ ולפני אכלוס" : `היי, אשמח לקבל הצעת מחיר עבור ${config.serviceName}.`, config.path);
   return ServiceLandingView({
     preview,
     config,
@@ -44,7 +46,8 @@ export function ServiceLandingPage({ config, crmServiceName = config.serviceName
     phoneNumber: <GoogleCallTrackingNumber>055-957-7731</GoogleCallTrackingNumber>,
     phoneHref: preview ? undefined : phoneHref,
     whatsappService: dedicatedPropertyService?.key,
-    whatsappHref: preview ? undefined : getWhatsAppLink(miniCentral ? "היי, אשמח לתאם ניקוי מזגן מיני מרכזי. היישוב שלי: ___. מצרף/ת תמונות של המזגן ופתח הגישה." : propertyCleaning ? "היי, אשמח לקבל הצעת מחיר לניקיון אחרי שיפוץ ולפני אכלוס" : `היי, אשמח לקבל הצעת מחיר עבור ${config.serviceName}.`, config.path),
+    whatsappHref,
+    tour: dedicatedPropertyService && !preview ? <TeamCleaningTour service={dedicatedPropertyService.key} whatsappHref={whatsappHref} whatsappService={dedicatedPropertyService.key} /> : null,
     jsonLd: <>
       <JsonLd id={`${config.path.slice(1)}-service-jsonld`} data={buildPageServiceJsonLd(config)} />
       <JsonLd id={`${config.path.slice(1)}-breadcrumb-jsonld`} data={{

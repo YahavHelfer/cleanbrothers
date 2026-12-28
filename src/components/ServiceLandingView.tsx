@@ -2,7 +2,6 @@ import { ApartmentReveal } from "./ApartmentReveal";
 import { ApartmentComparison } from "./ApartmentComparison";
 import { ServiceProof } from "./ServiceProof";
 import { Suspense } from "react";
-import { TeamCleaningTour } from "./TeamCleaningTour";
 import { CleaningFilm } from "./CleaningFilm";
 import { ServiceResources } from "./LocalServiceLinks";
 import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
@@ -69,11 +68,12 @@ const serviceQuoteCopy: Record<string, { summary?: string; useIntro?: boolean; r
 };
 
 export function ServiceLandingView({
-  config, contact, guide, phoneNumber, phoneHref, whatsappHref, whatsappService, jsonLd, video, preview = false,
+  config, contact, guide, tour, phoneNumber, phoneHref, whatsappHref, whatsappService, jsonLd, video, preview = false,
 }: {
   config: ServiceLandingConfig;
   contact: ReactNode;
   guide?: ReactNode;
+  tour?: ReactNode;
   phoneNumber: ReactNode;
   phoneHref?: string;
   whatsappHref?: string;
@@ -110,9 +110,9 @@ export function ServiceLandingView({
       <ServiceHero
         eyebrow={config.eyebrow}
         summary={dedicatedPropertyService && !preview ? ({
-          before_occupancy:"צריכים ניקיון דירה לפני מעבר? נגיע עם ציוד לניקוי המטבח וחדרי הרחצה. אפשר לתאם גם ניקוי חלונות ומסילות.",
-          after_renovation:"מנקים אבק בנייה מהרצפה ומהמסילות. שלחו תמונות של כתמי צבע ורובה ונבדוק מה אפשר להסיר בלי לפגוע במשטח.",
-          contractor_apartment:"ניקיון אחרי בנייה בדירה חדשה מקבלן. שלחו את היישוב ומועד המסירה ונבדוק זמינות לפני הכנסת הרהיטים."
+          before_occupancy:"צריכים ניקיון דירה לפני מעבר? ספרו לנו מתי מגיעים המובילים. נתאם ניקוי מטבח וחדרי רחצה ונפרט בהצעה אילו ארונות, חלונות ומסילות כלולים.",
+          after_renovation:"אחרי השיפוץ נשאר אבק בנייה ברצפה ובמסילות? ננקה את האזורים שסיכמנו. שלחו תמונות של שאריות צבע ורובה כדי שנבדוק מה אפשר להסיר לפי סוג המשטח.",
+          contractor_apartment:"ניקיון אחרי בנייה בדירה חדשה מקבלן, בין מסירת המפתח להכנסת הרהיטים. ציינו מתי מסתיימים התיקונים ונבדוק זמינות לניקוי אבק הבנייה ושאריות הגמר."
         })[dedicatedPropertyService.id] : heroSummary}
         title={miniCentral ? "ניקוי מזגן מיני מרכזי" : config.h1}
         breadcrumbs={<nav aria-label="פירורי לחם" className="mb-5 text-sm font-bold text-white/75">
@@ -175,7 +175,7 @@ export function ServiceLandingView({
       </Suspense>}
       {sofaCleaning && !preview && <CleaningFilm service="sofa" />}
       {dedicatedPropertyService && !preview && <ApartmentReveal service={dedicatedPropertyService.id} />}
-      {dedicatedPropertyService && !preview && <TeamCleaningTour service={dedicatedPropertyService.key} whatsappHref={whatsappHref} whatsappService={whatsappService} />}
+      {dedicatedPropertyService && !preview && tour}
       {propertyCleaning && !dedicatedPropertyService && !preview && <CleaningFilm service="walkthrough" />}
       {dedicatedPropertyService && !preview && (
         <ApartmentComparison />

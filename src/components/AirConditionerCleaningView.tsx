@@ -2,7 +2,6 @@ import { ServiceProof } from "./ServiceProof";
 import { Suspense } from "react";
 import { BeforeAfterCard } from "./BeforeAfterCard";
 import { AcPartsComparison } from "./AcPartsComparison";
-import { TeamCleaningTour } from "./TeamCleaningTour";
 import { CleaningFilm } from "./CleaningFilm";
 import { MoreReading } from "./LocalServiceLinks";
 import { ServiceHero, ServiceIntroduction } from "@/components/ServiceHero";
@@ -73,7 +72,7 @@ function buildStructuredData(content: AirConditionerCleaningContent) {
   };
 }
 
-export function AirConditionerCleaningView({ content = acBaseline, media, serviceImages, preview = false, contact, phone, popup, whatsappHref, multipleUnitsHref, phoneHref, bookingHref }: { content?: AirConditionerCleaningContent; media?: ResolvedMedia[]; serviceImages?: SharedServiceImage[]; preview?: boolean; contact?: ReactNode; phone?: ReactNode; popup?: ReactNode; whatsappHref?: string; multipleUnitsHref?: string; phoneHref?: string; bookingHref?: string }) {
+export function AirConditionerCleaningView({ content = acBaseline, media, serviceImages, preview = false, contact, phone, popup, whatsappHref, multipleUnitsHref, phoneHref, bookingHref, tour }: { tour?: ReactNode; content?: AirConditionerCleaningContent; media?: ResolvedMedia[]; serviceImages?: SharedServiceImage[]; preview?: boolean; contact?: ReactNode; phone?: ReactNode; popup?: ReactNode; whatsappHref?: string; multipleUnitsHref?: string; phoneHref?: string; bookingHref?: string }) {
   const { trustItems, intentSignals, cleaningAreas, processSteps, faqs, promotion } = content;
   const hero = serviceImages ?? specialMedia(content, "hero", media);
   const includedAreas = cleaningAreas.slice(0, 3).map(area => area.title).join(", ");
@@ -146,7 +145,7 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
       />
       {promotion.enabled && (preview ? <aside aria-label="תצוגת המבצע"><AcPromotionContent promotion={promotion} preview /></aside> : popup)}
       {!preview && <Suspense fallback={null}><ServiceProof kind="ac"/></Suspense>}
-      {!preview && <TeamCleaningTour service="air-conditioner-cleaning" whatsappHref={whatsappHref} whatsappService="ניקוי מזגנים" />}
+      {!preview && tour}
       <ServiceIntroduction text={content.serviceDescription}>
         <ul className="service-intro-trust">{trustItems.map(item => <li key={item}>{item}</li>)}</ul>
         <nav aria-label="מידע על ניקוי מזגנים" className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm font-bold underline underline-offset-4">
@@ -321,6 +320,8 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
       {!preview && <><section className="section-container py-5">
         <h2 className="text-2xl font-black">מתי שטיפת הפילטרים לא מספיקה?</h2>
         <p className="my-3 max-w-3xl leading-8">אם הריח חוזר גם כשהפילטרים נקיים, כדאי לבדוק את סוללת המאייד ואת המאיץ. ציינו את הדגם אם הוא ידוע וצלמו את המזגן מבחוץ. נבדוק אילו חלקים נגישים לניקוי עמוק ומה מצריך בדיקה של טכנאי.</p>
+        <h2 className="mt-5 text-2xl font-black">מחפשים ניקוי וחיטוי מזגנים?</h2>
+        <p className="my-3 max-w-3xl leading-8">ניקוי עמוק מסיר לכלוך מחלקי המזגן הנגישים. אם חשוב לכם גם חיטוי, ציינו זאת <a className="font-bold underline underline-offset-4" href="#contact-form">בבקשה להצעת מחיר</a>. נבדוק מה מתאים לדגם שלכם ונפרט מראש מה כלול בטיפול. אין התחייבות לחיטוי מלא או להסרת כל ריח.</p>
         <MoreReading topic="mini"/>
         <Link href="/business-ac-cleaning" className="inline-block py-3 font-bold underline underline-offset-4">תיאום ניקוי של כמה מזגנים במשרד או בעסק</Link>
       </section><GuideLinks /></>}

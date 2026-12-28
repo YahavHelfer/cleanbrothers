@@ -11,6 +11,10 @@ type Clip = keyof typeof data.clips;
 const folder = (clip: string) => clip.startsWith("ac0") ? "/tour/ac" : "/tour/team";
 const media = (clip: string, mobile: boolean) => `${folder(clip)}/${clip}${mobile ? "-mobile" : ""}.mp4`;
 
+function saveDataRequested() {
+  return (navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData === true;
+}
+
 export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
   service: Service; whatsappHref?: string; whatsappService?: string;
 }) {
@@ -49,7 +53,7 @@ export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
   }
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const motion = () => setPaused(mq.matches);
+    const motion = () => setPaused(mq.matches || saveDataRequested());
     const visibility = () => setForeground(!document.hidden);
     motion(); visibility();
     const observer = new IntersectionObserver(([entry]) => {
@@ -72,7 +76,7 @@ export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
   }, [canPlay, url]);
   const warm = canPlay && playing && fraction >= (isAc ? .15 : .75) && index + 1 < count;
   useEffect(() => {
-    if (!warm || (navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData) return;
+    if (!warm || saveDataRequested()) return;
     if (isAc) {
       const key = media(film.order[index+1], mobile);
       if (nextAc.current?.key === key) return;
@@ -88,7 +92,7 @@ export function TeamCleaningTour({ service, whatsappHref, whatsappService }: {
     return () => { next.removeAttribute("src"); next.load(); };
   }, [warm, index, mobile, film, isAc]);
   useEffect(() => {
-    if (isAc && warm) {
+    if (isAc && warm && !saveDataRequested()) {
       const poster = new Image();
       poster.src = `/tour/ac/${film.order[index + 1]}.webp`;
     }
