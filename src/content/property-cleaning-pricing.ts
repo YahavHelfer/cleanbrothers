@@ -1,21 +1,25 @@
 import { propertyCleaningServices } from "./property-cleaning-services.ts";
 
-// Approved market-pricing workbook, 2026-12-25. Public calculator: 2–6 rooms.
+// VAT-inclusive consumer prices. Minimums already reflect the revised opening prices.
+// Use the original span only to retain the established size/condition steps and ceilings.
+const openingBandExtension = 600;
 export const propertyCleaningPrices = [
-  { rooms: 2, typicalArea: 55, before: [1490, 1990], contractor: [1590, 2190], after: [1790, 2390] },
-  { rooms: 3, typicalArea: 75, before: [1690, 2290], contractor: [1890, 2490], after: [2090, 2790] },
-  { rooms: 4, typicalArea: 95, before: [1990, 2790], contractor: [2290, 3090], after: [2490, 3390] },
-  { rooms: 5, typicalArea: 115, before: [2390, 3190], contractor: [2690, 3690], after: [2990, 3990] },
-  { rooms: 6, typicalArea: 140, before: [2890, 3790], contractor: [3190, 4290], after: [3490, 4790] },
+  { rooms: 2, typicalArea: 55, before: [890, 1990], contractor: [990, 2190], after: [1190, 2390] },
+  { rooms: 3, typicalArea: 75, before: [1090, 2290], contractor: [1290, 2490], after: [1490, 2790] },
+  { rooms: 4, typicalArea: 95, before: [1390, 2790], contractor: [1690, 3090], after: [1890, 3390] },
+  { rooms: 5, typicalArea: 115, before: [1790, 3190], contractor: [2090, 3690], after: [2390, 3990] },
+  { rooms: 6, typicalArea: 140, before: [2290, 3790], contractor: [2590, 4290], after: [2890, 4790] },
 ] as const;
 
 // Internal indicative reference only: never display as an automatic quote.
 export const propertyPersonalQuoteReference = [
-  { rooms: 1, before: [1290, 1690], contractor: [1390, 1790], after: [1590, 2090] },
-  { rooms: 7, before: [3390, 4490], contractor: [3790, 4990], after: [4190, 5590] },
-  { rooms: 8, before: [3890, 5190], contractor: [4290, 5790], after: [4890, 6490] },
+  { rooms: 1, before: [690, 1690], contractor: [790, 1790], after: [990, 2090] },
+  { rooms: 7, before: [2790, 4490], contractor: [3190, 4990], after: [3590, 5590] },
+  { rooms: 8, before: [3290, 5190], contractor: [3690, 5790], after: [4290, 6490] },
 ] as const;
 
+const smallAreaFactor = 0.85;
+export const maxOpeningArea = Math.ceil(propertyCleaningPrices[0].typicalArea * smallAreaFactor) - 1;
 export const personalQuote = "הצעת מחיר אישית";
 export const propertyConditions = [
   { id: "light", label: "לכלוך קל" },
@@ -39,7 +43,7 @@ export function getPropertyPriceBand(row: PropertyPriceRow, serviceId: PropertyS
 
 export function formatPropertyStartingPrice(serviceId: PropertyService["id"]) {
   const [minimum] = getPropertyPriceBand(propertyCleaningPrices[0], serviceId);
-  return `דירת 2 חדרים החל מ־${priceFormat.format(minimum)} ₪`;
+  return `דירת 2 חדרים החל מ־${priceFormat.format(minimum)} ₪ כולל מע״מ`;
 }
 
 export function parsePropertyEstimate(value: unknown) {
@@ -62,13 +66,16 @@ export function getPropertyEstimateRange({ service, rooms, area, condition }: Pr
   if (!row || area > row.typicalArea * 1.5) return null;
 
   const [min, max] = getPropertyPriceBand(row, service.id);
-  const areaWeight = area < row.typicalArea * 0.85 ? 0 : area > row.typicalArea * 1.15 ? 1 : 0.5;
+  const areaWeight = area < row.typicalArea * smallAreaFactor ? 0 : area > row.typicalArea * 1.15 ? 1 : 0.5;
   const conditionWeight = condition === "heavy" ? 1 : condition === "light" ? 0 : 0.5;
-  const offset = Math.round((max - min) * (areaWeight + conditionWeight) * 0.2 / 50) * 50;
-  const width = Math.round((max - min) * 0.6 / 50) * 50;
-  return [min + offset, Math.min(max, min + offset + width)];
+  const stepSpan = max - (min + openingBandExtension);
+  const offset = Math.round(stepSpan * (areaWeight + conditionWeight) * 0.2 / 50) * 50;
+  const width = Math.round(stepSpan * 0.6 / 50) * 50;
+  const ceiling = Math.min(max, max - stepSpan + offset + width);
+  return [min + offset, ceiling];
 }
 
+// This copy is recognized exactly by CRM lead attribution. Keep wire text stable.
 export function getPropertyEstimateSummary(estimate: PropertyEstimate) {
   const { service, rooms, area, condition } = estimate;
   const roomsLabel = rooms === "house" || rooms === "other" ? roomLabels[rooms] : `${rooms} חדרים`;

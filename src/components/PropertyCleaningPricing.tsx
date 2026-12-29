@@ -1,5 +1,5 @@
 import { PropertyCleaningCalculator } from "@/components/PropertyCleaningCalculator";
-import { formatPropertyPrice, formatPropertyStartingPrice, personalQuote, propertyCleaningPrices } from "@/content/property-cleaning-pricing";
+import { formatPropertyPrice, formatPropertyStartingPrice, maxOpeningArea, personalQuote, propertyCleaningPrices } from "@/content/property-cleaning-pricing";
 import type { getPropertyCleaningService } from "@/content/property-cleaning-services";
 
 export function PropertyCleaningPricing({ pageService, review }: { pageService: NonNullable<ReturnType<typeof getPropertyCleaningService>>; review: boolean }) {
@@ -10,7 +10,7 @@ export function PropertyCleaningPricing({ pageService, review }: { pageService: 
         <p className="mt-3 max-w-3xl leading-7 theme-muted">
           {pageService.id === "contractor_apartment" ? "ניקיון לדירה בודדת מקבלן" : pageService.label}{" "}
           <strong>{formatPropertyStartingPrice(pageService.id)}</strong>.
-          {" "}המחירון והמחשבון מציגים הערכה בלבד. להצעה מותאמת שלחו פרטים ותמונות של הנכס.
+          {" "}מחיר הפתיחה מתאים לדירה עד {maxOpeningArea} מ״ר עם לכלוך קל. כל הטווחים כוללים מע״מ. המחיר הסופי נקבע לפי פרטי הדירה, התמונות והעבודה הנדרשת.
         </p>
         {pageService.id === "contractor_apartment" && <p className="mt-2 max-w-3xl leading-7 theme-muted">
           החישוב מבוסס על מחירון ייעודי לדירה בודדת מקבלן. למספר דירות אפשר לקבל הצעה לפי הפרויקט.
@@ -46,7 +46,7 @@ export function PropertyCleaningPricing({ pageService, review }: { pageService: 
             </table>
             <h3 className="mt-5 border-t border-[var(--card-border)] pt-4 text-lg font-black">מה משפיע על המחיר?</h3>
             <p className="mt-2 text-sm leading-7 theme-muted">
-              שטח ומספר חדרים, כמות האבק ושאריות הצבע או הרובה, נגישות לנכס והיקף העבודה שסוכם. חלונות, מסילות, תריסים נגישים ופנים ארונות ריקים לפי ההיקף המוסכם. חריגים, פוליש ושטחי חוץ בתמחור נפרד.
+              שטח ומספר חדרים, כמות האבק ושאריות הצבע או הרובה, נגישות לנכס והיקף העבודה שסוכם. חלונות, מסילות, תריסים נגישים ופנים ארונות ריקים לפי ההיקף המוסכם. מרפסות, מקרר, תנור, פוליש ועבודות חריגות בתמחור נפרד. אם אין מעלית או שהגישה מוגבלת, ציינו את הקומה בטופס כדי שנוכל לדייק בהצעה.
             </p>
           </div>
           <PropertyCleaningCalculator pageService={pageService} review={review} />

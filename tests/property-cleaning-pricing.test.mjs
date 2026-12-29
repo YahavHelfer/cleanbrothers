@@ -8,15 +8,15 @@ import { createSourceLoader } from "./helpers/source-module.mjs";
 
 test("all published price bands and starting prices match the new price list", () => {
   assert.deepEqual(propertyCleaningPrices.map(({ rooms, before, contractor, after }) => [rooms, before, contractor, after]), [
-    [2, [1490, 1990], [1590, 2190], [1790, 2390]],
-    [3, [1690, 2290], [1890, 2490], [2090, 2790]],
-    [4, [1990, 2790], [2290, 3090], [2490, 3390]],
-    [5, [2390, 3190], [2690, 3690], [2990, 3990]],
-    [6, [2890, 3790], [3190, 4290], [3490, 4790]],
+    [2, [890, 1990], [990, 2190], [1190, 2390]],
+    [3, [1090, 2290], [1290, 2490], [1490, 2790]],
+    [4, [1390, 2790], [1690, 3090], [1890, 3390]],
+    [5, [1790, 3190], [2090, 3690], [2390, 3990]],
+    [6, [2290, 3790], [2590, 4290], [2890, 4790]],
   ]);
-  assert.equal(formatPropertyStartingPrice("before_occupancy"), "דירת 2 חדרים החל מ־1,490 ₪");
-  assert.equal(formatPropertyStartingPrice("after_renovation"), "דירת 2 חדרים החל מ־1,790 ₪");
-  assert.equal(formatPropertyStartingPrice("contractor_apartment"), "דירת 2 חדרים החל מ־1,590 ₪");
+  assert.equal(formatPropertyStartingPrice("before_occupancy"), "דירת 2 חדרים החל מ־890 ₪ כולל מע״מ");
+  assert.equal(formatPropertyStartingPrice("after_renovation"), "דירת 2 חדרים החל מ־1,190 ₪ כולל מע״מ");
+  assert.equal(formatPropertyStartingPrice("contractor_apartment"), "דירת 2 חדרים החל מ־990 ₪ כולל מע״מ");
 });
 
 test("property estimates stay inside the shared price bands and rise with area and condition", () => {
@@ -68,7 +68,7 @@ test("contact API forwards a server-calculated estimate with the existing lead a
   assert.equal(response.status, 200);
   assert.equal((await response.json()).conversionTransactionId, submissionId);
   assert.match(calls[0].message, /^נכס פנוי\nפרטי מחשבון הניקיון: ניקיון אחרי שיפוץ, 4 חדרים, 95 מ״ר/);
-  assert.match(calls[0].message, /2,690–3,240 ₪ \(מחיר לצרכן, הערכה ללא התחייבות\)/);
+  assert.match(calls[0].message, /2,090–3,240 ₪ \(מחיר לצרכן, הערכה ללא התחייבות\)/);
   assert.deepEqual(calls[0].marketingAttribution, marketingAttribution);
   assert.equal(calls[0].referenceId, submissionId);
   await send("before_occupancy:4:95:standard", "rejected");
@@ -112,10 +112,36 @@ test("WhatsApp preserves calculator details through the landing-page proof flow 
     }));
     const message = new URL(response.headers.get("Location")).searchParams.get("text");
     assert.match(message, /ניקיון אחרי שיפוץ[\s\S]+95 מ״ר/);
-    assert.match(message, /2,740–3,290 ₪ \(מחיר לצרכן, הערכה ללא התחייבות\)/);
+    assert.match(message, /2,140–3,290 ₪ \(מחיר לצרכן, הערכה ללא התחייבות\)/);
     assert.equal(message.includes("Abcdefghijkl1234567890"), consent === "accepted");
   }
   assert.equal(calls.length, 1);
   assert.equal(calls[0].marketingAttribution.landing_page, "/" + landing);
   assert.equal("propertyEstimate" in calls[0], false);
+});
+
+test("opening prices fall exactly once, with the previous ceilings in every size and condition band", () => {
+  // Locked published price book, before this revision. Keep independent of the new data.
+  const original = [
+    [55,[1490,1990],[1590,2190],[1790,2390]],
+    [75,[1690,2290],[1890,2490],[2090,2790]],
+    [95,[1990,2790],[2290,3090],[2490,3390]],
+    [115,[2390,3190],[2690,3690],[2990,3990]],
+    [140,[2890,3790],[3190,4290],[3490,4790]],
+  ];
+  for (const [index, [size, ...bands]] of original.entries()) {
+    for (const [i, service] of ["before_occupancy","contractor_apartment","after_renovation"].entries()) {
+      const [start, end] = bands[i];
+      for (let area = 1; area <= size * 1.5 + 1; area++) {
+        for (const [level, condition] of ["light","standard","heavy"].entries()) {
+          const key = [service, index + 2, area, condition].join(":");
+          const actual = getPropertyEstimateRange(parsePropertyEstimate(key));
+          const sizeLevel = 100 * area < 85 * size ? 0 : 100 * area > 115 * size ? 2 : 1;
+          const low = start + Math.round((end - start) * (sizeLevel + level) / 500) * 50;
+          const high = Math.min(end, low + Math.round((end - start) * 3 / 250) * 50);
+          assert.deepEqual(actual, area > 1.5 * size ? null : [low - 600, high], key);
+        }
+      }
+    }
+  }
 });

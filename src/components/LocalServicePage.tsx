@@ -13,7 +13,7 @@ import { buildDirectWhatsAppLink } from "@/lib/whatsapp";
 import { getWhatsAppMessage } from "@/lib/whatsapp-messages";
 import { sofaStartingPrice } from "@/content/upholstery-prices";
 import { miniCentralStartingPrice } from "@/content/local-ac-prices";
-import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
+import { formatPropertyStartingPrice, maxOpeningArea } from "@/content/property-cleaning-pricing";
 import { propertyCleaningLandings } from "@/data/propertyCleaningCopy";
 import { getPublicService } from "@/cms/content/public-source";
 import { getPrimaryServiceImage } from "@/lib/service-images";
@@ -72,7 +72,7 @@ export function LocalServicePage({entry:p}:{entry:Entry}){
    <p className="text-sm font-bold text-teal-200">Clean Brothers · עסק בבעלות מילואימניקים</p>
    <h1 className="mt-3 text-3xl font-black leading-tight sm:text-5xl">{p.title}</h1>
    <p className="my-4 text-xl font-bold">{price}{p.topic==="property"?"":" כולל מע״מ"}</p>
-   {p.topic==="property"&&<p className="mb-4 leading-7">מחיר הפתיחה מתייחס לדירה סטנדרטית. ההצעה הסופית תלויה בשטח, במצב הדירה ובהיקף העבודה.</p>}
+   {p.topic==="property"&&<p className="mb-4 leading-7">מחיר הפתיחה מתייחס לדירה עד {maxOpeningArea} מ״ר עם לכלוך קל. ההצעה הסופית תלויה בשטח, במצב הדירה ובהיקף העבודה.</p>}
    <p className="max-w-2xl leading-7">{p.intro}</p>
    <div id="local-service-contact" className="mt-5 flex scroll-mt-24 flex-wrap gap-3">
     <a data-whatsapp-location="hero" data-whatsapp-service={p.topic==="property"?"after-renovation-cleaning":s.path} className="btn-whatsapp" href={buildDirectWhatsAppLink(message)}>הצעת מחיר בוואטסאפ</a>

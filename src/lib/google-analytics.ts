@@ -4,6 +4,7 @@ import { sanitizeWhatsAppClickContext, type WhatsAppClickContext } from "./whats
 export const GA4_MEASUREMENT_ID = "G-B0KGLSC7VG";
 
 export type GoogleAnalyticsBusinessEvent =
+  | "property_calculator_use"
   | "generate_lead"
   | "click_whatsapp"
   | "click_phone"
@@ -50,7 +51,7 @@ export function trackGoogleAnalyticsEvent(
     }
   }
 
-  if (eventName !== "click_whatsapp" && eventName !== "click_phone") {
+  if (eventName !== "click_whatsapp" && eventName !== "click_phone" && eventName !== "property_calculator_use") {
     if (
       eventName !== "promotion_popup_impression" &&
       eventName !== "promotion_popup_close"

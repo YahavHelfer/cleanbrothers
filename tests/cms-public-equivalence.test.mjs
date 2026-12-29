@@ -90,17 +90,17 @@ function approvedTwoRoomCards(pinned) {
   const cards = pinned.match(/<section aria-label="שירותי ניקיון לדירות ולבתים">[\s\S]*?<\/section>/g);
   assert.equal(cards?.length, 1);
   let updated = cards[0];
-  // Independent Dec 25 price list. Bind each amount to its destination;
+  // Independent opening price assertions. Bind each amount to its destination;
   // two of the old cards had the same price but the new offers differ.
   for (const [slug, oldLabel, price] of [
-    ["before-occupancy-cleaning", "החל מ־1,190 ₪, כולל מע״מ", "1,490"],
-    ["after-renovation-cleaning", "החל מ־1,430 ₪, כולל מע״מ", "1,790"],
-    ["contractor-apartment-cleaning", "לדירה בודדת החל מ־1,190 ₪, כולל מע״מ", "1,590"],
+    ["before-occupancy-cleaning", "החל מ־1,190 ₪, כולל מע״מ", "890"],
+    ["after-renovation-cleaning", "החל מ־1,430 ₪, כולל מע״מ", "1,190"],
+    ["contractor-apartment-cleaning", "לדירה בודדת החל מ־1,190 ₪, כולל מע״מ", "990"],
   ]) {
     const matches = updated.match(/<li\b[^>]*>[\s\S]*?<\/li>/g).filter(item => item.includes(`href="/${slug}"`));
     assert.equal(matches.length, 1, slug);
     const card = matches[0];
-    updated = replaceOnce(updated, card, replaceOnce(card, `>${oldLabel}</p>`, `>דירת 2 חדרים החל מ־${price} ₪</p>`));
+    updated = replaceOnce(updated, card, replaceOnce(card, `>${oldLabel}</p>`, `>דירת 2 חדרים החל מ־${price} ₪ כולל מע״מ</p>`));
   }
   return replaceOnce(pinned, cards[0], updated);
 }

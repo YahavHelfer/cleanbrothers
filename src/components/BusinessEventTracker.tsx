@@ -51,6 +51,13 @@ function isCleanBrothersPhoneLink(anchor: HTMLAnchorElement) {
 
 export function BusinessEventTracker() {
   useEffect(() => {
+    const measured = new WeakSet<EventTarget>();
+    const trackCalculator = (event: Event) => {
+      if (!event.target || measured.has(event.target)) return;
+      if (trackGoogleAnalyticsEvent("property_calculator_use")) measured.add(event.target);
+    };
+    document.addEventListener("property-calculator-use", trackCalculator);
+
     const trackBusinessLink = (event: MouseEvent) => {
       if (event.type === "auxclick" && event.button !== 1) return;
       const target = event.target;
@@ -105,6 +112,7 @@ export function BusinessEventTracker() {
     document.addEventListener("auxclick", trackBusinessLink, { capture: true, passive: true });
 
     return () => {
+      document.removeEventListener("property-calculator-use", trackCalculator);
       document.removeEventListener("click", trackBusinessLink, {
         capture: true,
       });

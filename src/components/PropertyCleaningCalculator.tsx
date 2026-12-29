@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   formatPropertyPrice, getPropertyEstimateRange, getPropertyEstimateWhatsAppMessage, parsePropertyEstimate,
   personalQuote, propertyCleaningPrices, propertyConditions, propertyEstimateApplyEvent, type PropertyEstimate,
@@ -19,6 +19,17 @@ export function PropertyCleaningCalculator({ pageService, review }: { pageServic
   const range = estimate && getPropertyEstimateRange(estimate);
   const message = estimate && getPropertyEstimateWhatsAppMessage(estimate);
 
+  // One stable calculator result per visit to this component, never a conversion.
+  const calculator = useRef<HTMLElement>(null);
+  const validSelection = estimate ? selection : "";
+  useEffect(() => {
+    if (review || !validSelection) return;
+    const timer = window.setTimeout(() => {
+      calculator.current?.dispatchEvent(new Event("property-calculator-use", { bubbles: true }));
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [review, validSelection]);
+
   function fillContactForm(event: React.MouseEvent<HTMLAnchorElement>) {
     const section = document.getElementById("contact-form");
     const form = section?.querySelector("form");
@@ -34,7 +45,7 @@ export function PropertyCleaningCalculator({ pageService, review }: { pageServic
   }
 
   return (
-    <section className="min-w-0 rounded-2xl border theme-card p-4 sm:p-6" aria-labelledby="property-calculator-title">
+    <section ref={calculator} className="min-w-0 rounded-2xl border theme-card p-4 sm:p-6" aria-labelledby="property-calculator-title">
       <h3 id="property-calculator-title" className="scroll-mt-28 text-xl font-black sm:text-2xl">מחשבון הערכת מחיר</h3>
       <p className="mt-2 text-sm leading-6 theme-muted">בחרו את פרטי הנכס כדי לראות טווח משוער.</p>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -71,7 +82,7 @@ export function PropertyCleaningCalculator({ pageService, review }: { pageServic
           : estimate ? <p className="mt-1 text-xl font-black">{personalQuote}</p>
           : <p className="mt-1 text-sm">בחרו מספר חדרים והזינו שטח במ״ר במספר שלם בין 1 ל־9,999.</p>}
         {estimate && <p className="mt-2 text-sm leading-6 theme-muted">
-          {range ? "הטווח משוער, במחירי צרכן וללא התחייבות. חלונות, מסילות, תריסים נגישים ופנים ארונות ריקים לפי ההיקף המוסכם. חריגים, פוליש ושטחי חוץ בתמחור נפרד."
+          {range ? "הטווח כולל מע״מ והוא הערכה בלבד. המחיר הסופי תלוי במצב הדירה, בנגישות ובהיקף שסוכם. מרפסת, מקרר, תנור, פוליש ועבודות חריגות בתמחור נפרד."
             : "נבדוק את שטח הנכס, התמונות והיקף העבודה ונכין הצעה מותאמת."}
         </p>}
       </div>

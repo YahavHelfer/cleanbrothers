@@ -176,3 +176,16 @@ test('WhatsApp analytics accepts only enumerated context and drops raw customer/
   assert.equal(calls[0][2].campaign_source,'google');
   assert.doesNotMatch(JSON.stringify(calls),/private|0500000000|gclid|message/);
 });
+
+test("calculator usage is consent-gated and sends a path only to GA4", () => {
+  for (const consent of ["accepted","unknown","rejected"]) {
+    const { calls, helper } = loadAnalyticsHelper({ consent, pathname: "/after-renovation-cleaning" });
+    const sent = helper.trackGoogleAnalyticsEvent("property_calculator_use", { service: "unknown" });
+    assert.equal(sent, consent === "accepted");
+    assert.equal(calls.length, sent ? 1 : 0);
+    if (sent) {
+      assertSafeGa4Call(calls[0], "property_calculator_use");
+      assert.deepEqual(Object.keys(calls[0][2]).sort(), ["page_path","send_to"]);
+    }
+  }
+});
