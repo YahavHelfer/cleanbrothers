@@ -7,7 +7,7 @@ import { ServiceResources } from "./LocalServiceLinks";
 import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
 import { ServiceHero, ServiceIntroduction } from "@/components/ServiceHero";
 import { GuideLinks } from "@/components/GuideLinks";
-import { miniCentralServiceAreas, sofaServiceAreas } from "@/config/service-areas";
+import { miniCentralServiceAreas, sofaServiceAreas, propertyServiceAreas } from "@/config/service-areas";
 import { ServiceAreas, serviceAreasContent } from "@/sections/ServiceAreas";
 import { getPropertyCleaningService } from "@/content/property-cleaning-services";
 import type { WhatsAppService } from "@/lib/whatsapp-messages";
@@ -138,7 +138,7 @@ export function ServiceLandingView({
             </nav>}
         badge={quote && !quote.useIntro ? <p>{quote.request}</p> : undefined}
         actions={dedicatedPropertyService && !preview ? <>
-          <a className="service-callback-link" href="#property-pricing">{formatPropertyStartingPrice(dedicatedPropertyService.id)} · מחירון לדירה</a>
+          <a className="service-callback-link" href="#property-pricing">{formatPropertyStartingPrice(dedicatedPropertyService.id)} · חישוב מחיר לדירה</a>
           <a className="btn-primary justify-center text-center" href="#property-brief">בדיקת מחיר וזמינות</a>
           <a className="service-call-link justify-center" href={phoneHref}><Icon name="phone" className="h-5 w-5"/>שיחה עם הצוות</a>
           {dedicatedPropertyService.id === "contractor_apartment" && (
@@ -192,7 +192,7 @@ export function ServiceLandingView({
       )}
       <ServiceIntroduction text={quote?.useIntro ? quote.request : config.intro} links={<>
         <a href="#contact-form">{copy?.heroCta || "לקבלת הצעת מחיר"}</a>
-        {dedicatedPropertyService && <a href="#property-pricing">למחירון ולמחשבון</a>}
+        {dedicatedPropertyService && <a href="#property-pricing">למחשבון המחיר</a>}
         {!miniCentral && <div className="mt-7 flex flex-wrap gap-5 text-sm font-bold text-white/75">
               <NavLink href="/services" className="hover:text-turquoise focus:ring-2 focus:ring-turquoise">כל השירותים</NavLink>
               <NavLink href="/gallery" className="hover:text-turquoise focus:ring-2 focus:ring-turquoise">גלריית עבודות</NavLink>
@@ -412,7 +412,8 @@ export function ServiceLandingView({
       {!preview && <ServiceResources path={config.path}/>}
       <ServiceAreas
         content={{ ...serviceAreasContent, title: `אזורי שירות עבור ${config.serviceName}` }}
-        areas={miniCentral ? miniCentralServiceAreas : sofaCleaning ? sofaServiceAreas : undefined}
+        areas={miniCentral ? miniCentralServiceAreas : sofaCleaning ? sofaServiceAreas :
+          propertyCleaning || dedicatedPropertyService ? propertyServiceAreas : undefined}
       />
       {sofaCleaning && !preview ? <GuideLinks topic="sofa" /> : null}
       {miniCentral && !preview ? <GuideLinks /> : null}

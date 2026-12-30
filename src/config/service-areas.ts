@@ -39,7 +39,7 @@ const areasForAcCampaigns = [
 ];
 
 export const sofaServiceAreas = sharedAreas;
-export const wallMountedAcServiceAreas = [
+const coreWallAreas = [
   ...sharedAreas,
   ...areasForAcCampaigns,
   "כפר יונה",
@@ -51,7 +51,12 @@ export const miniCentralServiceAreas = [
   "יבנה",
 ];
 
-export const publicServiceAreas = [...new Set([...wallMountedAcServiceAreas, ...miniCentralServiceAreas])];
+// Limit the new corridor to the approved AC and property services.
+const northernAreas = ["חדרה", "פרדס חנה־כרכור", "אור עקיבא", "קיסריה", "חריש"];
+export const wallMountedAcServiceAreas = [...coreWallAreas, ...northernAreas];
+export const publicServiceAreas = [...new Set([...coreWallAreas, ...miniCentralServiceAreas])];
+
+export const propertyServiceAreas = [...publicServiceAreas, ...northernAreas];
 
 // Display order for the public service areas.
 const serviceRegions = [
@@ -66,6 +71,10 @@ const serviceRegions = [
   {
     name: "השרון",
     areas: ["הרצליה", "רמת השרון", "הוד השרון", "רעננה", "כפר סבא", "דרום השרון", "כוכב יאיר–צור יגאל", "נתניה", "כפר יונה", "אבן יהודה", "קדימה-צורן", "תל מונד", "חוף השרון"],
+  },
+  {
+    name: "חדרה והסביבה",
+    areas: northernAreas,
   },
   {
     name: "השפלה ומודיעין",

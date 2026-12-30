@@ -54,11 +54,12 @@ const initialState: FormState = {
 type ContactFormProps = {
   initialService?: string;
   businessAc?: boolean;
+  cassetteAc?: boolean;
   propertyEstimateEnabled?: boolean;
   review?: boolean;
 };
 
-export function ContactForm({ initialService = "", businessAc = false, propertyEstimateEnabled = false, review = false }: ContactFormProps) {
+export function ContactForm({ initialService = "", businessAc = false, cassetteAc = false, propertyEstimateEnabled = false, review = false }: ContactFormProps) {
   const propertyCleaningHub = initialService === "ניקיון אחרי שיפוץ ולפני אכלוס";
   const propertyCleaning = propertyCleaningServices.find(service => service.id === initialService || service.label === initialService);
   const availableServices = propertyCleaningHub || propertyCleaning
@@ -170,7 +171,7 @@ export function ContactForm({ initialService = "", businessAc = false, propertyE
           phone: values.phone,
           service: values.service,
           city: values.city,
-          message: `עמוד הפנייה: ${window.location.pathname}\n${businessAc ? "פנייה עסקית: ניקוי מזגנים לעסקים, משרדים ומוסדות.\n" : ""}${values.message}${addon?"\nנא לתמחר בנפרד גם "+addon:""}`,
+          message: `עמוד הפנייה: ${window.location.pathname}\n${cassetteAc ? "בקשת הצעת מחיר לניקוי מזגן קסטה בתקרה.\n" : businessAc ? "פנייה עסקית: ניקוי מזגנים לעסקים, משרדים ומוסדות.\n" : ""}${values.message}${addon?"\nנא לתמחר בנפרד גם "+addon:""}`,
           submissionId, consent,
           ...(estimateSelection ? { propertyEstimate: estimateSelection } : {}),
       });
@@ -272,7 +273,9 @@ export function ContactForm({ initialService = "", businessAc = false, propertyE
           מעדיפים שנחזור אליכם?
         </h2>
         <p className="mt-2 text-sm leading-7 theme-muted sm:text-base">
-          {businessAc
+          {cassetteAc
+            ? "השאירו שם וטלפון. ציינו כמה יחידות קסטה יש, היכן הן מותקנות ומה גובה התקרה המשוער."
+            : businessAc
             ? "השאירו שם וטלפון לקבלת הצעת מחיר לעסק. אפשר לציין סוג עסק, מספר מזגנים וניקוי חד פעמי או תקופתי."
             : defaultService === "ניקוי מזגן מיני מרכזי"
             ? "אין צורך בתמונה כדי להשאיר פנייה. השאירו שם וטלפון ונחזור אליכם לתיאום; נבדוק יחד את הגישה למזגן ואת היקף הניקוי."
@@ -389,7 +392,7 @@ export function ContactForm({ initialService = "", businessAc = false, propertyE
             className="field min-h-32 resize-none"
             value={values.message}
             onChange={(event) => updateField("message", event.target.value)}
-            placeholder={businessAc ? "סוג העסק, מספר המזגנים, סוגי המערכות וניקוי חד פעמי או תקופתי" : defaultService === "ניקוי מזגן מיני מרכזי" ? "ציינו את היישוב, דגם המזגן ופרטים על פתח הגישה" : propertyCleaning ? propertyCleaning.quotePrompt : propertyCleaningHub ? "יישוב, גודל הנכס ומועד הניקיון המבוקש" : "כתבו בקצרה מה תרצו לנקות ומה מצב הריפוד"}
+            placeholder={cassetteAc ? "יישוב, מספר יחידות קסטה, גובה התקרה והגישה מתחת לכל יחידה" : businessAc ? "סוג העסק, מספר המזגנים, סוגי המערכות וניקוי חד פעמי או תקופתי" : defaultService === "ניקוי מזגן מיני מרכזי" ? "ציינו את היישוב, דגם המזגן ופרטים על פתח הגישה" : propertyCleaning ? propertyCleaning.quotePrompt : propertyCleaningHub ? "יישוב, גודל הנכס ומועד הניקיון המבוקש" : "כתבו בקצרה מה תרצו לנקות ומה מצב הריפוד"}
           />
         </label>
       </div>

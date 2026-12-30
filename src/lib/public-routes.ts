@@ -6,7 +6,7 @@ import { guidePaths } from "@/content/guide-routes";
 // Published CMS slugs are resolved separately, through their existing allowlist.
 export const publicPagePaths = [
   "/", "/services", ...managedServiceKeys.map(key => `/${key}`),
-  "/business-ac-cleaning", ...propertyCleaningServices.map(service => service.href),
+  "/business-ac-cleaning", "/cassette-air-conditioner-cleaning", ...propertyCleaningServices.map(service => service.href),
   "/gallery", "/about", "/contact", "/privacy-policy",
   "/accessibility-statement", "/data-deletion",
   ...guidePaths,

@@ -1,11 +1,11 @@
 import { apartmentCities } from "./apartment-cities";
 import { getLocalAcCity, isPublishedLocalAcCity } from "./local-ac-pilot";
-import { sofaServiceAreas, miniCentralServiceAreas, publicServiceAreas } from "../config/service-areas";
+import { sofaServiceAreas, miniCentralServiceAreas, propertyServiceAreas } from "../config/service-areas";
 
 export const services = {
   sofa: { path: "sofa-cleaning", name: "ניקוי ספות", areas: sofaServiceAreas },
   mini: { path: "mini-central-air-conditioner-cleaning", name: "ניקוי מזגן מיני מרכזי", areas: miniCentralServiceAreas },
-  property: { path: "post-renovation-cleaning", name: "ניקיון אחרי שיפוץ ולפני אכלוס", areas: publicServiceAreas },
+  property: { path: "post-renovation-cleaning", name: "ניקיון אחרי שיפוץ ולפני אכלוס", areas: propertyServiceAreas },
 } as const;
 export type Topic = keyof typeof services;
 

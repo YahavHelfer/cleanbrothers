@@ -10,7 +10,7 @@ const site = "https://www.cleanbrothers.co.il";
 const production = { VERCEL_ENV: "production", VERCEL_GIT_COMMIT_REF: "main" };
 
 for (const mode of ["production", "preview"]) {
-  test(`all 68 city routes render with matching SEO and visibility in ${mode}`, async () => {
+  test(`all 75 city routes render with matching SEO and visibility in ${mode}`, async () => {
     const review = mode === "preview";
     const load = createSourceLoader({
       env: review ? { VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_REF: previewBranch } : production,
@@ -21,8 +21,8 @@ for (const mode of ["production", "preview"]) {
       ...load("src/content/local-ac-pilot.ts").publishedLocalAcLinks,
     ];
     const links = new Set(entries.map(e => e.path));
-    assert.equal(entries.length, 68);
-    assert.equal(links.size, 68);
+    assert.equal(entries.length, 75);
+    assert.equal(links.size, 75);
     const sitemap = new Set((await load("src/app/sitemap.ts").default()).map(e => e.url));
     const titles = new Set(), descriptions = new Set(), staticPaths = new Set();
     for (const service of new Set(entries.map(e => e.path.split("/")[1]))) {
@@ -87,14 +87,14 @@ test("the AC review does not expose other previews, unknown cities or AC-only re
   assert.equal((await review("next.config.ts").default.redirects()).length, 0);
 });
 
-test("the 15 other city links stay navigable without route prefetch", () => {
+test("the 22 other city links stay navigable without route prefetch", () => {
   const load = createSourceLoader({env:production});
   const { PublishedAcCityLinks } = load("src/components/PublishedAcCityLinks.tsx");
   const { publishedLocalAcLinks } = load("src/content/local-ac-pilot.ts");
   for (const {path} of publishedLocalAcLinks) {
     const groups = PublishedAcCityLinks({currentPath:path}).props.children;
     const links = elementTree(groups.type(groups.props)).filter(n => n.props.href);
-    assert.equal(links.length, 15, path);
+    assert.equal(links.length, 22, path);
     assert.ok(links.every(n => n.props.prefetch === false && n.props.href !== path), path);
   }
 });

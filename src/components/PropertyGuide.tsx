@@ -126,7 +126,7 @@ export function PropertyGuide({ service, review }: { service: PropertyCleaningKe
           <a href="#cleaning-tour">מה כולל הניקיון? ←</a></div>
       </> : <>
         <div className={styles.result}>
-          <strong>{price===personalQuote?"נכין לכם הצעה אישית":"מחירון כללי לפי מספר חדרים, כולל מע״מ"}</strong>
+          <strong>{price===personalQuote?"נכין לכם הצעה אישית":"אומדן לפי מספר חדרים, כולל מע״מ"}</strong>
           {price!==personalQuote && <b>{price}</b>}
           {price !== personalQuote && <p>מחיר הפתיחה מתאים לדירה קטנה עם לכלוך קל. <a href="#property-calculator-title">בדקו טווח לפי השטח ומצב הדירה במחשבון</a>.</p>}
           <p>{price===personalQuote?"כדי לתמחר את הנכס נבדוק יחד את השטח והיקף העבודה. אפשר לצרף סרטון בוואטסאפ.":scope}</p>

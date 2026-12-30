@@ -27,7 +27,8 @@ type LocalPageProps = { params: Promise<{ city: string }> };
 // Keep the full-site review separate from the AC-only branch's global redirects.
 function isCityReview() {
   return process.env.VERCEL_ENV === "preview" &&
-    process.env.VERCEL_GIT_COMMIT_REF === "review/lead-booking-20261228";
+    (process.env.VERCEL_GIT_COMMIT_REF === "review/lead-booking-20261228" ||
+      process.env.AC_NORTH_REVIEW === "1");
 }
 
 export const dynamicParams = false;
@@ -138,6 +139,10 @@ export default async function LocalAcPage(props: LocalPageProps) {
         <AcPricingCards preview={preview} whatsappHref={whatsappHref} multipleUnitsHref={multipleUnitsHref} />
       </section>
 
+      {city.name === "קיסריה" && <nav aria-label="מיזוג במשרד" className="mt-4 flex flex-wrap gap-5 font-bold underline underline-offset-4">
+        <Link href="/cassette-air-conditioner-cleaning">ניקוי מזגן קסטה</Link>
+        <Link href="/business-ac-cleaning">ניקוי מזגנים במשרדים</Link>
+      </nav>}
       <section aria-labelledby="local-ac-prices" className="mt-8 max-w-3xl space-y-4">
         <h2 id="local-ac-prices" className="text-2xl font-black">מה ההבדל בין סוגי הניקוי?</h2>
         <ul className="list-disc space-y-2 ps-5 leading-7">

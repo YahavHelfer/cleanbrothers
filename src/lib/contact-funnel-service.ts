@@ -6,6 +6,6 @@ const funnelServices = new Set([
 // These categories belong only to aggregate counters. Keep the original
 // service for the lead, campaign evidence and contact destination.
 export function contactFunnelService(service: string) {
-  if (service === "business-ac-cleaning") return "air-conditioner-cleaning";
+  if (service === "business-ac-cleaning" || service === "cassette-air-conditioner-cleaning") return "air-conditioner-cleaning";
   return funnelServices.has(service) ? service : null;
 }

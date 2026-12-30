@@ -2,20 +2,20 @@ import { propertyCleaningServices } from "./property-cleaning-services.ts";
 
 // VAT-inclusive consumer prices. Minimums already reflect the revised opening prices.
 // Use the original span only to retain the established size/condition steps and ceilings.
-const openingBandExtension = 600;
+const openingBandExtension = 300;
 export const propertyCleaningPrices = [
-  { rooms: 2, typicalArea: 55, before: [890, 1990], contractor: [990, 2190], after: [1190, 2390] },
-  { rooms: 3, typicalArea: 75, before: [1090, 2290], contractor: [1290, 2490], after: [1490, 2790] },
-  { rooms: 4, typicalArea: 95, before: [1390, 2790], contractor: [1690, 3090], after: [1890, 3390] },
-  { rooms: 5, typicalArea: 115, before: [1790, 3190], contractor: [2090, 3690], after: [2390, 3990] },
-  { rooms: 6, typicalArea: 140, before: [2290, 3790], contractor: [2590, 4290], after: [2890, 4790] },
+  { rooms: 2, typicalArea: 55, before: [1190, 1990], contractor: [1290, 2190], after: [1490, 2390] },
+  { rooms: 3, typicalArea: 75, before: [1390, 2290], contractor: [1590, 2490], after: [1790, 2790] },
+  { rooms: 4, typicalArea: 95, before: [1690, 2790], contractor: [1990, 3090], after: [2190, 3390] },
+  { rooms: 5, typicalArea: 115, before: [2090, 3190], contractor: [2390, 3690], after: [2690, 3990] },
+  { rooms: 6, typicalArea: 140, before: [2590, 3790], contractor: [2890, 4290], after: [3190, 4790] },
 ] as const;
 
 // Internal indicative reference only: never display as an automatic quote.
 export const propertyPersonalQuoteReference = [
-  { rooms: 1, before: [690, 1690], contractor: [790, 1790], after: [990, 2090] },
-  { rooms: 7, before: [2790, 4490], contractor: [3190, 4990], after: [3590, 5590] },
-  { rooms: 8, before: [3290, 5190], contractor: [3690, 5790], after: [4290, 6490] },
+  { rooms: 1, before: [990, 1690], contractor: [1090, 1790], after: [1290, 2090] },
+  { rooms: 7, before: [3090, 4490], contractor: [3490, 4990], after: [3890, 5590] },
+  { rooms: 8, before: [3590, 5190], contractor: [3990, 5790], after: [4590, 6490] },
 ] as const;
 
 const smallAreaFactor = 0.85;

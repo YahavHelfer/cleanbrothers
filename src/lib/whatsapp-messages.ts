@@ -4,6 +4,7 @@ const [beforeOccupancy, afterRenovation, contractorApartment] = propertyCleaning
 
 // Code-owned customer copy. WhatsApp messages contain no CRM reference.
 export const whatsappMessages = {
+  "cassette-air-conditioner-cleaning": "היי, אשמח להצעת מחיר לניקוי מזגן קסטה בתקרה. אצרף צילום של היחידה ופרטי הגישה.",
   "business-ac-cleaning": "היי, אשמח לקבל הצעת מחיר לניקוי מזגנים לעסק, למשרד או למוסד.",
   general: "היי, הגעתי דרך אתר Clean Brothers ואשמח לקבל פרטים על השירותים שלכם 😊",
   "air-conditioner-cleaning": "היי, אשמח לקבל הצעת מחיר לניקוי מזגן אצלכם 😊",
@@ -44,6 +45,7 @@ export function getWhatsAppNavigationMessage(service: WhatsAppService, attributi
 export function resolveWhatsAppService(pathname: string, message = ""): WhatsAppService {
   const propertyCleaning = getPropertyCleaningService(pathname.replace(/\/$/, ""));
   if (propertyCleaning) return propertyCleaning.key;
+  if (pathname.replace(/\/$/, "") === "/cassette-air-conditioner-cleaning" || /מזגן קסטה/.test(message)) return "cassette-air-conditioner-cleaning";
   if (pathname.replace(/\/$/, "") === "/business-ac-cleaning" ||
     /ניקוי מזגנים לעסק/.test(message)) return "business-ac-cleaning";
   const candidates: [RegExp, WhatsAppService][] = [

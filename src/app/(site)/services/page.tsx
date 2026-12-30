@@ -61,6 +61,10 @@ export default async function ServicesPage() {
             </Link>
           </div>
 
+          <nav aria-label="שירותי מיזוג נוספים" className="mb-8 grid gap-3 sm:grid-cols-2">
+            <Link className="rounded-2xl border theme-card p-5 font-black underline underline-offset-4" href="/business-ac-cleaning">ניקוי מזגנים למשרדים ולעסקים</Link>
+            <Link className="rounded-2xl border theme-card p-5 font-black underline underline-offset-4" href="/cassette-air-conditioner-cleaning">ניקוי מזגן קסטה בתקרה</Link>
+          </nav>
           <div className="grid gap-5 sm:gap-7">
             {rows.map((service, index) => (
               <article

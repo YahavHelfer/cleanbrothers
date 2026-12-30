@@ -98,6 +98,7 @@ test("the approved city pages are canonical, discoverable and use the shared con
     "petah-tikva", "rosh-haayin", "herzliya", "tel-aviv",
     "ramat-gan", "givatayim", "bnei-brak", "bat-yam", "holon", "ramat-hasharon",
     "hod-hasharon", "raanana", "kfar-saba", "kiryat-ono", "rishon-lezion", "modiin-maccabim-reut",
+    "netanya", "kfar-yona", "hadera", "pardes-hanna-karkur", "or-akiva", "caesarea", "harish",
   ];
   const cityPaths = cities.map(city => `/air-conditioner-cleaning/${city}`);
   const siteUrl = "https://www.cleanbrothers.co.il";

@@ -86,6 +86,23 @@ const propertyCardPages = new Set([
   "src/app/(site)/services/page.tsx",
   "src/app/(site)/post-renovation-cleaning/page.tsx",
 ]);
+function approvedAcLinks(html, file) {
+  if (file === "src/app/(site)/page.tsx") {
+    for(const [name, slug] of [["נתניה", "netanya"], ["כפר יונה", "kfar-yona"]]) {
+      html = replaceOnce(html, `>${name}</li>`,
+        `><a class="font-bold underline underline-offset-2" href="/air-conditioner-cleaning/${slug}">${name}</a></li>`);
+    }
+  }
+  if (file === "src/app/(site)/services/page.tsx") {
+    const anchor = 'השוואה בין שירותי הניקיון לדירה</a></div>';
+    const css = "rounded-2xl border theme-card p-5 font-black underline underline-offset-4";
+    html = replaceOnce(html, anchor, anchor +
+      '<nav aria-label="שירותי מיזוג נוספים" class="mb-8 grid gap-3 sm:grid-cols-2">' +
+      `<a class="${css}" href="/business-ac-cleaning">ניקוי מזגנים למשרדים ולעסקים</a>` +
+      `<a class="${css}" href="/cassette-air-conditioner-cleaning">ניקוי מזגן קסטה בתקרה</a></nav>`);
+  }
+  return html;
+}
 function approvedTwoRoomCards(pinned) {
   const cards = pinned.match(/<section aria-label="שירותי ניקיון לדירות ולבתים">[\s\S]*?<\/section>/g);
   assert.equal(cards?.length, 1);
@@ -93,9 +110,9 @@ function approvedTwoRoomCards(pinned) {
   // Independent opening price assertions. Bind each amount to its destination;
   // two of the old cards had the same price but the new offers differ.
   for (const [slug, oldLabel, price] of [
-    ["before-occupancy-cleaning", "החל מ־1,190 ₪, כולל מע״מ", "890"],
-    ["after-renovation-cleaning", "החל מ־1,430 ₪, כולל מע״מ", "1,190"],
-    ["contractor-apartment-cleaning", "לדירה בודדת החל מ־1,190 ₪, כולל מע״מ", "990"],
+    ["before-occupancy-cleaning", "החל מ־1,190 ₪, כולל מע״מ", "1,190"],
+    ["after-renovation-cleaning", "החל מ־1,430 ₪, כולל מע״מ", "1,490"],
+    ["contractor-apartment-cleaning", "לדירה בודדת החל מ־1,190 ₪, כולל מע״מ", "1,290"],
   ]) {
     const matches = updated.match(/<li\b[^>]*>[\s\S]*?<\/li>/g).filter(item => item.includes(`href="/${slug}"`));
     assert.equal(matches.length, 1, slug);
@@ -162,7 +179,7 @@ for (const file of pages) test(`${file.endsWith('/air-conditioner-cleaning/page.
     assert.ok(releaseFiles.includes(file));
     const pinned = release(file);
     const frozen = renderToStaticMarkup(await pinned.default());
-    const approved = propertyCardPages.has(file) ? approvedTwoRoomCards(frozen)
+    const approved = propertyCardPages.has(file) ? approvedAcLinks(approvedTwoRoomCards(frozen), file)
       : file.endsWith("/air-conditioner-cleaning/page.tsx") ? approvedAcChanges(frozen, current)
       : frozen;
     assert.equal(canonicalReactIds(current), canonicalReactIds(approved));
