@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { hasAnalyticsConsent } from "@/lib/consent";
+import { GA4_MEASUREMENT_ID } from "@/lib/google-analytics";
 import styles from "./CleaningFilm.module.css";
 
 const films = {
@@ -52,9 +54,11 @@ const films = {
   },
 } as const;
 
-export function CleaningFilm({ service = "ac", contactHref = "#contact-form" }: {
+export function CleaningFilm({ service = "ac", contactHref = "#contact-form", realAc = false, whatsappHref }: {
   service?: keyof typeof films;
   contactHref?: string;
+  realAc?: boolean;
+  whatsappHref?: string;
 }) {
   const { title, steps } = films[service];
   const player = useRef<HTMLVideoElement>(null);
@@ -63,6 +67,40 @@ export function CleaningFilm({ service = "ac", contactHref = "#contact-form" }: 
   const [chapter, setChapter] = useState(0);
   const [running, setRunning] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  const viewed = useRef(false);
+  const seen = useRef(new Set<number>());
+  const reported = useRef(new Set<number>());
+  const finger = useRef<[number, number] | null>(null);
+  function track(name: string, index: number, extra: Record<string, string | number> = {}) {
+    if (realAc && hasAnalyticsConsent() && typeof window.gtag === "function")
+      window.gtag("event", name, {send_to: GA4_MEASUREMENT_ID, service: "air-conditioner-cleaning", step: "real-ac-" + (index + 1), step_index: index + 1, ...extra});
+  }
+
+  function watch(video: HTMLVideoElement) {
+    if (!realAc || video.seeking || !video.duration || (!video.ended && video.paused)) return;
+    const index = steps.filter(([at]) => at <= video.currentTime).length - 1;
+    if (!seen.current.has(index)) { seen.current.add(index); track("cleaning_tour_step", index); }
+    let watched = 0;
+    for (let i = 0; i < video.played.length; i++) watched += video.played.end(i) - video.played.start(i);
+    for (const percent of [25,50,75,100]) {
+      if (watched + 0.05 >= video.duration * percent / 100 && !reported.current.has(percent)) {
+        reported.current.add(percent); track("cleaning_tour_progress",index,{percent});
+      }
+    }
+  }
+
+  function select(index: number, method: string) {
+    const video = player.current;
+    if (!video || index < 0 || index >= steps.length) return;
+    const at = steps[index][0];
+    track("cleaning_tour_navigate", chapter, {method, target_step:index+1});
+    setChapter(index);
+    if (video.readyState === 0) { pending.current = at; video.preload = "auto"; }
+    else video.currentTime = at;
+    manualPause.current = false;
+    video.play().catch(() => setRunning(false));
+  }
 
   useEffect(() => {
     const video = player.current!;
@@ -102,11 +140,16 @@ export function CleaningFilm({ service = "ac", contactHref = "#contact-form" }: 
   }
 
   return <section id={service === "ac-results" ? "ac-results" : "cleaning-tour"} dir="rtl" className={styles.film} data-film={service} aria-label={title}>
-    <div className={styles.screen}>
-      <video src={`/tour/${service}.mp4`} ref={player} muted playsInline preload="none" aria-label={title}
-        onPlaying={() => setRunning(true)} onPause={() => setRunning(false)}
+    <div className={styles.screen}
+      onTouchStart={realAc ? e => {finger.current = [e.touches[0].clientX, e.touches[0].clientY];} : undefined}
+      onTouchEnd={realAc ? e => {const start = finger.current; finger.current = null; if (!start) return;
+        const dx = e.changedTouches[0].clientX-start[0], dy=e.changedTouches[0].clientY-start[1];
+        if (Math.abs(dx)>50 && Math.abs(dx)>2*Math.abs(dy)) select(chapter+(dx>0?1:-1),"swipe");
+      } : undefined}>
+      <video src={realAc ? "/tour/ac-real-tagged.mp4" : `/tour/${service}.mp4`} poster={realAc ? "/tour/ac-real-poster.webp" : undefined} ref={player} muted playsInline preload="none" aria-label={title}
+        onPlaying={({currentTarget}) => {setRunning(true); if (realAc && !viewed.current) {viewed.current=true; track("cleaning_tour_start",chapter);} watch(currentTarget);}} onPause={() => setRunning(false)}
         onError={() => { setRunning(false); setFailed(true); }}
-        onEnded={() => { manualPause.current = true; setRunning(false); }}
+        onEnded={({currentTarget}) => { watch(currentTarget); manualPause.current = true; setRunning(false); }}
         onLoadedMetadata={({ currentTarget }) => {
           if (pending.current !== null) {
             currentTarget.currentTime = pending.current;
@@ -115,6 +158,7 @@ export function CleaningFilm({ service = "ac", contactHref = "#contact-form" }: 
         }}
         onTimeUpdate={({ currentTarget }) => {
           if (currentTarget.seeking || pending.current !== null) return;
+          watch(currentTarget);
           const time = currentTarget.currentTime;
           setChapter(steps.filter(([at]) => at <= time).length - 1);
         }} />
@@ -122,23 +166,16 @@ export function CleaningFilm({ service = "ac", contactHref = "#contact-form" }: 
     </div>
     <div className={styles.details}>
       {service === "walkthrough" && <strong className={styles.caption}>הדמיית ניקיון · סיור של 38 שניות</strong>}
+      {realAc && <strong className={styles.caption}>צילום מעבודה של Clean Brothers</strong>}
       <h2>{title}</h2>
       <div role="group" aria-label={`בחירת שלב בסרטון – ${title}`} className={styles.steps}>
         {steps.map(([at, label], i) => <button type="button" key={at} aria-pressed={chapter === i} aria-label={label}
-          onClick={() => {
-            const video = player.current!;
-            setChapter(i);
-            if (video.readyState === 0) {
-              pending.current = at;
-              video.preload = "auto";
-            } else video.currentTime = at;
-            manualPause.current = false;
-            video.play().catch(() => setRunning(false));
-          }}>{i + 1}</button>)}
+          onClick={() => select(i,"chapter")}>{i + 1}</button>)}
       </div>
       <h3>{steps[chapter][1]}</h3>
       <p>{steps[chapter][2]}</p>
-      <a href={contactHref}>לבקשת הצעת מחיר ←</a>
+      <a href={contactHref} onClick={() => {if (viewed.current) track("cleaning_tour_quote",chapter);}}>לבקשת הצעת מחיר ←</a>
+      {realAc && whatsappHref && <a href={whatsappHref} data-whatsapp-location="contact" data-whatsapp-service="ניקוי מזגנים" style={{marginInlineStart:"1rem"}} onClick={() => {if (viewed.current) track("cleaning_tour_whatsapp",chapter);}}>הצעה ב־WhatsApp</a>}
     </div>
   </section>;
 }
