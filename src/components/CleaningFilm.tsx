@@ -54,13 +54,25 @@ const films = {
   },
 } as const;
 
+// Boundaries in the 30 fps real-footage edit. The water insert is part of the rinse chapter.
+const realAcSteps = [
+  [0, "לפני הניקוי והוצאת המסננים", "מתחילים בתקריב של פתח האוויר לפני הניקוי, ואז מוציאים את המסננים."],
+  [133/30, films.ac.steps[1][1], films.ac.steps[1][2]],
+  [222/30, films.ac.steps[2][1], films.ac.steps[2][2]],
+  [278/30, films.ac.steps[3][1], films.ac.steps[3][2]],
+  [398/30, "שטיפה יסודית", "שוטפים את הלכלוך ואת שאריות חומר הניקוי. בסוף השלב רואים את המים שנאספו בשטיפה."],
+  [586/30, films.ac.steps[5][1], films.ac.steps[5][2]],
+  [687/30, "אחרי הניקוי", "חוזרים לפתח יציאת האוויר ורואים מקרוב את התריסים לאחר הניקוי."],
+] as const;
+
 export function CleaningFilm({ service = "ac", contactHref = "#contact-form", realAc = false, whatsappHref }: {
   service?: keyof typeof films;
   contactHref?: string;
   realAc?: boolean;
   whatsappHref?: string;
 }) {
-  const { title, steps } = films[service];
+  const { title } = films[service];
+  const steps = realAc ? realAcSteps : films[service].steps;
   const player = useRef<HTMLVideoElement>(null);
   const manualPause = useRef(false);
   const pending = useRef<number | null>(null);
