@@ -53,13 +53,14 @@ const initialState: FormState = {
 
 type ContactFormProps = {
   initialService?: string;
+  wallAc?: boolean;
   businessAc?: boolean;
   cassetteAc?: boolean;
   propertyEstimateEnabled?: boolean;
   review?: boolean;
 };
 
-export function ContactForm({ initialService = "", businessAc = false, cassetteAc = false, propertyEstimateEnabled = false, review = false }: ContactFormProps) {
+export function ContactForm({ initialService = "", wallAc = false, businessAc = false, cassetteAc = false, propertyEstimateEnabled = false, review = false }: ContactFormProps) {
   const propertyCleaningHub = initialService === "ניקיון אחרי שיפוץ ולפני אכלוס";
   const propertyCleaning = propertyCleaningServices.find(service => service.id === initialService || service.label === initialService);
   const availableServices = propertyCleaningHub || propertyCleaning
@@ -392,7 +393,9 @@ export function ContactForm({ initialService = "", businessAc = false, cassetteA
             className="field min-h-32 resize-none"
             value={values.message}
             onChange={(event) => updateField("message", event.target.value)}
-            placeholder={cassetteAc ? "יישוב, מספר יחידות קסטה, גובה התקרה והגישה מתחת לכל יחידה" : businessAc ? "סוג העסק, מספר המזגנים, סוגי המערכות וניקוי חד פעמי או תקופתי" : defaultService === "ניקוי מזגן מיני מרכזי" ? "ציינו את היישוב, דגם המזגן ופרטים על פתח הגישה" : propertyCleaning ? propertyCleaning.quotePrompt : propertyCleaningHub ? "יישוב, גודל הנכס ומועד הניקיון המבוקש" : "כתבו בקצרה מה תרצו לנקות ומה מצב הריפוד"}
+            placeholder={wallAc && values.service === "ניקוי מזגנים"
+              ? "כמה מזגנים עיליים תרצו לנקות? אפשר לציין גם מה מפריע לכם במזגן."
+              : cassetteAc ? "יישוב, מספר יחידות קסטה, גובה התקרה והגישה מתחת לכל יחידה" : businessAc ? "סוג העסק, מספר המזגנים, סוגי המערכות וניקוי חד פעמי או תקופתי" : defaultService === "ניקוי מזגן מיני מרכזי" ? "ציינו את היישוב, דגם המזגן ופרטים על פתח הגישה" : propertyCleaning ? propertyCleaning.quotePrompt : propertyCleaningHub ? "יישוב, גודל הנכס ומועד הניקיון המבוקש" : "כתבו בקצרה מה תרצו לנקות ומה מצב הריפוד"}
           />
         </label>
       </div>

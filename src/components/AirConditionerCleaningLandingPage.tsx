@@ -13,5 +13,5 @@ export function AirConditionerCleaningLandingPage({content = acBaseline, media, 
  const preview = isAcPriceAlignmentPreview();
  const whatsappHref = getWhatsAppLink("היי, אשמח לשלוח תמונה של המזגן ולקבל הערכת מחיר לניקוי מזגן.");
  const tour = preview ? null : <CleaningFilm realAc whatsappHref={whatsappHref} />;
- return <AirConditionerCleaningView preview={preview} tour={tour} content={content} media={media} serviceImages={serviceImages} bookingHref={bookingHref} contact={<ContactForm initialService={serviceRegistry["air-conditioner-cleaning"].crmName} />} phone={<GoogleCallTrackingNumber />} phoneHref="tel:0559577731" whatsappHref={whatsappHref} popup={null} multipleUnitsHref={getWhatsAppLink("היי, יש לי כמה מזגנים בבית. אשמח לשלוח את כל התמונות ולקבל הערכה מרוכזת.")} />;
+ return <AirConditionerCleaningView preview={preview} tour={tour} content={content} media={media} serviceImages={serviceImages} bookingHref={bookingHref} contact={<ContactForm wallAc initialService={serviceRegistry["air-conditioner-cleaning"].crmName} />} phone={<GoogleCallTrackingNumber />} phoneHref="tel:0559577731" whatsappHref={whatsappHref} popup={null} multipleUnitsHref={getWhatsAppLink("היי, יש לי כמה מזגנים בבית. אשמח לשלוח את כל התמונות ולקבל הערכה מרוכזת.")} />;
 }
