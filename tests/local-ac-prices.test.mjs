@@ -99,6 +99,7 @@ test("the approved city pages are canonical, discoverable and use the shared con
     "ramat-gan", "givatayim", "bnei-brak", "bat-yam", "holon", "ramat-hasharon",
     "hod-hasharon", "raanana", "kfar-saba", "kiryat-ono", "rishon-lezion", "modiin-maccabim-reut",
     "netanya", "kfar-yona", "hadera", "pardes-hanna-karkur", "or-akiva", "caesarea", "harish",
+    "even-yehuda", "kadima-zoran", "tel-mond", "emek-hefer", "lev-hasharon",
   ];
   const cityPaths = cities.map(city => `/air-conditioner-cleaning/${city}`);
   const siteUrl = "https://www.cleanbrothers.co.il";
@@ -144,7 +145,7 @@ test("the approved city pages are canonical, discoverable and use the shared con
     assert.equal(metadata.robots, undefined);
     assert.equal(metadata.alternates.canonical, siteUrl + path);
     const service = nodes.find(node => node.props.id === "local-ac-service").props.data;
-    assert.deepEqual(plain(service.areaServed), { "@type": "City", name: cityLinks[index].name });
+    assert.deepEqual(plain(service.areaServed), { "@type": ["emek-hefer", "lev-hasharon"].includes(city) ? "AdministrativeArea" : "City", name: cityLinks[index].name });
     const breadcrumbs = nodes.find(node => node.props.id === "local-ac-breadcrumbs").props.data;
     assert.equal(breadcrumbs.itemListElement.at(-1).item, siteUrl + path);
     assert.equal((await previewRoute.generateMetadata(props)).robots.index, false);

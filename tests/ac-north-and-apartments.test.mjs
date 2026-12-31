@@ -40,7 +40,7 @@ for(const review of [true,false]) {
       assert.ok(!areas.sofaServiceAreas.includes(city));
     }
     const route=load("src/app/(site)/air-conditioner-cleaning/[city]/page.tsx");
-    assert.equal(route.generateStaticParams().length,23);
+    assert.equal(route.generateStaticParams().length,28);
     const {PropertyCleaningPricing}=load("src/components/PropertyCleaningPricing.tsx");
     for(const pageService of load("src/content/property-cleaning-services.ts").propertyCleaningServices) {
       const html=renderToStaticMarkup(PropertyCleaningPricing({pageService,review}));

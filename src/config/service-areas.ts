@@ -53,7 +53,7 @@ export const miniCentralServiceAreas = [
 
 // Limit the new corridor to the approved AC and property services.
 const northernAreas = ["חדרה", "פרדס חנה־כרכור", "אור עקיבא", "קיסריה", "חריש"];
-export const wallMountedAcServiceAreas = [...coreWallAreas, ...northernAreas];
+export const wallMountedAcServiceAreas = [...coreWallAreas, ...northernAreas, "עמק חפר", "לב השרון"];
 export const publicServiceAreas = [...new Set([...coreWallAreas, ...miniCentralServiceAreas])];
 
 export const propertyServiceAreas = [...publicServiceAreas, ...northernAreas];
@@ -70,7 +70,7 @@ const serviceRegions = [
   },
   {
     name: "השרון",
-    areas: ["הרצליה", "רמת השרון", "הוד השרון", "רעננה", "כפר סבא", "דרום השרון", "כוכב יאיר–צור יגאל", "נתניה", "כפר יונה", "אבן יהודה", "קדימה-צורן", "תל מונד", "חוף השרון"],
+    areas: ["הרצליה", "רמת השרון", "הוד השרון", "רעננה", "כפר סבא", "דרום השרון", "כוכב יאיר–צור יגאל", "נתניה", "כפר יונה", "אבן יהודה", "קדימה-צורן", "תל מונד", "חוף השרון", "עמק חפר", "לב השרון"],
   },
   {
     name: "חדרה והסביבה",
