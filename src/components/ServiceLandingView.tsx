@@ -64,8 +64,8 @@ const serviceQuoteCopy: Record<string, { summary?: string; useIntro?: boolean; r
   },
   "/sofa-cleaning": {
     useIntro: true,
-    request: "התמונה המלאה עוזרת לנו להעריך את גודל הספה, והתקריב עוזר לנו להתאים את הניקוי לבד.",
-    cta: "שלחו תמונות להערכת מחיר",
+    request: "תמונה של הספה כולה עוזרת לנו להעריך את גודלה. אם תרצו, אפשר לצרף תקריב של הבד.",
+    cta: "שלחו תמונה להערכת מחיר",
   },
   "/mini-central-air-conditioner-cleaning": {
     summary: `אנחנו מנקים את המסננים ופתחי האוויר של המזגן המיני־מרכזי, ואת החלקים ביחידה הפנימית שאפשר להגיע אליהם דרך פתח השירות בתקרה. המחיר ${miniCentralStartingPrice} כולל מע״מ. ניקוי תעלות מתומחר בנפרד.`,
@@ -140,10 +140,14 @@ export function ServiceLandingView({
         </div>
       </>:(dedicatedPropertyService||sofaCleaning)&&!preview ? <>
         <LeadHero kind={sofaCleaning?"sofa":"property"} title={config.h1} wa={whatsappHref} phone={phoneHref} service={whatsappService}
+         artwork={sofaCleaning ? <picture>
+           <source media="(min-width: 1000px)" srcSet="/motion/sofa-extraction-wide.webp" />
+           <img className="cb-sofa-photo" src="/motion/sofa-extraction.webp" width={760} height={570} alt="" fetchPriority="high" />
+         </picture> : undefined}
          price={dedicatedPropertyService?getPropertyPriceBand(propertyCleaningPrices[0],dedicatedPropertyService.id)[0]:sofaStartingPrice}
          jump={sofaCleaning&&config.beforeAfter&&config.resultsHidden!==true?"#service-results":sofaCleaning?"#contact-form":"#property-pricing"}
          label={sofaCleaning&&config.beforeAfter&&config.resultsHidden!==true?"לתוצאות לפני ואחרי":sofaCleaning?"לבקשת הצעה":"למחשבון מחיר הדירה"}
-         note={sofaCleaning?"להצעת מחיר שלחו שתי תמונות של הספה":"אומדן ראשוני. הצעה סופית לאחר בדיקת הפרטים."}/>
+         note={sofaCleaning?"שלחו תמונה של הספה להצעת מחיר":"אומדן ראשוני. הצעה סופית לאחר בדיקת הפרטים."}/>
         {sofaCleaning&&<QuoteBrief path={config.path} whatsappHref={whatsappHref}/>}
         {dedicatedPropertyService&&<PropertyCleaningPricing pageService={dedicatedPropertyService} review={isSiteReview()} />}
         <div className="section-container cb-more">

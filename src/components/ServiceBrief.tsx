@@ -36,7 +36,7 @@ const sofaPhotoGuide: Pick<Guide, "question" | "items"> = {
  question: "מה לשלוח בוואטסאפ להצעת מחיר?",
  items: [
    "צלמו את הספה מרחוק כך שיראו את כולה.",
-   "צרפו צילום מקרוב של הבד כדי שנראה את המרקם.",
+   "אפשר גם לצרף תקריב של הבד כדי שנראה את המרקם.",
    "ציינו אם יש כתמים או ריחות חריגים ובאיזה אזור בספה.",
  ],
 };
@@ -51,7 +51,7 @@ export function QuoteBrief({path,whatsappHref}:{path:string;whatsappHref?:string
    {whatsappHref ? (
      <a href={whatsappHref} className="cb-request" data-whatsapp-location="quote"
         data-whatsapp-service={isWhatsAppService(path.slice(1)) ? path.slice(1) : undefined}
-        target="_blank" rel="noreferrer">לשליחת התמונות בוואטסאפ</a>
+        target="_blank" rel="noreferrer">{sofa ? "שלחו תמונה בוואטסאפ" : "לשליחת התמונות בוואטסאפ"}</a>
    ) : <a href="#contact-form" className="cb-request">לבקשת הצעת מחיר</a>}
  </section>;
 }

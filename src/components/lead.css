@@ -264,3 +264,16 @@ body .cb-directory a:hover{border-color:#00a39a;box-shadow:0 4px 18px #003d6220}
  body .cb-hero[data-kind="service"] .cb-caption{font-size:.81rem}
  body .cb-hero[data-kind="service"] .cb-note{line-height:1.3;font-size:.9rem}
 }
+
+/* Main sofa service only. Keep the gallery photo clear of the copy. */
+.cb-scene img.cb-sofa-photo{object-position:55% 11%}
+@media(min-width:760px){
+ .cb-scene:has(.cb-sofa-photo){width:55%}
+ .cb-scene:has(.cb-sofa-photo)::after{background:linear-gradient(90deg,transparent 57%,#041d3419 71%,#041d34 100%)}
+ .cb-scene img.cb-sofa-photo{object-position:78% 10%}
+}
+@media(max-width:759px){
+ .cb-scene:has(.cb-sofa-photo){height:clamp(253px,78vw,445px)}
+ .cb-scene:has(.cb-sofa-photo)::after{background:linear-gradient(0deg,#041d34 0%,#041d34f2 15%,#041d3499 33%,transparent 58%)}
+ .cb-hero:has(.cb-sofa-photo) .cb-main{padding-top:clamp(161px,52vw,302px)}
+}
