@@ -269,7 +269,7 @@ export function ServiceLandingView({
               <div className="rounded-2xl border border-turquoise/25 bg-turquoise/[0.08] p-4 sm:p-5">
                 <p className="text-sm font-bold">תוספת לניקוי המערכת לפי הצורך</p>
                 <p className="mt-1 font-bold">
-                  <bdi className="text-3xl font-black text-turquoise-dark sm:text-4xl">{acDuctCleaningPrice} ₪</bdi>{" "}לתעלה
+                  <bdi className="text-3xl font-black text-turquoise-dark sm:text-4xl">{acDuctCleaningPrice} ₪</bdi>{" "}פעם אחת לעד שש תעלות בכל הביקור, עם ניקוי מערכת
                 </p>
               </div>
             </div>

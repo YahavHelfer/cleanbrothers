@@ -1,5 +1,8 @@
 "use client";
 
+import { MINI } from "@/lib/mini-price";
+import { useMini } from "./MiniSelection";
+import { miniName,miniMoney } from "@/lib/mini-message";
 import { WallRequest, useWallOffer } from "./WallOffer";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { getPropertyEstimateSummary, parsePropertyEstimate, propertyEstimateApplyEvent } from "@/content/property-cleaning-pricing";
@@ -70,11 +73,22 @@ export function ContactForm({ initialService = "", wallAc = false, businessAc = 
   const defaultService = contactServiceOptions.find(
     (option) => option.value === initialService || option.label === initialService,
   )?.value ?? "";
+  const mini=useMini();
   const [addon,setAddon]=useState("");
   const [values, setValues] = useState<FormState>(() => ({
     ...initialState,
+    city: mini?.city ?? "",
     service: defaultService,
   }));
+  const miniChoice=values.service===miniName ? mini?.snapshot:undefined;
+  const miniHash=JSON.stringify(miniChoice);
+  const initialMiniCity=useRef(mini?.city);
+  useEffect(()=>{
+    if(mini?.city && !initialMiniCity.current){
+      initialMiniCity.current=mini.city;
+      setValues(previous=>previous.city?previous:{...previous,city:mini.city});
+    }
+  },[mini?.city]);
   const wallSelection = useWallOffer();
   const quantity = wallAc && values.service === "ניקוי מזגנים" ? wallSelection?.count : null;
   const [errors, setErrors] = useState<Partial<FormState>>({});
@@ -89,10 +103,10 @@ export function ContactForm({ initialService = "", wallAc = false, businessAc = 
   const [estimateSelection, setEstimateSelection] = useState("");
   const estimate = parsePropertyEstimate(estimateSelection);
   useEffect(() => {
-    if (!wallAc) return;
+    if (!wallAc && !miniHash) return;
     formRevisionRef.current += 1;
     submissionAttemptRef.current = null;
-  }, [quantity, wallAc]);
+  }, [quantity, wallAc,miniHash]);
 
   useEffect(() => {
     const form = formRef.current;
@@ -118,7 +132,8 @@ export function ContactForm({ initialService = "", wallAc = false, businessAc = 
     formRevisionRef.current += 1;
     submissionAttemptRef.current = null;
     setValues((current) => ({ ...current, [field]: value }));
-    if (field === "service") setEstimateSelection("");
+    if (field === "service") {setEstimateSelection("");setAddon("");}
+    if (field==="city") mini?.setCity?.(value);
     setErrors((current) => ({ ...current, [field]: undefined }));
     setSubmitted(false);
     setSubmissionError("");
@@ -161,6 +176,7 @@ export function ContactForm({ initialService = "", wallAc = false, businessAc = 
     }
 
     isSubmissionInFlightRef.current = true;
+    mini?.setBusy?.(true);
     const submissionAttempt = getOrCreateContactSubmissionAttempt(
       submissionAttemptRef.current,
       formRevisionRef.current,
@@ -180,6 +196,7 @@ export function ContactForm({ initialService = "", wallAc = false, businessAc = 
           phone: values.phone,
           service: values.service,
           city: values.city,
+          ...(miniChoice?{miniCentral:miniChoice}:{}),
           message: `עמוד הפנייה: ${window.location.pathname}\n${cassetteAc ? "בקשת הצעת מחיר לניקוי מזגן קסטה בתקרה.\n" : businessAc ? "פנייה עסקית: ניקוי מזגנים לעסקים, משרדים ומוסדות.\n" : ""}${quantity ? "כמות מזגנים עיליים באותו ביקור: " + quantity + "\n" : ""}${values.message}${addon?"\nנא לתמחר בנפרד גם "+addon:""}`,
           submissionId, consent,
           ...(estimateSelection ? { propertyEstimate: estimateSelection } : {}),
@@ -252,7 +269,7 @@ export function ContactForm({ initialService = "", wallAc = false, businessAc = 
 
       setAddon("");
       setSubmitted(true);
-      setValues({ ...initialState, service: defaultService });
+      setValues({ ...initialState, service: defaultService,city:mini?.city??"" });
       setEstimateSelection("");
       submissionAttemptRef.current = null;
       formRevisionRef.current += 1;
@@ -265,6 +282,7 @@ export function ContactForm({ initialService = "", wallAc = false, businessAc = 
       );
     } finally {
       isSubmissionInFlightRef.current = false;
+      mini?.setBusy?.(false);
       setIsSubmitting(false);
     }
   }
@@ -286,14 +304,15 @@ export function ContactForm({ initialService = "", wallAc = false, businessAc = 
             ? "השאירו שם וטלפון. ציינו כמה יחידות קסטה יש, היכן הן מותקנות ומה גובה התקרה המשוער."
             : businessAc
             ? "השאירו שם וטלפון לקבלת הצעת מחיר לעסק. אפשר לציין סוג עסק, מספר מזגנים וניקוי חד פעמי או תקופתי."
-            : defaultService === "ניקוי מזגן מיני מרכזי"
-            ? "אין צורך בתמונה כדי להשאיר פנייה. השאירו שם וטלפון ונחזור אליכם לתיאום; נבדוק יחד את הגישה למזגן ואת היקף הניקוי."
+            : values.service === miniName
+            ? "אין צורך בתמונה כדי להשאיר פנייה. השאירו שם וטלפון ונחזור אליכם לתיאום. נבדוק יחד את הגישה למזגן ואת היקף הניקוי."
             : propertyCleaningHub || propertyCleaning
               ? "השאירו שם וטלפון ונחזור לבדיקת היקף העבודה והזמינות. אפשר לצרף תמונות בוואטסאפ."
               : "אפשר להשאיר פרטים כאן, אבל לקבלת הערכת מחיר מדויקת ומהירה יותר כדאי לשלוח תמונה בוואטסאפ."}
         </p>
       </div>
 
+      {miniChoice && <p className="mc-summary" role="status">{miniChoice.total===null?"הבחירה תישלח לבירור פרטני":miniChoice.systems+" × "+miniMoney(MINI.unit)+(miniChoice.ducts==="upTo6"?" + "+miniMoney(MINI.bundle)+" לתעלות":"")+" · "+miniMoney(miniChoice.total)+" כולל מע״מ"} · <a href="#mini-pricing">שינוי הבחירה</a></p>}
       {estimate && <div role="status" className="mb-5 rounded-xl border border-turquoise/30 bg-turquoise/10 p-3 text-sm leading-7">
         <p>{getPropertyEstimateSummary(estimate)}</p>
         <button type="button" disabled={isSubmitting} className="min-h-11 font-bold underline underline-offset-4" onClick={() => {
@@ -404,7 +423,7 @@ export function ContactForm({ initialService = "", wallAc = false, businessAc = 
             onChange={(event) => updateField("message", event.target.value)}
             placeholder={wallAc && values.service === "ניקוי מזגנים"
               ? "כמה מזגנים עיליים תרצו לנקות? אפשר לציין גם מה מפריע לכם במזגן."
-              : cassetteAc ? "יישוב, מספר יחידות קסטה, גובה התקרה והגישה מתחת לכל יחידה" : businessAc ? "סוג העסק, מספר המזגנים, סוגי המערכות וניקוי חד פעמי או תקופתי" : defaultService === "ניקוי מזגן מיני מרכזי" ? "ציינו את היישוב, דגם המזגן ופרטים על פתח הגישה" : propertyCleaning ? propertyCleaning.quotePrompt : propertyCleaningHub ? "יישוב, גודל הנכס ומועד הניקיון המבוקש" : "כתבו בקצרה מה תרצו לנקות ומה מצב הריפוד"}
+              : cassetteAc ? "יישוב, מספר יחידות קסטה, גובה התקרה והגישה מתחת לכל יחידה" : businessAc ? "סוג העסק, מספר המזגנים, סוגי המערכות וניקוי חד פעמי או תקופתי" : values.service === miniName ? "אפשר לציין מה מפריע לכם במזגן, אם תרצו ניקוי תעלות או אם יש קושי בגישה." : propertyCleaning ? propertyCleaning.quotePrompt : propertyCleaningHub ? "יישוב, גודל הנכס ומועד הניקיון המבוקש" : "כתבו בקצרה מה תרצו לנקות ומה מצב הריפוד"}
           />
         </label>
       </div>

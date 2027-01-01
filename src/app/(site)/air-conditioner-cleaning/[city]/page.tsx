@@ -1,3 +1,4 @@
+import {MiniService} from "@/components/MiniService";
 import { CleaningFilm } from "@/components/CleaningFilm";
 import { wallAcMultipleQuote } from "@/content/local-ac-prices";
 import { NearbyServices, MoreReading } from "@/components/LocalServiceLinks";
@@ -154,6 +155,7 @@ export default async function LocalAcPage(props: LocalPageProps) {
       </section>
 
       {!preview && <><NearbyServices slug={path.split("/").pop()!} current={path}/><MoreReading topic="mini"/></>}
+      <MiniService compact cityName={city.name} review={preview}/>
       <div id="contact" className="mt-10 max-w-3xl scroll-mt-24">
         {preview && <p className="mb-3 text-sm font-semibold" id="contact-review-notice">טופס בדיקה בלבד. הזינו נתוני דמה. הפרטים לא יועברו לצוות.</p>}
         <ContactForm initialService={serviceName} review={preview} />

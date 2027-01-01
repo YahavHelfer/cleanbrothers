@@ -1,3 +1,5 @@
+import { verifyMini,type MiniSnapshot } from "@/lib/mini-price";
+import { miniName } from "@/lib/mini-message";
 import { briefMessage } from "@/content/property-brief";
 import { propertyCleaningServices } from "@/content/property-cleaning-services";
 import { sanitizeMarketingAttribution, type MarketingAttribution } from "@/lib/marketing-attribution-shared";
@@ -23,6 +25,7 @@ type ContactLead = {
   city: string;
   message: string;
   referenceId: string;
+  miniCentral?:MiniSnapshot;
   briefVideo?:string;
   consentSnapshot?: ConsentSnapshot;
   marketingAttribution?: MarketingAttribution;
@@ -80,6 +83,12 @@ export async function POST(request: NextRequest) {
     message: readString(data.message),
     referenceId,
   };
+  if(data.miniCentral!==undefined) {
+    if (!hasSubmissionId || lead.service!==miniName || data.propertyBrief!==undefined || data.propertyEstimate!==undefined)
+      return NextResponse.json({error:"בחירה לא תקינה"}, {status:400});
+    try { lead.miniCentral=verifyMini(data.miniCentral); }
+    catch {return NextResponse.json({error:"בדקו את בחירת המערכות ורעננו את המחיר לפני שליחה."},{status:409});}
+  }
   if (data.propertyBrief !== undefined) {
     const page=propertyCleaningServices.find(p=>p.id===lead.service);
     const message=briefMessage(page?.key,readString(data.propertyBrief));

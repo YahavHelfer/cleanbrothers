@@ -1,3 +1,4 @@
+import { MINI } from "../lib/mini-price";
 // Only the current wall-AC offer. Existing receipts use the stored amount.
 export const wallAcOfferUnit = 199;
 export const publicWallAcCounts = [2, 3, 4, 5, 6, 7, 8] as const;
@@ -19,7 +20,7 @@ export const localAcPrices = {
   mold: { service: "ניקוי מזגן עם סימני עובש", amount: 400 },
   blower: { service: "ניקוי מאיץ וסוללה פנימית", amount: 450 },
   drainage: { service: "פתיחת סתימה וניקוי תעלת ניקוז", amount: 350 },
-  miniCentral: { service: "ניקוי מזגן מיני מרכזי", amount: 500 },
+  miniCentral: { service: "ניקוי מזגן מיני מרכזי", amount: MINI.unit },
   drip: { service: "ניקוי משולב עם בדיקת טפטוף", amount: 350 },
 } as const;
 
@@ -31,6 +32,6 @@ export function formatLocalAcPrice(amount: number) {
 
 export const wallAcMultipleQuote = `${wallAcOfferUnit} ₪ ליחידה בהזמנת שני מזגנים עיליים ומעלה באותו ביקור. ${wallAcPackagePrices[2]} ₪ לשניים, ול־4–8 מזגנים חבילות מוזלות. כולל מע״מ. המועד כפוף לאישור הצוות.`;
 export const wallAcStartingPrice = `ב־${wallAcOfferUnit} ₪ ליחידה בהזמנת שני מזגנים עיליים ומעלה באותו ביקור, עם הנחת כמות ל־4–8 מזגנים`;
-export const miniCentralStartingPrice = formatLocalAcPrice(localAcPrices.miniCentral.amount);
-export const acDuctCleaningPrice = 120;
-export const acDuctPricingNotice = `ניקוי תעלות הוא תוספת בעלות ${acDuctCleaningPrice} ₪ לתעלה. במהלך הביקור נבדוק אם התעלות דורשות ניקוי ואם אפשר לגשת אליהן. נאשר איתכם את מספר התעלות ואת הסכום הכולל לפני הניקוי.`;
+export const miniCentralStartingPrice = `ב־${MINI.unit} ₪ למערכת`;
+export const acDuctCleaningPrice = MINI.bundle;
+export const acDuctPricingNotice = `ניקוי הפתחים כלול. ניקוי פנימי של עד שש תעלות בסך הכול, רק עם ניקוי המערכת, בתוספת אחת של ${acDuctCleaningPrice} ₪ לכל הביקור כולל מע״מ.`;

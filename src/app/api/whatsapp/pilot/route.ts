@@ -1,5 +1,6 @@
 import { buildConsentSnapshotFromCookie } from "@/lib/consent";
 import { appendWhatsAppAttributionMarker } from "@/lib/whatsapp-attribution";
+import { miniKey,miniMessage } from "@/lib/mini-message";
 import { briefMessage } from "@/content/property-brief";
 import { recordContactStages } from "@/lib/contact-stages";
 import { getPropertyEstimateWhatsAppMessage, isPropertyCleaningKey, parsePropertyEstimate } from "@/content/property-cleaning-pricing";
@@ -21,9 +22,10 @@ export async function GET(request: NextRequest) {
   const service = isWhatsAppService(requested) ? requested : "general";
   const attribution = readWhatsAppAttributionCookie(request.cookies.get("cb_current_click")?.value ?? request.cookies.get("cb_first_touch_attribution")?.value);
   const estimate = isPropertyCleaningKey(service) ? parsePropertyEstimate(request.nextUrl.searchParams.get("estimate")) : null;
-  const humanMessage = estimate
+  const mini = service===miniKey ? miniMessage(request.nextUrl.searchParams.get("mini")) : null;
+  const humanMessage = mini ?? (estimate
     ? getPropertyEstimateWhatsAppMessage(estimate)
-    : briefMessage(service, request.nextUrl.searchParams.get("brief")) ?? getWhatsAppNavigationMessage(service, attribution);
+    : briefMessage(service, request.nextUrl.searchParams.get("brief")) ?? getWhatsAppNavigationMessage(service, attribution));
   const proofService = proofServiceForNavigation(service, attribution);
   const consent = request.cookies.get("cb_analytics_consent")?.value;
   const speculative = [request.headers.get("sec-purpose"), request.headers.get("purpose")]

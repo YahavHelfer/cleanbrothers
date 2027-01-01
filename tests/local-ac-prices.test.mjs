@@ -164,9 +164,9 @@ test("old CMS copy, guide amounts and AC-only promotional offers are aligned in 
   const load = createSourceLoader();
   const { applyAcPriceRevision, applySofaPriceRevision, isUnalignedAcOffer } = load("src/content/ac-price-revision.ts");
   const old = "מזגן עילי בכל הספק: 199 ₪. מיני מרכזי: 450 ₪, ותעלות בתוספת 250 ₪ לכל התעלות יחד.";
-  assert.equal(applyAcPriceRevision(old), "מזגן עילי ב־199 ₪ ליחידה בהזמנת שני מזגנים עיליים ומעלה באותו ביקור, עם הנחת כמות ל־4–8 מזגנים. מיני מרכזי החל מ־500 ₪.");
+  assert.equal(applyAcPriceRevision(old), "מזגן עילי ב־199 ₪ ליחידה בהזמנת שני מזגנים עיליים ומעלה באותו ביקור, עם הנחת כמות ל־4–8 מזגנים. מיני מרכזי ב־450 ₪ למערכת כולל מע״מ. ניקוי הפתחים כלול. ניקוי פנימי של עד שש תעלות בסך הכול, רק עם ניקוי המערכת, בתוספת אחת של 440 ₪ לכל הביקור כולל מע״מ.");
   const homeCopy = "ניקוי ספות החל מ־300 ₪; מזרן יחיד החל מ־200 ₪. מזגן עילי ב־300 ₪ למזגן אחד, או 200 ₪ ליחידה בהזמנת שניים ומעלה באותו ביקור. מיני מרכזי החל מ־500 ₪.";
-  const updatedHome = "ניקוי ספות החל מ־299 ₪; מזרן יחיד החל מ־200 ₪. מזגן עילי ב־199 ₪ ליחידה בהזמנת שני מזגנים עיליים ומעלה באותו ביקור, עם הנחת כמות ל־4–8 מזגנים. מיני מרכזי החל מ־500 ₪.";
+  const updatedHome = "ניקוי ספות החל מ־299 ₪; מזרן יחיד החל מ־200 ₪. מזגן עילי ב־199 ₪ ליחידה בהזמנת שני מזגנים עיליים ומעלה באותו ביקור, עם הנחת כמות ל־4–8 מזגנים. מיני מרכזי ב־450 ₪ למערכת כולל מע״מ. ניקוי הפתחים כלול. ניקוי פנימי של עד שש תעלות בסך הכול, רק עם ניקוי המערכת, בתוספת אחת של 440 ₪ לכל הביקור כולל מע״מ.";
   assert.equal(applyAcPriceRevision(homeCopy), updatedHome);
   assert.equal(applyAcPriceRevision(updatedHome), updatedHome);
   assert.equal(applySofaPriceRevision("ניקוי ספת בד מתחיל ב־300 ₪, כ־130 ₪ למושב"), "ניקוי ספת בד מתחיל ב־299 ₪, כ־130 ₪ למושב");
@@ -179,10 +179,11 @@ test("old CMS copy, guide amounts and AC-only promotional offers are aligned in 
     const original = getCodeGuidePage(slug);
     const page = alignAcGuide(slug, original);
     const copy = JSON.stringify(page);
-    assert.doesNotMatch(copy, /(?:299|399|450|550|700)\s*₪|250\s*₪ לכל התעלות|200 ₪ ליחידה/);
+    assert.doesNotMatch(copy, /(?:299|399|500|550|700)\s*₪|250\s*₪ לכל התעלות|200 ₪ ליחידה/);
     assert.match(copy, /199 ₪ ליחידה בהזמנת שני מזגנים עיליים ומעלה באותו ביקור/);
     assert.match(copy, /398 ₪ לשניים/);
-    assert.match(copy, /החל מ־500 ₪/);
+    assert.match(copy, /450 ₪ למערכת/);
+    assert.match(copy, /440 ₪/);
     assert.equal(page.canonical, original.canonical);
     load("src/cms/pages/model.ts").validatePageDraft(page);
   }

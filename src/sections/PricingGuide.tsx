@@ -42,7 +42,7 @@ export const pricingGuideContent = {
   eyebrow: "שקיפות במחיר",
   title: "איך נקבע המחיר?",
   mobileDescription: "המחיר נקבע לפי הפריט, המצב והכמות.",
-  description: "בניקוי ריפודים נותנים הצעה לפי סוג הפריט, מצבו וכמות הפריטים. בניקוי מזגנים המחיר נקבע לפי גודל וסוג המערכת, וניקוי תעלות מתומחר בנפרד. שולחים תמונה ומסכמים את ההיקף לפני ההגעה.",
+  description: "בניקוי ריפודים נותנים הצעה לפי סוג הפריט, מצבו וכמות הפריטים. בניקוי מזגנים המחיר נקבע לפי גודל וסוג המערכת, וניקוי תעלות מתומחר בנפרד. אפשר לצרף תמונה לבדיקת גישה.",
   factorsHeading: "מה משפיע על ההצעה?",
   factors: priceFactors,
   cards: pricingCards,
@@ -159,7 +159,7 @@ export function PricingGuide({ content = pricingGuideContent, preview = false }:
             {content.mobileDescription}
           </p>
           <p className="mx-auto mt-3 hidden max-w-3xl text-base leading-7 theme-muted sm:mt-5 sm:block sm:text-lg sm:leading-8">
-            {content.description.replace("בניקוי מזגנים המחיר נקבע לפי גודל וסוג המערכת, וניקוי תעלות מתומחר בנפרד.", "מחיר ניקוי מזגנים עיליים נקבע לפי הכמות באותו ביקור. ניקוי תעלות מתומחר בנפרד.")}
+            {content.description.replace("בניקוי מזגנים המחיר נקבע לפי גודל וסוג המערכת, וניקוי תעלות מתומחר בנפרד.", "מחיר ניקוי עיליים נקבע לפי הכמות. במיני מרכזי ניקוי הפתחים כלול וניקוי פנים התעלות הוא תוספת לבחירה.")}
           </p>
         </div>
 

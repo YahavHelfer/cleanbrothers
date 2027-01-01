@@ -8,6 +8,8 @@ function alignGuideNodes(nodes: RichNode[]): RichNode[] {
     ...node,
     items: node.items.map(row => {
       const text = row.map(item => item.text).join("");
+      if (/מיני[־ –-]מרכזי|ניקוי מערכת מיני/.test(text) && /(?:500|550|600)\s*₪/.test(text))
+        return [{...row[0],text:`ניקוי מיני מרכזי ${miniCentralStartingPrice} כולל מע״מ. המחיר כולל מאייד, אמבטיית ניקוז, פילטרים, חלקי מנוע נגישים ופתחים. ${acDuctPricingNotice}`}];
       if (/דוגמה לחישוב מחיר/.test(text)) {
         return [{ text: "איך נקבע המחיר בפועל?", bold: false, emphasis: false, link: null }];
       }
@@ -22,13 +24,13 @@ function alignGuideNodes(nodes: RichNode[]): RichNode[] {
         return [{ text: acDuctPricingNotice, bold: false, emphasis: false, link: null }];
       }
       if (/(?:תעל[וה]|700\s*₪)/.test(text) &&
-          /(?:100|150|250|398|700)\s*₪/.test(text)) {
+          /(?:100|120|150|250|398|700)\s*₪/.test(text)) {
         return [{ text: acDuctPricingNotice, bold: false, emphasis: false, link: null }];
       }
       return row.map(item => ({
         ...item,
         text: /^(?:199|249)\s*₪(?: כולל מע״מ)?$/.test(item.text) ? wallAcStartingPrice :
-          /^(?:450|550)\s*₪(?: כולל מע״מ)?$/.test(item.text) ? miniCentralStartingPrice :
+          /^(?:500|550)\s*₪(?: כולל מע״מ)?$/.test(item.text) ? miniCentralStartingPrice :
             alignAcPriceCopy(item.text, "guide"),
       }));
     }),

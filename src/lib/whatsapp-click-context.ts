@@ -1,3 +1,4 @@
+import { miniKey,miniMessage } from "./mini-message";
 import { briefMessage } from "../content/property-brief.ts";
 import { buildDirectWhatsAppLink } from "./whatsapp";
 import { getPropertyEstimateWhatsAppMessage, isPropertyCleaningKey, parsePropertyEstimate } from "../content/property-cleaning-pricing";
@@ -49,6 +50,15 @@ export function prepareWhatsAppNavigation(anchor: HTMLAnchorElement, service: un
   const pilotHref = siteReference
     ? "/api/whatsapp/pilot?site=1&service="+encodeURIComponent(service)
     : getWhatsAppPilotHref(service, attribution);
+  if (service===miniKey) {
+    const raw=anchor.dataset.miniVisit ?? (typeof document!=="undefined" && window.location.pathname.startsWith("/"+miniKey)
+      ? document.querySelector<HTMLElement>("[data-mini-visit]")?.dataset.miniVisit : undefined);
+    const msg=miniMessage(raw);
+    if (raw && msg) {
+      anchor.href=pilotHref ? pilotHref+"&mini="+encodeURIComponent(raw) : buildDirectWhatsAppLink(msg);
+      return;
+    }
+  }
   const summary = anchor.dataset.whatsappLocation === "sticky" && isPropertyCleaningKey(service) && typeof document !== "undefined"
     ? document.querySelector<HTMLAnchorElement>(`#property-brief a[data-property-brief][data-whatsapp-service="${service}"]`)
     : null;

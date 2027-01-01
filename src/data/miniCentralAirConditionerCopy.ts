@@ -1,3 +1,4 @@
+import { miniDescription } from "@/content/mini-copy";
 import { acDuctPricingNotice, miniCentralStartingPrice } from "@/content/local-ac-prices";
 import type { ServiceLandingConfig } from "@/content/service-landing";
 // Import baseline. Scope evidence: special-baseline.ts (accessible parts and
@@ -6,21 +7,21 @@ export const miniCentralAirConditionerLanding: ServiceLandingConfig = {
   resultsHidden: true,
   path: "/mini-central-air-conditioner-cleaning",
   serviceName: "ניקוי מזגן מיני מרכזי",
-  metaTitle: "ניקוי מזגן מיני מרכזי | בדיקת התאמה ותיאום | CleanBrothers",
-  metaDescription: "ניקוי מזגן מיני מרכזי בבית, לפי מבנה המערכת והגישה למאייד ולפתחים. שלחו תמונה לבדיקת התאמה. את הצורך בניקוי תעלות בודקים בביקור.",
+  metaTitle: `ניקוי מזגן מיני מרכזי ${miniCentralStartingPrice} | CleanBrothers`,
+  metaDescription: miniDescription,
   eyebrow: "CleanBrothers • ניקוי מזגנים",
   h1: "ניקוי מזגן מיני מרכזי",
-  intro: "טיפול באבק, בלכלוך ובריחות שמקורם במערכת. ניקוי מנוע, מאייד, פתחים ופילטרים בבית הלקוח, בהתאם למבנה המזגן ולגישה אליו.",
+  intro: miniDescription,
   images: ["/images/services/Air-conditioner-cleaning4.JPG"],
   imageAlt: "תיעוד ניקוי מזגן מתוך עבודות CleanBrothers — תמונת המחשה, לא מזגן מיני מרכזי",
   signsTitle: "מה בודקים לפני ניקוי מערכת מיני מרכזית?",
-  signsDescription: "החלקים שניתן לנקות נקבעים לפי מבנה המערכת והגישה אליה.",
+  signsDescription: `ניקוי מיני מרכזי ${miniCentralStartingPrice} כולל מע״מ. ${acDuctPricingNotice}`,
   signs: ["ניקוי מנוע", "ניקוי מאייד", "ניקוי פתחים", "ניקוי פילטרים"],
   processTitle: "שלושה צעדים לתיאום הניקוי",
   processDescription: "שולחים פרטים, מסכמים את העבודה ומתאמים ביקור בבית הלקוח.",
-  process: ["שולחים תמונות של המזגן ופתח הגישה, ואת היישוב", "בודקים גישה ומאשרים יחד היקף ומחיר", "מתאמים ביקור ומנקים את המערכת"],
-  benefitsDescription: `ניקוי מיני מרכזי ${miniCentralStartingPrice}, כולל מע״מ ובכפוף לבדיקת גישה.`,
-  benefits: ["בדיקת התאמה לפי המערכת שלכם", "התייחסות למבנה ולנגישות", "היקף עבודה מוסכם מראש", "הערכת מחיר לפי פרטי המזגן", "פנייה נוחה בטופס או בוואטסאפ"],
+  process: ["משאירים פרטים, אפשר לצרף תמונה", "בודקים גישה ומאשרים את התיאום", "מתאמים ביקור ומנקים את המערכת"],
+  benefitsDescription: `ניקוי מיני מרכזי ${miniCentralStartingPrice}, מחיר סופי כולל מע״מ.`,
+  benefits: ["בדיקת התאמה לפי המערכת שלכם", "התייחסות למבנה ולנגישות", "היקף עבודה מוסכם מראש", "תוספת תעלות אחת לביקור", "פנייה נוחה בטופס או בוואטסאפ"],
   resultDescription: "צילום מתוך תיעוד המיני מרכזי הקיים ב־CleanBrothers.",
   faqs: [
   {

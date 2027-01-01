@@ -23,8 +23,8 @@ export function ContactAvatar({ pathname, chatEnabled = false }: { pathname: str
   const propertyCleaning = getPropertyCleaningService(pathname);
   const hasServiceActions = managed || Boolean(propertyCleaning);
   const serviceName = propertyCleaning?.label ?? (managed ? serviceRegistry[key].crmName : undefined);
-  const service = resolveWhatsAppService(pathname);
-  const contactHref = serviceName ? `/contact?service=${encodeURIComponent(serviceName)}` : "/contact";
+  const service = pathname.startsWith("/mini-central-air-conditioner-cleaning/") ? "mini-central-air-conditioner-cleaning" : resolveWhatsAppService(pathname);
+  const contactHref = service==="mini-central-air-conditioner-cleaning" ? "#mini-contact" : serviceName ? `/contact?service=${encodeURIComponent(serviceName)}` : "/contact";
 
   useEffect(() => {
     if (!open) return;

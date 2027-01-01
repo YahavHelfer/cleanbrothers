@@ -1,5 +1,6 @@
 "use client";
 
+import {MiniService} from "@/components/MiniService";
 import { sofaStartingPrice, mattressPrices } from "@/content/upholstery-prices";
 import { miniCentralStartingPrice, wallAcMultipleQuote } from "@/content/local-ac-prices";
 
@@ -192,6 +193,7 @@ export function QuickPriceEstimate({ content = quickEstimateContent, preview = f
   const currentService = pricingConfig[serviceKey];
   const currentOption =
     currentService.options[Math.min(optionIndex, currentService.options.length - 1)];
+  const isMini=serviceKey==="ac" && currentOption.label==="מיני מרכזי";
   const priceRange = currentOption.ranges[dirtLevel];
 
   const whatsAppMessage = useMemo(
@@ -225,13 +227,13 @@ export function QuickPriceEstimate({ content = quickEstimateContent, preview = f
             {content.title}
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 theme-muted sm:hidden">
-            {content.mobileDescription}
+            {isMini?"בחרו מספר מערכות ותוספת תעלות לפי הצורך.":content.mobileDescription}
           </p>
           <p className="mx-auto mt-3 hidden max-w-2xl text-sm leading-7 theme-muted sm:mt-5 sm:block sm:text-lg sm:leading-8">
-            {content.description.replace("מחירי המזגנים הם מחירי פתיחה הכפופים לבדיקה ולהיקף העבודה.", "מחיר הפתיחה לניקוי מיני מרכזי כפוף לבדיקת גישה.")}
+            {content.description.replace("מחירי המזגנים הם מחירי פתיחה הכפופים לבדיקה ולהיקף העבודה.", "למיני מרכזי מחיר סופי למערכת.")}
           </p>
           <p className="mx-auto mt-3 max-w-2xl text-sm font-semibold leading-7">
-            {wallAcMultipleQuote} ניקוי מיני מרכזי {miniCentralStartingPrice}, כולל מע״מ ובכפוף לבדיקה.
+            {wallAcMultipleQuote} ניקוי מיני מרכזי {miniCentralStartingPrice}, כולל מע״מ. ניקוי פנימי של תעלות בתוספת אחת לביקור.
           </p>
         </div>
 
@@ -287,7 +289,7 @@ export function QuickPriceEstimate({ content = quickEstimateContent, preview = f
                 </div>
               </div>
 
-              <div>
+              {!isMini&&<div>
                 <h3 className="mb-2 text-sm font-black text-[var(--foreground)] sm:mb-3 sm:text-base">
                   3. רמת לכלוך
                 </h3>
@@ -303,11 +305,11 @@ export function QuickPriceEstimate({ content = quickEstimateContent, preview = f
                     </Chip>
                   ))}
                 </div>
-              </div>
+              </div>}
             </div>
           </div>
 
-          <aside className="card-lift reveal stagger-2 flex flex-col justify-between rounded-[1.35rem] border theme-card p-4 pb-8 sm:rounded-[2rem] sm:p-8">
+          {isMini?<MiniService inlineHome compact review={preview}/>:<aside className="card-lift reveal stagger-2 flex flex-col justify-between rounded-[1.35rem] border theme-card p-4 pb-8 sm:rounded-[2rem] sm:p-8">
             <div>
               <p className="text-sm font-black text-turquoise-dark">
                 מחיר השירות
@@ -328,7 +330,7 @@ export function QuickPriceEstimate({ content = quickEstimateContent, preview = f
               </div>
 
               <p className="mt-3 rounded-2xl border border-[var(--card-border)] bg-[var(--surface-soft)] px-3.5 py-2.5 text-sm font-bold leading-6 theme-muted sm:mt-4 sm:px-4 sm:py-3">
-                המחירים כוללים מע״מ. מחירי הספות ומיני מרכזי הם מחירי פתיחה. במיני מרכזי נבדקת גישה למנוע ולמאייד. קסטה ותעלות מתומחרות בנפרד.
+                המחירים כוללים מע״מ. מחירי הספות הם מחירי פתיחה. קסטה ומיני מרכזי הם שירותים נפרדים.
               </p>
             </div>
 
@@ -347,7 +349,7 @@ export function QuickPriceEstimate({ content = quickEstimateContent, preview = f
                 ללא התחייבות - הערכה מהירה לפי תמונה.
               </p>
             </div>
-          </aside>
+          </aside>}
         </div>
       </div>
     </section>

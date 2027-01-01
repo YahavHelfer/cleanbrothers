@@ -1,3 +1,4 @@
+import {MiniService} from "./MiniService";
 import { ServiceProof } from "./ServiceProof";
 import { Suspense } from "react";
 import { BeforeAfterCard } from "./BeforeAfterCard";
@@ -288,6 +289,7 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
         <h2 className="mt-5 text-2xl font-black">מחפשים ניקוי וחיטוי מזגנים?</h2>
         <p className="my-3 max-w-3xl leading-8">ניקוי עמוק מסיר לכלוך מחלקי המזגן הנגישים. אם חשוב לכם גם חיטוי, ציינו זאת <a className="font-bold underline underline-offset-4" href="#contact-form">בבקשה להצעת מחיר</a>. נבדוק מה מתאים לדגם שלכם ונפרט מראש מה כלול בטיפול. אין התחייבות לחיטוי מלא או להסרת כל ריח.</p>
         <MoreReading topic="mini"/>
+        <MiniService compact review={preview}/>
         <Link href="/cassette-air-conditioner-cleaning" className="block py-3 font-bold underline underline-offset-4">מזגן שקוע בתקרה? כך מזהים ומנקים מזגן קסטה</Link>
         <Link href="/business-ac-cleaning" className="inline-block py-3 font-bold underline underline-offset-4">תיאום ניקוי של כמה מזגנים במשרד או בעסק</Link>
       </section><GuideLinks /></>}

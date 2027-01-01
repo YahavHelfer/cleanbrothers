@@ -125,8 +125,8 @@ export function Services({ content = servicesContent, media = {}, preview = fals
                   </div>
                 ) : (
                   <ServiceImageCarousel
-                    images={service.images}
-                    imageAlts={service.imageAlts}
+                    images={service.landingPath === "/mini-central-air-conditioner-cleaning" && service.images.length===1 && service.images[0]==="/images/services/Air-conditioner-cleaning4.JPG" ? ["/mini/service.webp"] : service.images}
+                    imageAlts={service.landingPath === "/mini-central-air-conditioner-cleaning" && service.images.length===1 && service.images[0]==="/images/services/Air-conditioner-cleaning4.JPG" ? {"/mini/service.webp":"המחשת AI של פתח השירות במיני מרכזי"} : service.imageAlts}
                     alt={service.title}
                     fallbackLabel={service.title}
                     className="image-reveal relative aspect-[16/10] w-full sm:aspect-[4/3]"

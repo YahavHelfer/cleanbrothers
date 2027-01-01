@@ -133,7 +133,7 @@ export const acBaseline: AirConditionerCleaningContent = {
     },
     {
       "question": "האם אתם מנקים מזגן עילי בלבד או גם סוגים אחרים?",
-      "answer": `ניקוי מיני מרכזי ${miniCentralStartingPrice}, כולל מע״מ ובכפוף לבדיקת גישה. ${acDuctPricingNotice}`
+      "answer": `ניקוי מיני מרכזי ${miniCentralStartingPrice}, מחיר סופי כולל מע״מ. נוודא גישה לפני הביקור. ${acDuctPricingNotice}`
     }
   ],
   "serviceDescription": wallAcMultipleQuote,
