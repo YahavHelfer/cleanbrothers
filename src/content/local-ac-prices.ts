@@ -25,3 +25,14 @@ export const wallAcStartingPrice = `ב־${wallAcPackagePrices[1]} ₪ למזגן
 export const miniCentralStartingPrice = formatLocalAcPrice(localAcPrices.miniCentral.amount);
 export const acDuctCleaningPrice = 120;
 export const acDuctPricingNotice = `ניקוי תעלות הוא תוספת בעלות ${acDuctCleaningPrice} ₪ לתעלה. במהלך הביקור נבדוק אם התעלות דורשות ניקוי ואם אפשר לגשת אליהן. נאשר איתכם את מספר התעלות ואת הסכום הכולל לפני הניקוי.`;
+
+// Transitional release only. The returned server sum must match the verified
+// catalog on one side of the switch. Never calculate the final sum for the user.
+export function permittedWallAcCount(quantity: number) {
+  return Number.isInteger(quantity) && quantity >= 2 && quantity <= 8;
+}
+export function permittedWallAcTotal(quantity: number, total: unknown) {
+  if (!permittedWallAcCount(quantity) || typeof total !== "number") return false;
+  const prior = wallAcPackagePrices[quantity as keyof typeof wallAcPackagePrices];
+  return total === prior || (quantity <= 3 && total === quantity * 199);
+}

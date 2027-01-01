@@ -14,8 +14,12 @@ export const metadata = {
 export default async function BookingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ service?: string }>;
+  searchParams: Promise<{ service?: string | string[]; ac?: string | string[] }>;
 }) {
   if (!bookingPreviewEnabled()) notFound();
-  return <BookingForm acOnly={productionBookingEnabled()} sofa={!productionBookingEnabled() && (await searchParams).service === "sofa"} />;
+  const { service, ac } = await searchParams;
+  const initialAc = typeof ac === "string" && /^[2-8]$/.test(ac) ? Number(ac) : 2;
+  const acOnly = productionBookingEnabled();
+  return <BookingForm key={initialAc} acOnly={acOnly}
+    initialAc={initialAc} sofa={!acOnly && service === "sofa"} />;
 }

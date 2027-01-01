@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { permittedWallAcCount, permittedWallAcTotal } from "@/content/local-ac-prices";
 import styles from "./booking.module.css";
 import { preparePhoto } from "./prepare-photo";
 type ArrivalSlot = { id: string; start: string; end: string };
 
 type Options = {
   cities: string[];
-  single: number;
+  single?: number;
   multi: number;
   acTotal?: number;
   slots: ArrivalSlot[];
@@ -173,8 +174,10 @@ function ArrivalCalendar({ slots, slot, onChange }: { slots: ArrivalSlot[]; slot
 const subscribeOnce = () => () => {};
 const receiptHash = /^#request=([a-f0-9-]{36})\.([a-f0-9]{64})$/;
 function getInitialReceipt() { return receiptHash.test(location.hash); }
-export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; acOnly?: boolean }) {
-  const [ac, setAc] = useState(sofa ? 0 : 1),
+export default function BookingForm({ sofa, acOnly = false, initialAc = 2 }: {
+  sofa: boolean; acOnly?: boolean; initialAc?: number;
+}) {
+  const [ac, setAc] = useState(acOnly ? (!permittedWallAcCount(initialAc) ? 2 : initialAc) : sofa ? 0 : 1),
     [seats, setSeats] = useState(sofa ? 3 : 0),
     [city, setCity] = useState(""),
     [slot, setSlot] = useState("");
@@ -241,6 +244,14 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
       loading = true;
       try {
         const r = await fetch(url, { signal: controller.signal, cache: "no-store" });
+        if (r.status === 409) {
+          if (!controller.signal.aborted) {
+            throttled = true;
+            setOptions(null);
+            setAvailabilityError("מחיר הביקור דורש אימות מחדש. לא ניתן להתקדם כרגע.");
+          }
+          return;
+        }
         if (r.status === 429) throttled = true;
         if (!r.ok) throw Error();
         const nextOptions: Options = await r.json();
@@ -273,7 +284,8 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
     };
   }, [optionsQuery, city, revision, skipOptions]);
   const selectedSlot = options?.slots.find((window) => window.id === slot);
-  const total = options ? options.acTotal ?? ac * (ac >= 2 ? options.multi : options.single) : 0;
+  const total = options ? options.acTotal ?? (acOnly ? 0 : ac * (ac >= 2 ? options.multi : (options.single ?? 0))) : 0;
+  const priced = !!options && (!acOnly || (total > 0 && permittedWallAcTotal(ac, total)));
   async function readReceipt(accept = false) {
     const f = new FormData();
     f.set("action", accept ? "accept" : "receipt");
@@ -295,6 +307,7 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
   }, []);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!priced) return;
     if (step < 3) { if (step === 1 || (city && selectedSlot)) navigate(step + 1); return; }
     if (busy || submitting.current || processing || !options || !city || !selectedSlot) return;
     const f = new FormData(e.currentTarget);
@@ -358,7 +371,13 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
             await recoverOriginal(true);
             return;
           }
-          if (conflict?.code === "slot_unavailable" || conflict?.code === "price_changed") {
+          if (conflict?.code === "price_changed") {
+            navigate(1);
+            setOptions(null);
+            refresh(old => old + 1);
+            throw Error("המחיר השתנה. בדקו את המחיר המעודכן ובחרו מועד מחדש לפני שליחה.");
+          }
+          if (conflict?.code === "slot_unavailable") {
             navigate(2);
             throw Error("המחיר או הזמינות דורשים בדיקה חוזרת. בחרו מועד מחדש.");
           }
@@ -413,7 +432,8 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
       <h1 className="text-3xl font-black">
         {sent ? "מעקב אחר הבקשה" : "הזמנת ניקוי אונליין"}
       </h1>
-      {!sent && <p className="mt-2">בוחרים מועד לניקוי בבית. הצוות יעבור על הפרטים ויאשר את הביקור.</p>}</header>
+      {!sent && <p className="mt-2">בוחרים מועד לניקוי בבית. הצוות יעבור על הפרטים ויאשר את הביקור.</p>}
+</header>
       <div className={styles.body}>
       {error && <p role="alert">{error}</p>}
       {!sent && availabilityError && (
@@ -427,6 +447,9 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
               <p>
                 מספר בקשה <bdi>{receipt.id}</bdi>
               </p>
+              {receipt.sofaTotal === null && Number.isFinite(receipt.acTotal) && (
+                <p>הסכום שנקלט בבקשה <b>{receipt.acTotal} ₪</b></p>
+              )}
               {receipt.sofaTotal !== null && (
                 <p>סכום ההצעה הכולל: {receipt.acTotal + receipt.sofaTotal} ₪</p>
               )}
@@ -452,11 +475,17 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
             <div className={styles.progress} aria-hidden="true">{[1,2,3].map(n=><span key={n} data-active={step >= n}/>)}</div>
             <h2 ref={heading} tabIndex={-1}>{["מה תרצו לנקות?", "איפה ומתי נוח לכם?", "למי מתאמים את הביקור?"][step-1]}</h2>
           </header>
+          {acOnly && ac <= 8 && <div aria-live="polite" className={styles.total}>
+            <p>הזמנה אונליין לשני מזגנים עיליים ומעלה באותו ביקור, כולל מע״מ.</p>
+            <p>סה״כ ל־{ac} מזגנים <b>{priced ? total + " ₪" : "נדרש אימות מחיר"}</b></p>
+            <small>המועד כפוף לאישור הצוות.</small>
+            {options && !priced && <p role="alert">מחיר ההזמנה דורש אימות. אי אפשר להתקדם כרגע.</p>}
+          </div>}
           <section hidden={step !== 1}>
-          {acOnly && <fieldset><legend>כמה מזגנים עיליים יש בבית?</legend>
-            <div className={styles.choices}>{[1,2,3,4].map(n=><button key={n} type="button" className={styles.tile}
-              aria-pressed={n===4 ? ac>=4 : ac===n} onClick={()=>setAc(n)}>
-              <strong>{n===4 ? "4+" : n}</strong>{n===1 ? "מזגן אחד" : n===4 ? "ארבעה מזגנים ומעלה" : "מזגנים"}</button>)}</div>
+          {acOnly && <fieldset><legend>כמה מזגנים עיליים לנקות?</legend>
+            <div className={styles.choices} style={{gridTemplateColumns:"repeat(3, minmax(0, 1fr))"}}>{[2,3,4].map(n=><button key={n} type="button" className={styles.tile}
+              aria-pressed={n===4 ? ac>=4 : ac===n} onClick={()=>setAc(n===4 && ac>=4 ? ac : n)}>
+              <strong dir="ltr">{n===4 ? "4+" : n}</strong>{n===4 ? "ומעלה" : "מזגנים"}</button>)}</div>
             {ac>=4 && <label>כמות מדויקת<select className={field} value={ac} onChange={e=>setAc(Number(e.target.value))}>{[4,5,6,7,8,9].map(n=><option key={n} value={n}>{n===9 ? "9 ומעלה" : n}</option>)}</select></label>}
           </fieldset>}
           {!acOnly && (
@@ -485,15 +514,15 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
               />
             </label>}
           </fieldset>)}
-          <div aria-live="polite" className={styles.total}>
-            {ac > 0 && (!acOnly || ac<=8) && (
+          {(!acOnly || ac>=5) && <div aria-live="polite" className={styles.total}>
+            {ac > 0 && !acOnly && (
               <p>מחיר הביקור <b>{options ? total + " ₪" : "טוען מחיר…"}</b>{options && ac >= 2 && <small className="block">מחיר כולל ל־{ac} מזגנים באותו ביקור</small>}</p>
             )}
             {ac >= 5 && ac <= 8 && !seats && <p>משך הניקוי המשוער: 3–4 שעות. נשריין עבורכם 4 שעות רצופות.</p>}
             {ac > 8 && <p>לתיאום ביקור עבור 9 מזגנים ומעלה <a className="underline" href="tel:0538981211">התקשרו לצוות</a>.</p>}
             {seats > 0 && <p>ניקוי ספה: הצעת מחיר לאחר בדיקה</p>}
             {!ac && !seats && "בחרו לפחות שירות אחד"}
-          </div>
+          </div>}
           {ac>0 && <fieldset className="mt-5"><legend>מה הסיבה לניקוי?</legend><p>אפשר לסמן כמה אפשרויות</p><div className={styles.choices}>
           {["ניקוי תקופתי","ריח לא נעים","סימני עובש","טפטוף","קירור חלש"].map(item=><button type="button" className={styles.tile} key={item} aria-pressed={conditions.includes(item)}
             onClick={()=>setConditions(old=>old.includes(item)?old.filter(v=>v!==item):[...old,item])}>{item}</button>)}</div></fieldset>}
@@ -513,7 +542,8 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
               <ArrivalCalendar key={city + ":" + revision} slots={options.slots} slot={slot} onChange={setSlot} />
             )}
           </fieldset>
-          </section><fieldset disabled={step !== 3} hidden={step !== 3} className="space-y-4">
+          </section>
+          <fieldset disabled={step !== 3} hidden={step !== 3} className="space-y-4">
           <label className="block">
             שם מלא
             <input
@@ -581,8 +611,8 @@ export default function BookingForm({ sofa, acOnly = false }: { sofa: boolean; a
           </label>
           </fieldset>
           <div className={styles.actions}>{step>1 && <button type="button" disabled={busy} onClick={()=>navigate(step-1)}>חזרה</button>}
-          {step<3 ? <button type="submit" className={button} disabled={step===1 ? !options || (!ac && !seats) || (acOnly && ac>8) : !city || !selectedSlot}> {step===1 ? "לבחירת מועד" : "לפרטי ההזמנה"} ←</button> :
-          <button className={button} disabled={!options || !city || !selectedSlot || busy || processing}>
+          {step<3 ? <button type="submit" className={button} disabled={!priced || (step===1 ? (!ac && !seats) || (acOnly && ac>8) : !city || !selectedSlot)}> {step===1 ? "לבחירת מועד" : "לפרטי ההזמנה"} ←</button> :
+          <button className={button} disabled={!priced || !city || !selectedSlot || busy || processing}>
             {busy ? "הבקשה נשלחת…" : "שליחת בקשת הזמנה"}
           </button>}</div>
         </form>

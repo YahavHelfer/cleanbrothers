@@ -1,6 +1,7 @@
 import { createHash, createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
+import { permittedWallAcCount, permittedWallAcTotal } from "@/content/local-ac-prices";
 import { buildConsentSnapshotFromCookie } from "@/lib/consent";
 import { ATTRIBUTION_COOKIE_NAME, CONSENT_COOKIE_NAME, CAMPAIGN_ATTRIBUTION_FIELDS, sanitizeMarketingAttribution } from "@/lib/marketing-attribution-shared";
 import {
@@ -99,12 +100,20 @@ export async function GET(request: Request) {
         dates:data.dates.filter((d:unknown)=>typeof d==="string" && /^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(d)).slice(0,5),
       });
     }
+    const a = count(q.get("ac"), 40), s = count(q.get("seats"), 30);
+    if (productionBookingEnabled() && (!permittedWallAcCount(a) || s !== 0)) return json({}, 400);
     const { data, error } = await bookingRpc(request, "booking_pilot_options", {
-      a: count(q.get("ac"), 40),
-      s: count(q.get("seats"), 30),
-      city_name: q.get("city") || "",
+      a, s, city_name: q.get("city") || "",
     });
-    return error ? json({}, 503) : json(data);
+    if (error) return error.message === "price_changed" ? json({ code: "price_changed" }, 409) : json({}, 503);
+    if (productionBookingEnabled() && !permittedWallAcTotal(a, data?.acTotal))
+      return json({ code: "price_changed" }, 409);
+    if (productionBookingEnabled()) {
+      const options = { ...data };
+      delete options.single;
+      return json(options);
+    }
+    return json(data);
   } catch (err) {
     return failure(err);
   }
@@ -166,6 +175,10 @@ export async function POST(request: Request) {
     if (payload.name.length < 2 || payload.address.length < 3 || !payload.city.trim() || !payload.slot.trim() ||
         !/^05\d{8}$/.test(payload.phone) || (!payload.ac && !payload.seats))
       return json({}, 400);
+    // A replay may be from an older tab. The transactional booking RPC checks
+    // an existing request first and enforces quantity and price for new ones.
+    if (productionBookingEnabled() && (payload.ac < 1 || payload.ac > 8 || payload.seats || form.get("photo")))
+      return json({}, 400);
     const attachments = form.getAll("acPhoto");
     if (attachments.length > 3 || (attachments.length && (!payload.ac || payload.seats))) return json({},400);
     const images: string[] = [];
@@ -179,7 +192,6 @@ export async function POST(request: Request) {
       images.push(bytes.toString("base64"));
     }
     const photo = form.get("photo");
-    if (productionBookingEnabled() && (payload.seats || payload.ac < 1 || payload.ac > 8 || photo)) return json({},400);
     if (photo instanceof File && photo.size) {
       if (photo.size > 3_500_000) return json({}, 413);
       const pipeline = sharp(Buffer.from(await photo.arrayBuffer()), {
