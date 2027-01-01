@@ -1,3 +1,5 @@
+import { LeadHero } from "./LeadHero";
+import "./city-lead.css";
 import { localPages } from "@/content/local-services";
 import Link from "next/link";
 import Image from "next/image";
@@ -7,7 +9,7 @@ import { propertyCleaningLandings } from "@/data/propertyCleaningCopy";
 import { buildMetadata } from "@/lib/seo";
 import { buildPageServiceJsonLd } from "@/lib/structured-data";
 import { isSiteReview } from "@/lib/site-review";
-import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
+import { getPropertyPriceBand, propertyCleaningPrices } from "@/content/property-cleaning-pricing";
 import { getPrimaryServiceImage } from "@/lib/service-images";
 import { buildDirectWhatsAppLink } from "@/lib/whatsapp";
 import { businessConfig } from "@/config/business";
@@ -35,23 +37,28 @@ export function ApartmentCity({p}:{p:Entry}) {
   const renovation=s.id==="after_renovation";
   return <article>
     <JsonLd id="city-service" data={{...buildPageServiceJsonLd({serviceName:p.title,intro:p.intro,path:p.path}),areaServed:{"@type":"City",name:p.city}}}/>
+    <div className="cb-city-lead">
+      <LeadHero kind="property" title={p.title} city={p.city}
+        caption={renovation ? "טיפול באבק בנייה ושאריות שיפוץ" : s.id==="contractor_apartment" ? "הכנת דירה חדשה לאחר מסירה" : "ניקיון לפני הכנסת הרהיטים"}
+        artwork={renovation ? <img src="/motion/renovation.webp" alt="" fetchPriority="high"/> : undefined}
+        price={getPropertyPriceBand(propertyCleaningPrices[0],s.id)[0]}
+        note={s.id==="contractor_apartment" ? "לדירה אחת. למספר דירות נתאים הצעה." : "הצעה סופית לאחר בדיקת פרטי הדירה."}
+        wa={buildDirectWhatsAppLink(s.whatsapp)} service={s.key} phone={"tel:"+businessConfig.phoneDisplay}
+        jump="#property-pricing" label="לחישוב מחיר לפי הדירה"/>
+    </div>
+    <PropertyCleaningPricing pageService={s} review={review}/>
     <div className="section-container pb-8 pt-6">
       <Crumbs name={p.city} path={p.path} parent={s.href} label={s.label}/>
-      <header className="grid overflow-hidden rounded-3xl bg-sky-950 text-white md:grid-cols-[3fr_2fr]">
-        <div className="p-6 sm:p-10">
-          <p className="text-sm font-bold text-teal-200">{p.focus}</p>
-          <h1 className="my-4 text-3xl font-black leading-tight sm:text-5xl">{p.title}</h1>
-          <p className="max-w-2xl leading-8">{p.intro}</p>
-          <p className="my-5 text-xl font-bold">{formatPropertyStartingPrice(s.id)}</p>
-          <div className="flex flex-wrap gap-3">
-            <a className="btn-primary" href="#property-pricing">חישוב מחיר לפי הדירה</a>
-            <a className="rounded-full border px-5 py-3 font-bold" href="#contact-form">בקשת הצעה</a>
-          </div>
+      <section className="theme-card grid items-center gap-5 overflow-hidden rounded-3xl border md:grid-cols-[3fr_2fr]">
+        <div className="p-5 sm:p-8">
+          <h2 className="text-2xl font-black">{p.focus}</h2>
+          <p className="my-4 max-w-2xl leading-8">{p.intro}</p>
+          <a className={linkStyle} href="#contact-form">בקשת הצעה</a>
         </div>
         {photo&&<Image src={photo} alt={cfg.imageAlt} width={1086} height={1448}
-          sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 767px) calc(100vw - 64px), (max-width: 1023px) calc(40vw - 26px), (max-width: 1279px) calc(40vw - 38px), 474px"
-          preload className="h-60 w-full object-cover md:h-full"/>}
-      </header>
+          sizes="(max-width: 767px) 95vw, 474px" loading="lazy"
+          className="max-h-80 w-full object-cover"/>}
+      </section>
       <div className="my-8 grid gap-6 md:grid-cols-2">
         {[[p.scope,p.details],[p.order,p.steps]].map(([heading,body])=>
           <section className="theme-card rounded-3xl border p-6" key={heading}>
@@ -60,7 +67,6 @@ export function ApartmentCity({p}:{p:Entry}) {
       </div>
       <p className="max-w-3xl leading-8">בהצעה נסכם אילו חדרים, משטחים, חלונות ומסילות נגישים ייכללו בעבודה. ציינו מראש אם צריך לנקות פנים ארונות, תריסים או מרפסת.</p>
     </div>
-    <PropertyCleaningPricing pageService={s} review={review}/>
     <div className="section-container py-10">
       <h2 className="mb-4 text-2xl font-black">שאלות לפני הזמנת {p.title}</h2>
       {[{question:p.question,answer:p.answer},...cfg.faqs.slice(0,2)].map(f=>
@@ -78,7 +84,7 @@ export function ApartmentCity({p}:{p:Entry}) {
           <a data-whatsapp-location="city" data-whatsapp-service={s.key} href={buildDirectWhatsAppLink(s.whatsapp)} className="btn-whatsapp">הצעה בוואטסאפ</a>
           <a className="rounded-full border px-5 py-3 font-bold" href={"tel:"+businessConfig.phoneDisplay}><GoogleCallTrackingNumber/></a>
         </div>
-        <ContactForm initialService={s.id} propertyEstimateEnabled review={review}/>
+        <ContactForm initialCity={p.city} initialService={s.id} propertyEstimateEnabled review={review}/>
       </section>
     </div>
   </article>;

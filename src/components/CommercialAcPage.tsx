@@ -1,3 +1,4 @@
+import {LeadHero} from "@/components/LeadHero";
 import Link from "next/link";
 import { CommercialAcIllustration } from "./CommercialAcIllustration";
 import { ContactForm } from "./ContactForm";
@@ -52,7 +53,11 @@ export function CommercialAcPage({ kind }: { kind: keyof typeof pages }) {
   const review = isSiteReview();
   const whatsapp = buildDirectWhatsAppLink(getWhatsAppMessage(page.slug));
   const crumbs = [["בית", "/"], ["ניקוי מזגנים", "/air-conditioner-cleaning"], [page.name, path]];
-  return <article dir="rtl" className="section-container py-7 sm:py-12">
+  return <>
+    <LeadHero title={page.name} kind="commercial" wa={whatsapp} service={page.slug} disabled={review}
+      jump={"#"+page.anchor} label={page.prompt} note="שלחו תמונה של היחידה לקבלת הצעת מחיר לפי סוג המערכת והגישה אליה."
+      artwork={<CommercialAcIllustration cassette={cassette}/>}/>
+    <article dir="rtl" className="section-container py-7 sm:py-12">
     <JsonLd id={cassette ? "cassette-ac-service" : "business-ac-service"} data={{
       ...buildPageServiceJsonLd({ path, serviceName: page.name, intro: page.intro }),
       areaServed: wallMountedAcServiceAreas.map(name => ({ "@type": "Place", name })),
@@ -63,19 +68,7 @@ export function CommercialAcPage({ kind }: { kind: keyof typeof pages }) {
       {crumbs.map(([name, href], i) => i === 2 ? <span key={href} aria-current="page">{name}</span> :
         <span key={href}><Link href={href} className="underline underline-offset-4">{name}</Link> /</span>)}
     </nav>
-    <section className="grid items-center gap-1 overflow-hidden rounded-[2rem] bg-[#092d48] px-6 py-8 text-white sm:px-10 sm:py-12 lg:grid-cols-[1.3fr_1fr]">
-      <div>
-        <p className="mb-3 font-bold text-[#71e5dd]">{cassette ? "מיזוג תקרתי" : "שירות לעסקים ולמוסדות"}</p>
-        <h1 className="text-3xl font-black leading-tight text-white sm:text-5xl">{page.name}</h1>
-        <p className="mt-5 max-w-xl leading-7 text-slate-100 sm:text-lg sm:leading-8">{page.intro}</p>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <a href={"#" + page.anchor} className="rounded-xl bg-[#71e5dd] px-5 py-3 font-black text-[#092d48] hover:bg-white">{page.prompt}</a>
-          {!review && <a data-whatsapp-service={page.slug} data-whatsapp-location="hero" href={whatsapp} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-teal-200 px-5 py-3 font-bold text-white">שליחת תמונות בוואטסאפ</a>}
-          {!review && <a className="px-1 py-3 font-bold underline underline-offset-4" href={`tel:${businessConfig.phoneDisplay.replace(/[^0-9+]/g, "")}`}>שיחה עם נציג</a>}
-        </div>
-      </div>
-      <div className="mx-auto w-full max-w-[230px] sm:max-w-sm"><CommercialAcIllustration cassette={cassette} /></div>
-    </section>
+    <p className="max-w-3xl leading-8">{page.intro}</p>
     <section className="py-10 sm:py-14">
       <h2 className="text-2xl font-black sm:text-3xl">{page.title}</h2>
       <ol className="mt-6 grid gap-4 md:grid-cols-3">
@@ -108,5 +101,5 @@ export function CommercialAcPage({ kind }: { kind: keyof typeof pages }) {
       </nav>
     </section>
     <ServiceAreas areas={wallMountedAcServiceAreas} linkAcCities content={{ ...serviceAreasContent, title: "אזורי שירות לניקוי מזגנים", description: "מהמרכז והשרון ועד חדרה, חריש וקיסריה. הזמינות תלויה בסוג המערכת ובגישה ליחידה." }} />
-  </article>;
+  </article></>;
 }

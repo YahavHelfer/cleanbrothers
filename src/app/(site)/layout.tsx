@@ -29,6 +29,7 @@ import {
 import { Footer } from "@/sections/Footer";
 import { Navbar } from "@/sections/Navbar";
 import "../globals.css";
+import "@/components/lead.css";
 
 const heebo = Heebo({
   variable: "--font-heebo",

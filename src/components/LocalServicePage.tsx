@@ -1,3 +1,7 @@
+import { LeadHero } from "./LeadHero";
+import { PropertyCleaningPricing } from "./PropertyCleaningPricing";
+import { getPropertyCleaningService } from "@/content/property-cleaning-services";
+import "./city-lead.css";
 import { CleaningFilm } from "@/components/CleaningFilm";
 import Link from "next/link";
 import Image from "next/image";
@@ -13,7 +17,7 @@ import { buildDirectWhatsAppLink } from "@/lib/whatsapp";
 import { getWhatsAppMessage } from "@/lib/whatsapp-messages";
 import { sofaStartingPrice } from "@/content/upholstery-prices";
 import { miniCentralStartingPrice } from "@/content/local-ac-prices";
-import { formatPropertyStartingPrice, maxOpeningArea } from "@/content/property-cleaning-pricing";
+import { getPropertyPriceBand, propertyCleaningPrices } from "@/content/property-cleaning-pricing";
 import { propertyCleaningLandings } from "@/data/propertyCleaningCopy";
 import { getPublicService } from "@/cms/content/public-source";
 import { getPrimaryServiceImage } from "@/lib/service-images";
@@ -62,24 +66,39 @@ export function LocalServicePage({entry:p}:{entry:Entry}){
  // Keep city URLs stable while matching the parent of newer renovation pages.
  const parent=p.topic==="property"?"/after-renovation-cleaning":"/"+s.path;
  const parentLabel=p.topic==="property"?"ניקיון אחרי שיפוץ":s.name;
- const price=p.topic==="sofa"?"החל מ־"+sofaStartingPrice+" ₪":p.topic==="mini"?miniCentralStartingPrice:
- "ניקיון אחרי שיפוץ · "+formatPropertyStartingPrice("after_renovation");
+ const renovation=p.topic==="property"?(getPropertyCleaningService(parent)??notFound()):undefined;
  const message=p.topic==="property"?"היי, אשמח להצעת מחיר לניקיון אחרי שיפוץ ב"+p.city+".":getWhatsAppMessage(s.path);
- return <article className="mx-auto max-w-5xl px-5 py-8 sm:py-12">
+ return <article>
   <JsonLd id="local-service" data={{...buildPageServiceJsonLd({serviceName:p.title,intro:p.intro,path:p.path}),areaServed:{"@type":"City",name:p.city}}}/>
+  {p.topic!=="mini"&&<div className="cb-city-lead scroll-mt-20" id="local-service-contact">
+   <LeadHero kind={renovation?"property":"sofa"} title={p.title} city={p.city}
+     caption={renovation?"טיפול באבק בנייה ושאריות שיפוץ":"התאמת הניקוי לסוג הריפוד"}
+     artwork={renovation?<img src="/motion/renovation.webp" alt="" fetchPriority="high"/>:undefined}
+     price={renovation?getPropertyPriceBand(propertyCleaningPrices[0],renovation.id)[0]:sofaStartingPrice}
+     note={renovation?"הצעה סופית לאחר בדיקת פרטי הדירה.":"שלחו תמונה של הספה לקבלת הצעה"}
+     wa={buildDirectWhatsAppLink(message)} service={renovation?.key??s.path} phone={"tel:"+businessConfig.phoneDisplay}
+     jump={renovation?"#property-pricing":"#contact-form"} label={renovation?"לחישוב מחיר לפי הדירה":"לבקשת הצעת מחיר"}/>
+  </div>}
+  {renovation&&<PropertyCleaningPricing pageService={renovation} review={isSiteReview()}/>}
+  <div className="mx-auto max-w-5xl px-5 py-8 sm:py-12">
   <Crumbs name={p.city} path={p.path} parent={parent} label={parentLabel}/>
-  <header className="rounded-3xl border bg-sky-950 p-6 text-white sm:p-10">
+  {p.topic==="mini"?<header className="rounded-3xl border bg-sky-950 p-6 text-white sm:p-10">
    <p className="text-sm font-bold text-teal-200">Clean Brothers · עסק בבעלות מילואימניקים</p>
    <h1 className="mt-3 text-3xl font-black leading-tight sm:text-5xl">{p.title}</h1>
-   <p className="my-4 text-xl font-bold">{price}{p.topic==="property"?"":" כולל מע״מ"}</p>
-   {p.topic==="property"&&<p className="mb-4 leading-7">מחיר הפתיחה מתייחס לדירה עד {maxOpeningArea} מ״ר עם לכלוך קל. ההצעה הסופית תלויה בשטח, במצב הדירה ובהיקף העבודה.</p>}
+   <p className="my-4 text-xl font-bold">{miniCentralStartingPrice} כולל מע״מ</p>
    <p className="max-w-2xl leading-7">{p.intro}</p>
    <div id="local-service-contact" className="mt-5 flex scroll-mt-24 flex-wrap gap-3">
-    <a data-whatsapp-location="hero" data-whatsapp-service={p.topic==="property"?"after-renovation-cleaning":s.path} className="btn-whatsapp" href={buildDirectWhatsAppLink(message)}>הצעת מחיר בוואטסאפ</a>
-    {p.topic==="property"&&<a className="rounded-full border px-5 py-3 font-bold" href="#contact-form">בקשת הצעת מחיר</a>}
+    <a data-whatsapp-location="hero" data-whatsapp-service={s.path} className="btn-whatsapp" href={buildDirectWhatsAppLink(message)}>הצעת מחיר בוואטסאפ</a>
     <a className="rounded-full bg-white px-5 py-3 font-bold text-sky-950" href={"tel:"+businessConfig.phoneDisplay}><GoogleCallTrackingNumber/></a>
    </div>
-  </header>
+  </header>:<div className="theme-card rounded-3xl border p-5 sm:p-8">
+   <p className="text-sm font-bold theme-muted">Clean Brothers · עסק בבעלות מילואימניקים</p>
+   <p className="my-3 max-w-2xl leading-7">{p.intro}</p>
+   <div className="flex flex-wrap gap-5">
+    <a className={linkStyle} href="#contact-form">בקשת הצעת מחיר</a>
+    <a href={"tel:"+businessConfig.phoneDisplay} className={linkStyle}><GoogleCallTrackingNumber/></a>
+   </div>
+  </div>}
   {p.topic === "sofa" && <CleaningFilm service="sofa" contactHref="#local-service-contact" />}
   <section className="my-8"><h2 className="text-2xl font-black">{p.focus}</h2>
    <h3 className="mt-4 text-lg font-bold">{p.detail}</h3><p className="mt-2 max-w-3xl leading-8">{p.body}</p></section>
@@ -91,11 +110,17 @@ export function LocalServicePage({entry:p}:{entry:Entry}){
    <section id="contact-form" className="my-8 scroll-mt-24 rounded-3xl border p-5 md:p-9" aria-labelledby="renovation-quote-title">
     <h2 id="renovation-quote-title" className="mb-2 text-2xl font-black">הצעה לניקיון אחרי שיפוץ ב{p.city}</h2>
     <p className="mb-5 leading-7">ציינו מה שופץ, מה שטח הדירה ומתי תרצו שנגיע. אם נשארו כתמי צבע או אבק בנייה בחלונות ובמסילות, ציינו זאת כדי שנוכל להעריך את היקף הניקיון.</p>
-    <ContactForm initialService="after_renovation" propertyEstimateEnabled review={isSiteReview()}/>
+    <ContactForm initialCity={p.city} initialService="after_renovation" propertyEstimateEnabled review={isSiteReview()}/>
    </section>
   )}
   <ServicePhoto topic={p.topic}/>
+  {p.topic==="sofa"&&<section id="contact-form" className="my-8 scroll-mt-24 rounded-3xl border p-5 md:p-9">
+    <h2 className="mb-2 text-2xl font-black">הצעת מחיר עבור {p.title}</h2>
+    <p className="mb-5 leading-7">ציינו את מספר המושבים, סוג הבד והכתמים שחשוב לכם לנקות.</p>
+    <ContactForm initialCity={p.city} initialService={s.name} review={isSiteReview()}/>
+  </section>}
   <NearbyServices slug={p.slug} current={p.path}/>
   <div className="mt-6"><MoreReading topic={p.topic}/><Link href={parent} className={linkStyle}>לכל הפרטים על {parentLabel}</Link></div>
+  </div>
  </article>
 }

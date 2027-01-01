@@ -57,6 +57,7 @@ const initialState: FormState = {
 
 type ContactFormProps = {
   initialService?: string;
+  initialCity?: string;
   wallAc?: boolean;
   businessAc?: boolean;
   cassetteAc?: boolean;
@@ -64,7 +65,7 @@ type ContactFormProps = {
   review?: boolean;
 };
 
-export function ContactForm({ initialService = "", wallAc = false, businessAc = false, cassetteAc = false, propertyEstimateEnabled = false, review = false }: ContactFormProps) {
+export function ContactForm({ initialCity = "", initialService = "", wallAc = false, businessAc = false, cassetteAc = false, propertyEstimateEnabled = false, review = false }: ContactFormProps) {
   const propertyCleaningHub = initialService === "ניקיון אחרי שיפוץ ולפני אכלוס";
   const propertyCleaning = propertyCleaningServices.find(service => service.id === initialService || service.label === initialService);
   const availableServices = propertyCleaningHub || propertyCleaning
@@ -77,7 +78,7 @@ export function ContactForm({ initialService = "", wallAc = false, businessAc = 
   const [addon,setAddon]=useState("");
   const [values, setValues] = useState<FormState>(() => ({
     ...initialState,
-    city: mini?.city ?? "",
+    city: mini?.city ?? initialCity,
     service: defaultService,
   }));
   const miniChoice=values.service===miniName ? mini?.snapshot:undefined;

@@ -1,0 +1,15 @@
+/* Allow for longer Hebrew city names without squeezing the price or contact targets. */
+@media (max-width: 759px) {
+  body .cb-city-lead .cb-hero .cb-main h1 {
+    font-size: clamp(1.85rem, 8.2vw, 2.65rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 759px) and (max-height: 715px) {
+  body .cb-city-lead .cb-hero .cb-main h1 {
+    font-size: clamp(1.52rem, 7.35vw, 2rem);
+  }
+  .cb-city-lead .cb-caption { font-size: .82rem }
+  .cb-city-lead .cb-main { padding-top: 105px }
+}

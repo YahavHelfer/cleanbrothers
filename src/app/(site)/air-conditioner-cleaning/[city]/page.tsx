@@ -1,3 +1,4 @@
+import {LeadHero} from "@/components/LeadHero";
 import {MiniService} from "@/components/MiniService";
 import { CleaningFilm } from "@/components/CleaningFilm";
 import { wallAcMultipleQuote } from "@/content/local-ac-prices";
@@ -79,6 +80,9 @@ export default async function LocalAcPage(props: LocalPageProps) {
   const serviceSchema = buildPageServiceJsonLd({ serviceName: heading, intro: city.description, path });
 
   return (
+    <>
+    <LeadHero kind="wall" booking={bookingPreviewEnabled()} city={city.name} wa={whatsappHref} disabled={preview} service="air-conditioner-cleaning"
+      jump="#ac-pricing" label="למחירי החבילות"><h1>{heading}</h1></LeadHero>
     <article className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
       <JsonLd id="local-ac-service" data={{
         ...serviceSchema,
@@ -94,6 +98,9 @@ export default async function LocalAcPage(props: LocalPageProps) {
         ],
       }} />
 
+      <section id="ac-pricing" aria-labelledby="ac-pricing-title" className="mt-10 scroll-mt-24 rounded-2xl px-2 py-6 theme-section-soft sm:px-6">
+        <AcPricingCards preview={preview} whatsappHref={whatsappHref} multipleUnitsHref={multipleUnitsHref} />
+      </section>
       <nav aria-label="מיקום באתר" className="mb-7 text-sm">
         {preview ? <span>דפי עיר לבדיקה</span> : <Link href="/">בית</Link>}
         <span aria-hidden="true"> / </span>
@@ -104,11 +111,11 @@ export default async function LocalAcPage(props: LocalPageProps) {
 
       <section className="grid items-center gap-6 sm:grid-cols-2 sm:gap-10">
         <div>
-          <h1 className="text-4xl leading-tight font-black sm:text-5xl">{heading}</h1>
+          <h2 className="text-2xl font-black">מה כולל הניקוי ב{city.name}?</h2>
           <p className="mt-4 leading-7">ניקוי בבית הלקוח של הפילטרים, הסוללה והחלקים הנגישים ביחידה הפנימית, לפי מבנה המזגן והגישה אליו.</p>
           <a className="mt-3 inline-block font-black underline underline-offset-4" href="#ac-pricing">{wallAcMultipleQuote}</a>
           {preview ? <PreviewContactActions /> : <div className="mt-5 flex flex-wrap gap-2">
-            <a className="btn-primary" data-whatsapp-service="air-conditioner-cleaning" data-whatsapp-location="hero"
+            <a className="btn-primary" data-whatsapp-service="air-conditioner-cleaning" data-whatsapp-location="quote"
               href={whatsappHref}>תיאום ב־WhatsApp</a>
             <a className="btn-secondary" href={`tel:${businessConfig.phoneDisplay.replace(/[^0-9+]/g, "")}`}>
               <span className="sr-only">התקשרו אלינו </span><GoogleCallTrackingNumber />
@@ -120,7 +127,7 @@ export default async function LocalAcPage(props: LocalPageProps) {
           <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
             <Image src={servicePhoto.url} alt={servicePhoto.alt} fill
               sizes="(max-width: 639px) calc(100vw - 40px), (max-width: 1152px) 50vw, 540px"
-              loading="eager" fetchPriority="high" className="object-cover object-[center_35%]" />
+              loading="lazy" className="object-cover object-[center_35%]" />
           </div>
           <figcaption className="mt-2 text-sm">צילום להמחשת השירות</figcaption>
         </figure>
@@ -136,9 +143,7 @@ export default async function LocalAcPage(props: LocalPageProps) {
         </details>
       </section>
 
-      <section id="ac-pricing" aria-labelledby="ac-pricing-title" className="mt-10 scroll-mt-24 rounded-2xl px-2 py-6 theme-section-soft sm:px-6">
-        <AcPricingCards preview={preview} whatsappHref={whatsappHref} multipleUnitsHref={multipleUnitsHref} />
-      </section>
+
 
       {city.name === "קיסריה" && <nav aria-label="מיזוג במשרד" className="mt-4 flex flex-wrap gap-5 font-bold underline underline-offset-4">
         <Link href="/cassette-air-conditioner-cleaning">ניקוי מזגן קסטה</Link>
@@ -158,13 +163,13 @@ export default async function LocalAcPage(props: LocalPageProps) {
       <MiniService compact cityName={city.name} review={preview}/>
       <div id="contact" className="mt-10 max-w-3xl scroll-mt-24">
         {preview && <p className="mb-3 text-sm font-semibold" id="contact-review-notice">טופס בדיקה בלבד. הזינו נתוני דמה. הפרטים לא יועברו לצוות.</p>}
-        <ContactForm initialService={serviceName} review={preview} />
+        <ContactForm initialCity={city.name} initialService={serviceName} review={preview} />
       </div>
 
       <section className="mt-9" aria-labelledby="local-ac-nearby-title">
         <h2 id="local-ac-nearby-title" className="text-xl font-black">ניקוי מזגנים ביישובים נוספים</h2>
         <PublishedAcCityLinks currentPath={path} preview={isLocalAcPreview()} />
       </section>
-    </article>
+    </article></>
   );
 }

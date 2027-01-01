@@ -42,7 +42,7 @@ export function ContactAvatar({ pathname, chatEnabled = false }: { pathname: str
 
   return <>
     {!hasServiceActions && <a className="mobile-phone-action" href={`tel:${businessConfig.phoneDisplay.replace(/\D/g, "")}`}>התקשרו עכשיו</a>}
-    <div ref={root} className="contact-avatar" data-service-page={hasServiceActions ? "true" : "false"}>
+    <div ref={root} className="contact-avatar" data-chat={chatEnabled} data-service-page={hasServiceActions ? "true" : "false"}>
       {open && <div ref={panel} tabIndex={-1} id={id} role="dialog" aria-modal="false" aria-labelledby={`${id}-title`} className="contact-avatar-panel">
         <div className="contact-avatar-heading">
           <Image src="/images/mascots/cleanbrothers-mascots.png" alt="" width={96} height={64} />

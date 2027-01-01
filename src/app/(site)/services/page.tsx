@@ -2,7 +2,12 @@ import { wallAcMultipleQuote } from "@/content/local-ac-prices";
 import { getPublicService } from "@/cms/content/public-source";
 import { PropertyCleaningLinks } from "@/components/PropertyCleaningLinks";
 import { Icon } from "@/components/Icon";
-import { PageHero } from "@/components/PageHero";
+import { HeroPhoto, LeadHero } from "@/components/LeadHero";
+import { mattressPrices,sofaStartingPrice } from "@/content/upholstery-prices";
+import { MINI } from "@/lib/mini-price";
+import {wallAcOfferUnit} from "@/content/local-ac-prices";
+import {propertyCleaningServices} from "@/content/property-cleaning-services";
+import {getPropertyPriceBand,propertyCleaningPrices} from "@/content/property-cleaning-pricing";
 import { ServiceImageCarousel } from "@/components/ServiceImageCarousel";
 import { WindowCleaningVisual } from "@/components/WindowCleaningVisual";
 import Link from "next/link";
@@ -27,45 +32,49 @@ export default async function ServicesPage() {
   }));
   return (
     <>
-      <PageHero
-        eyebrow="השירותים שלנו"
-        title="ניקוי מקצועי לבית, לעסק ולרכב"
-        description="כל שירות מותאם לסוג הפריט, מצב הכתמים ורמת הלכלוך. אנחנו מגיעים עד אליכם עם ציוד מקצועי, חומרים איכותיים והצעת מחיר ברורה לפני שמתחילים."
-        ctaLabel="שלחו תמונה לקבלת מחיר"
-        ctaHref={getWhatsAppLink(
-          "היי, אשמח לקבל הצעת מחיר לניקוי ריפודים.",
-        )}
-      />
-
+      <LeadHero kind="service" caption="שירותי ניקיון במרכז ובשרון"
+        title="ניקוי מקצועי לבית, לעסק ולרכב" note="בחרו שירות כדי לראות מה כלול ואיך נקבע המחיר."
+        wa={getWhatsAppLink()} service="general" jump="#choose-service" label="לבחירת שירות"
+        artwork={<HeroPhoto name="services"/>}
+        benefits={["התאמה לפריט","ציוד מקצועי","תיאום מראש"]}/>
+      <section id="choose-service" className="cb-directory" aria-label="בחירת שירות">
+        <h2>מה תרצו לנקות?</h2>
+        {[
+          {title:"ריפודים ושטיחים", items:[
+            ["sofa-cleaning","ספות בד","sofa","החל מ־"+sofaStartingPrice+" ₪ לפי גודל ומצב"],
+            ["mattress-cleaning","מזרנים","mattress","יחיד, צד אחד ב־"+mattressPrices.single.one+" ₪"],
+            ["carpet-cleaning","שטיחים","carpet","לפי גודל וסוג הסיבים"],
+            ["armchair-chair-cleaning","כורסאות וכיסאות","chair","לפי סוג וכמות"],
+            ["car-upholstery-cleaning","ריפודי רכב","car","לפי תמונת המושבים"],
+            ["delicate-upholstery-cleaning","ריפודים עדינים","delicate","בדיקת התאמה לבד"]
+          ]},
+          {title:"דירות וחלונות",items:[
+            ...propertyCleaningServices.map(x=>[x.key,x.label,x.id==="after_renovation"?"renovation":"property","החל מ־"+getPropertyPriceBand(propertyCleaningPrices[0],x.id)[0].toLocaleString("he-IL")+" ₪ · 2 חדרים עד 46 מ״ר, לכלוך קל"]),
+            ["window-cleaning","חלונות","window","לפי כמות וגישה בטוחה"]
+          ]},
+          {title:"מיזוג אוויר",items:[
+            ["air-conditioner-cleaning","מזגנים עיליים","wall-still",wallAcOfferUnit+" ₪ ליחידה בהזמנת 2 ומעלה באותו ביקור"],
+            ["mini-central-air-conditioner-cleaning","מיני מרכזי","mini-still",MINI.unit+" ₪ למערכת"],
+            ["cassette-air-conditioner-cleaning","מזגן קסטה","","לפי תמונה וגישה לתקרה"],
+            ["business-ac-cleaning","מזגנים לעסקים","","לפי סוג ומספר היחידות"]
+          ]}
+        ].map(({title,items})=><section key={title}>
+          <h3>{title}</h3>
+          <div>{items.map(([key,name,img,note])=>
+           <Link key={key} href={"/"+key} prefetch={false}>
+             {img?<div>{img==="mini-still"&&<small>המחשת AI</small>}<img src={"/motion/thumb/"+img+".webp"} alt="" width="96" height="84" loading="lazy"/></div>:<div><Icon name="sparkles" className="h-8 w-8"/></div>}
+             <span><b>{name}</b><span>{note}{note.includes("₪")?" · כולל מע״מ":""}</span></span>
+           </Link>)}</div>
+        </section>)}
+      </section>
       <section className="section-block reveal">
         <div className="section-container">
-          <div className="mb-7 grid gap-3 rounded-[1.5rem] border theme-card p-4 sm:mb-10 sm:grid-cols-3 sm:gap-4 sm:rounded-[2rem] sm:p-6">
-            {["אבחון לפי תמונה", "מחיר ברור מראש", "שירות עד הבית"].map(
-              (item, index) => (
-                <div key={item} className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-turquoise/15 text-turquoise">
-                    <Icon
-                      name={index === 1 ? "message" : "sparkles"}
-                      className="h-5 w-5"
-                    />
-                  </span>
-                  <span className="font-black">{item}</span>
-                </div>
-              ),
-            )}
-          </div>
-
           <div className="mb-10">
             <PropertyCleaningLinks />
             <Link href="/post-renovation-cleaning" className="mt-4 inline-block font-bold underline underline-offset-4">
               השוואה בין שירותי הניקיון לדירה
             </Link>
           </div>
-
-          <nav aria-label="שירותי מיזוג נוספים" className="mb-8 grid gap-3 sm:grid-cols-2">
-            <Link className="rounded-2xl border theme-card p-5 font-black underline underline-offset-4" href="/business-ac-cleaning">ניקוי מזגנים למשרדים ולעסקים</Link>
-            <Link className="rounded-2xl border theme-card p-5 font-black underline underline-offset-4" href="/cassette-air-conditioner-cleaning">ניקוי מזגן קסטה בתקרה</Link>
-          </nav>
           <div className="grid gap-5 sm:gap-7">
             {rows.map((service, index) => (
               <article
@@ -99,7 +108,7 @@ export default async function ServicesPage() {
                     </span>
                     <div>
                       <p className="text-sm font-black text-turquoise-dark">
-                        שירות #{index + 1}
+                        פרטי השירות
                       </p>
                       <h2 className="mt-1 text-2xl font-black leading-tight sm:mt-2 sm:text-3xl">
                         {service.title}
@@ -110,19 +119,6 @@ export default async function ServicesPage() {
                   <p className="mt-4 text-base leading-7 theme-muted sm:mt-5 sm:text-lg sm:leading-8">
                     {service.key === "air-conditioner-cleaning" ? wallAcMultipleQuote : service.details}
                   </p>
-
-                  <div className="mt-5 grid gap-2.5 sm:mt-6 sm:grid-cols-3 sm:gap-3">
-                    {["בדיקה לפני ניקוי", "חומרים מותאמים", "עבודה מסודרת"].map(
-                      (note) => (
-                        <div
-                          key={note}
-                          className="rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm font-black text-navy shadow-sm sm:p-4"
-                        >
-                          {note}
-                        </div>
-                      ),
-                    )}
-                  </div>
 
                   <Link
                     href={service.landingPath}

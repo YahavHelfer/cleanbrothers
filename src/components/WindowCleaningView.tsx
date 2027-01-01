@@ -1,3 +1,4 @@
+import {ServiceCover,QuoteBrief} from "./ServiceBrief";
 import { heroAvifSrcSet } from "@/cms/media/hero-variants";
 import { ServiceAreas, serviceAreasContent } from "@/sections/ServiceAreas";
 import { ServiceHero, ServiceIntroduction } from "@/components/ServiceHero";
@@ -50,7 +51,14 @@ const serviceJsonLd = {
       <JsonLd id="window-cleaning-breadcrumb-jsonld" data={breadcrumbJsonLd} />
       <JsonLd id="window-cleaning-service-jsonld" data={serviceJsonLd} />
 
-      <ServiceHero title={content.h1} eyebrow={content.copy.heroEyebrow}
+      {!preview ? <>
+        <ServiceCover path={path} title={content.h1} wa={whatsappHref} phone={phoneHref}/>
+        <QuoteBrief path={path} whatsappHref={whatsappHref}/>
+        <div className="section-container cb-more">
+          <nav aria-label="פירורי לחם" className="mb-5 text-sm font-bold theme-muted"><Link href="/">דף הבית</Link> / <Link href="/services">שירותים</Link> / ניקוי חלונות</nav>
+          <p>אנחנו מנקים את הזכוכית, המסגרות והמסילות בחלונות שאפשר להגיע אליהם בבטחה. אם תרצו שננקה גם תריסים ורשתות, נבדוק מראש את מצבם ואת הגישה אליהם.</p>
+        </div>
+      </>:<ServiceHero title={content.h1} eyebrow={content.copy.heroEyebrow}
         summary="אנחנו מנקים את הזכוכית, המסגרות והמסילות בחלונות שאפשר להגיע אליהם בבטחה. אם תרצו שננקה גם תריסים ורשתות, נבדוק מראש את מצבם ואת הגישה אליהם."
         breadcrumbs={<nav aria-label="פירורי לחם" className="mb-7 text-sm font-bold text-white/70">
             <ol className="flex flex-wrap items-center gap-2">
@@ -84,7 +92,7 @@ const serviceJsonLd = {
                 </picture>
               ) : <WindowCleaningVisual />}
             </div>}
-      />
+      />}
       <ServiceIntroduction text={content.copy.heroDescription} />
       <section className="section-block theme-section-clean">
         <div className="section-container grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">

@@ -1,3 +1,4 @@
+import {LeadHero} from "@/components/LeadHero";
 import { HeroFilm } from "./HeroFilm";
 import Image from "next/image";
 import Link from "next/link";
@@ -25,6 +26,18 @@ export const heroContent = {
 export function Hero({ content = heroContent, preview = false }: {
   content?: typeof heroContent; preview?: boolean;
 } = {}) {
+  if(!preview) return <>
+    <LeadHero title={content.title} kind="home" wa={getWhatsAppLink()} label={content.secondaryLabel} jump="/services"
+     note="ניקוי מזגנים, ספות ודירות. שלחו תמונה ונתאים לכם הצעה." />
+    <div className="section-container cb-home">
+      <a href={reservistCertificate} target="_blank" rel="noopener">
+        <Image src={reservistCertificate} alt="" width={595} height={842} sizes="40px" />
+        עסק בבעלות מילואימניקים
+      </a>
+      <p>{content.description}</p>
+      <Link href="/services">{content.secondaryLabel}</Link>
+    </div>
+  </>;
   return (
     <section className="premium-hero relative overflow-hidden">
       <HeroFilm />

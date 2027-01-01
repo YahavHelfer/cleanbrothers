@@ -1,10 +1,14 @@
+import {sofaStartingPrice} from "@/content/upholstery-prices";
+import {guideFor,ServiceCover,QuoteBrief} from "./ServiceBrief";
+import {MattressQuote} from "./MattressQuote";
+import {LeadHero} from "@/components/LeadHero";
 import { ApartmentReveal } from "./ApartmentReveal";
 import { ApartmentComparison } from "./ApartmentComparison";
 import { ServiceProof } from "./ServiceProof";
 import { Suspense } from "react";
 import { CleaningFilm } from "./CleaningFilm";
 import { ServiceResources } from "./LocalServiceLinks";
-import { formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
+import { getPropertyPriceBand,propertyCleaningPrices,formatPropertyStartingPrice } from "@/content/property-cleaning-pricing";
 import { ServiceHero, ServiceIntroduction } from "@/components/ServiceHero";
 import { GuideLinks } from "@/components/GuideLinks";
 import { miniCentralServiceAreas, sofaServiceAreas, propertyServiceAreas } from "@/config/service-areas";
@@ -60,8 +64,8 @@ const serviceQuoteCopy: Record<string, { summary?: string; useIntro?: boolean; r
   },
   "/sofa-cleaning": {
     useIntro: true,
-    request: "צלמו את הספה כולה כך שנראה את מספר המושבים. אם יש כתם שמטריד אתכם, צרפו גם צילום מקרוב.",
-    cta: "שלחו תמונת ספה להערכת מחיר",
+    request: "התמונה המלאה עוזרת לנו להעריך את גודל הספה, והתקריב עוזר לנו להתאים את הניקוי לבד.",
+    cta: "שלחו תמונות להערכת מחיר",
   },
   "/mini-central-air-conditioner-cleaning": {
     summary: `אנחנו מנקים את המסננים ופתחי האוויר של המזגן המיני־מרכזי, ואת החלקים ביחידה הפנימית שאפשר להגיע אליהם דרך פתח השירות בתקרה. המחיר ${miniCentralStartingPrice} כולל מע״מ. ניקוי תעלות מתומחר בנפרד.`,
@@ -91,6 +95,7 @@ export function ServiceLandingView({
   preview?: boolean;
 }) {
   const copy = config.pageCopy;
+  const more = !preview && !!guideFor[config.path];
   const miniCentral = config.path === "/mini-central-air-conditioner-cleaning";
   const propertyCleaning = config.path === "/post-renovation-cleaning";
   const sofaCleaning = config.path === "/sofa-cleaning";
@@ -119,7 +124,43 @@ export function ServiceLandingView({
   return (
     <div className={miniCentral ? "mini-central-landing pb-20 sm:pb-0" : "pb-20 sm:pb-0"}>
       {jsonLd}
-      <ServiceHero
+      {more ? <>
+        <ServiceCover path={config.path} title={config.h1} wa={whatsappHref} phone={phoneHref}/>
+        {config.path==="/mattress-cleaning"?<MattressQuote/>:propertyCleaning?<PropertyCleaningDetails/>:<QuoteBrief path={config.path} whatsappHref={whatsappHref}/>}
+        <div className="section-container cb-more">
+          <nav aria-label="פירורי לחם" className="mb-5 text-sm font-bold theme-muted">
+            <ol className="flex flex-wrap items-center gap-2">
+              <li><Link href="/">בית</Link></li><li aria-hidden="true">/</li>
+              <li><Link href="/services">שירותים</Link></li><li aria-hidden="true">/</li>
+              <li aria-current="page">{config.serviceName}</li>
+            </ol>
+          </nav>
+          <p>{heroSummary}</p>
+          {quote&&!quote.useIntro&&<p>{quote.request}</p>}
+        </div>
+      </>:(dedicatedPropertyService||sofaCleaning)&&!preview ? <>
+        <LeadHero kind={sofaCleaning?"sofa":"property"} title={config.h1} wa={whatsappHref} phone={phoneHref} service={whatsappService}
+         price={dedicatedPropertyService?getPropertyPriceBand(propertyCleaningPrices[0],dedicatedPropertyService.id)[0]:sofaStartingPrice}
+         jump={sofaCleaning&&config.beforeAfter&&config.resultsHidden!==true?"#service-results":sofaCleaning?"#contact-form":"#property-pricing"}
+         label={sofaCleaning&&config.beforeAfter&&config.resultsHidden!==true?"לתוצאות לפני ואחרי":sofaCleaning?"לבקשת הצעה":"למחשבון מחיר הדירה"}
+         note={sofaCleaning?"להצעת מחיר שלחו שתי תמונות של הספה":"אומדן ראשוני. הצעה סופית לאחר בדיקת הפרטים."}/>
+        {sofaCleaning&&<QuoteBrief path={config.path} whatsappHref={whatsappHref}/>}
+        {dedicatedPropertyService&&<PropertyCleaningPricing pageService={dedicatedPropertyService} review={isSiteReview()} />}
+        <div className="section-container cb-more">
+          <nav aria-label="פירורי לחם" className="mb-5 text-sm font-bold theme-muted">
+              <ol className="flex flex-wrap items-center gap-2">
+                <li><NavLink href="/">בית</NavLink></li>
+                <li aria-hidden="true">/</li>
+                <li><NavLink href="/services">שירותים</NavLink></li>
+                <li aria-hidden="true">/</li>
+                <li aria-current="page">{config.serviceName}</li>
+              </ol>
+            </nav>
+          <p>{config.intro}</p>
+          {dedicatedPropertyService&&<a className="font-bold underline" href="#property-brief">בדיקת מחיר וזמינות</a>}
+          {dedicatedPropertyService?.id==="contractor_apartment"&&<NavLink className="font-bold underline" href="/before-occupancy-cleaning">דירה יד שנייה? לניקיון לפני כניסה</NavLink>}
+        </div>
+      </>:<ServiceHero
         eyebrow={config.eyebrow}
         summary={dedicatedPropertyService && !preview ? ({
           before_occupancy:"ניקיון דירה לפני מעבר כולל שטיפת רצפות וניקוי של משטחי המטבח וחדרי הרחצה. בתיאום מראש ננקה גם ארונות ריקים מבפנים, חלונות נגישים ומסילות.",
@@ -178,7 +219,8 @@ export function ServiceLandingView({
               {copy.imageCaption}
             </p>}
           </div> : undefined}
-      />
+      />}
+      {preview && dedicatedPropertyService && <PropertyCleaningPricing pageService={dedicatedPropertyService} review={isSiteReview()} />}
       {dedicatedPropertyService && !preview && guide}
       {!preview && (dedicatedPropertyService || sofaCleaning) && <Suspense fallback={null}>
         <ServiceProof kind={sofaCleaning?"sofa":"property"} />
@@ -190,6 +232,23 @@ export function ServiceLandingView({
       {dedicatedPropertyService && !preview && (
         <ApartmentComparison />
       )}
+      {(more||dedicatedPropertyService||sofaCleaning)&&!preview&&<div className="cb-album"><div className={`${dedicatedPropertyService ? "" : "reveal stagger-2 "}relative mx-auto aspect-[4/3] w-full max-w-lg overflow-hidden rounded-[2rem] border border-white/15 bg-navy shadow-2xl`}>
+            <ServiceImageCarousel
+              images={serviceImages}
+              alt={config.imageAlt}
+              imageAlts={config.mediaPresentation?.heroAlts}
+              className="absolute inset-0 h-full w-full"
+              imageClassName="object-cover"
+              imagePosition={config.imagePosition}
+              imagePositions={config.imagePositions}
+              sizes={dedicatedPropertyService ? propertyImageSizes : "(min-width: 1024px) 42vw, 100vw"}
+
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/50 via-transparent to-transparent" />
+            {serviceImages.length > 0 && copy?.imageCaption && <p className="pointer-events-none absolute bottom-4 right-4 rounded-full bg-navy/80 px-4 py-2 text-xs font-black text-white backdrop-blur">
+              {copy.imageCaption}
+            </p>}
+          </div></div>}
       <ServiceIntroduction text={quote?.useIntro ? quote.request : config.intro} links={<>
         <a href="#contact-form">{copy?.heroCta || "לקבלת הצעת מחיר"}</a>
         {dedicatedPropertyService && <a href="#property-pricing">למחשבון המחיר</a>}
@@ -210,8 +269,8 @@ export function ServiceLandingView({
         </>}
         {sofaCleaning && !preview && <p>רוצים לבדוק מה משפיע על המחיר לפני ששולחים תמונה? ראו את <Link href="/sofa-cleaning-price" prefetch={false} className="font-bold underline underline-offset-4">מדריך המחיר לניקוי ספות</Link>.</p>}
       </ServiceIntroduction>
-      {dedicatedPropertyService && <PropertyCleaningPricing pageService={dedicatedPropertyService} review={isSiteReview()} />}
-      {propertyCleaning && <PropertyCleaningDetails preview={preview} />}
+
+      {propertyCleaning && !more && <PropertyCleaningDetails preview={preview} />}
       {sofaCleaning && <section id="office-upholstery" className="section-block scroll-mt-24 theme-section-clean">
         <div className="section-container">
           <h2 className="text-2xl font-black sm:text-3xl">ניקוי ספות וריפודים לעסקים</h2>
@@ -221,7 +280,7 @@ export function ServiceLandingView({
           <a href="#contact-form" className="btn-primary mt-5 inline-flex">בקשת הצעה לניקוי במשרד</a>
         </div>
       </section>}
-      {!miniCentral && <section aria-label="יתרונות השירות" className="theme-section-clean py-5 sm:py-8">
+      {!miniCentral && !more && <section aria-label="יתרונות השירות" className="theme-section-clean py-5 sm:py-8">
         <div className="section-container grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {trustItems.map((item) => (
             <div key={item} className="flex items-center gap-3 rounded-2xl border theme-card p-3.5">

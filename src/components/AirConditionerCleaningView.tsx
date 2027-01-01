@@ -1,3 +1,4 @@
+import {LeadHero} from "@/components/LeadHero";
 import {MiniService} from "./MiniService";
 import { ServiceProof } from "./ServiceProof";
 import { Suspense } from "react";
@@ -5,7 +6,7 @@ import { BeforeAfterCard } from "./BeforeAfterCard";
 import { AcPartsComparison } from "./AcPartsComparison";
 import { CleaningFilm } from "./CleaningFilm";
 import { MoreReading } from "./LocalServiceLinks";
-import { ServiceHero, ServiceIntroduction } from "@/components/ServiceHero";
+import { ServiceIntroduction } from "@/components/ServiceHero";
 import { GuideLinks } from "@/components/GuideLinks";
 import type { SharedServiceImage } from "@/cms/service-images/model";
 import type { ReactNode } from "react";
@@ -84,18 +85,13 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
       <JsonLd id="ac-cleaning-service-jsonld" data={structuredData.service} />
       <JsonLd id="ac-cleaning-breadcrumb-jsonld" data={structuredData.breadcrumb} />
 
-      <ServiceHero title="ניקוי מזגנים עיליים עד הבית" eyebrow="Clean Brothers · ניקוי בבית הלקוח"
-        summary="ניקוי יסודי של החלקים הנגישים ביחידה הפנימית."
-        breadcrumbs={<nav aria-label="פירורי לחם" className="mb-5 text-sm font-bold text-white/75">
-              <ol className="flex flex-wrap gap-2">
-                <li><Link href="/">בית</Link></li><li aria-hidden="true">/</li>
-                <li><Link href="/services">שירותים</Link></li><li aria-hidden="true">/</li>
-                <li aria-current="page">{content.h1}</li>
-              </ol>
-            </nav>}
-        actions={<WallOffer bookingHref={bookingHref} whatsappHref={whatsappHref}
-          phoneHref={phoneHref} preview={preview} />}
-        media={<div className="reveal stagger-2 relative aspect-[16/11] overflow-hidden rounded-[1.5rem] border border-white/15 bg-navy shadow-2xl sm:rounded-[2rem] lg:aspect-[4/3]">
+      <LeadHero title="ניקוי מזגנים עיליים" kind="wall" booking={!!bookingHref} wa={whatsappHref} phone={phoneHref}
+        disabled={preview} jump="#ac-pricing" label="לחישוב מחיר ותיאום ביקור" />
+      <div className="cb-pane">
+        <WallOffer whatsappHref={whatsappHref} phoneHref={phoneHref} preview={preview}>
+          {bookingHref&&!preview?<WallBookingLink href={bookingHref}/>:null}
+        </WallOffer>
+        <div className="cb-picture"><div className="relative aspect-[16/11] overflow-hidden rounded-[1.5rem] border border-white/15 bg-navy shadow-2xl sm:rounded-[2rem] lg:aspect-[4/3]">
             <ServiceImageCarousel
               images={hero.map(image => image.src)}
               imageAlts={Object.fromEntries(hero.map((image, index) => [image.src, serviceImages ? image.alt : `${image.alt}, תמונה ${index + 1} מתוך ${hero.length}`]))}
@@ -106,10 +102,16 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
               imageClassName="object-cover"
               imagePosition="object-[center_38%]"
               sizes="(min-width: 1024px) 46vw, 100vw"
-              priority
             />
-          </div>}
-      />
+          </div></div>
+      </div>
+      <div className="section-container"><nav aria-label="פירורי לחם" className="mb-5 text-sm font-bold theme-muted">
+              <ol className="flex flex-wrap gap-2">
+                <li><Link href="/">בית</Link></li><li aria-hidden="true">/</li>
+                <li><Link href="/services">שירותים</Link></li><li aria-hidden="true">/</li>
+                <li aria-current="page">{content.h1}</li>
+              </ol>
+            </nav></div>
       {promotion.enabled && (preview ? <aside aria-label="תצוגת המבצע"><AcPromotionContent promotion={promotion} preview /></aside> : popup)}
       {!preview && <Suspense fallback={null}><ServiceProof kind="ac"/></Suspense>}
       {!preview && tour}
@@ -311,23 +313,6 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
           {contact ?? <PreviewContact serviceName={serviceRegistry["air-conditioner-cleaning"].crmName} />}
         </div>
       </section>
-
-      <div
-        aria-label="פעולות מהירות לניקוי מזגן"
-        className="mobile-service-actions fixed inset-x-0 bottom-0 z-50 border-t border-white/15 bg-navy/96 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-12px_30px_rgba(8,19,31,0.22)] backdrop-blur sm:hidden"
-      >
-        <div className={`mx-auto grid max-w-md gap-2 ${bookingHref ? "grid-cols-[1fr_1.25fr_1fr]" : "grid-cols-2"}`}>
-          <a
-            data-whatsapp-location="sticky" href={preview ? undefined : whatsappHref} aria-disabled={preview || undefined}
-            className="flex min-h-12 items-center justify-center rounded-xl bg-[#22c55e] px-2 text-center text-xs font-black text-white focus:ring-2 focus:ring-white"
-          >ווטסאפ</a>
-          {bookingHref && <WallBookingLink href={bookingHref} sticky />}
-          <a
-            href={preview ? undefined : phoneHref} aria-disabled={preview || undefined}
-            className="flex min-h-12 items-center justify-center rounded-xl border border-white/25 px-2 text-center text-xs font-black text-white focus:ring-2 focus:ring-turquoise"
-          >{content.copy.callCta}</a>
-        </div>
-      </div>
 
       <div className="theme-section-clean pb-6 text-center text-sm theme-muted sm:pb-8">
         <Link href="/services" className="font-black text-turquoise-dark hover:underline">{content.copy.servicesCta}</Link>

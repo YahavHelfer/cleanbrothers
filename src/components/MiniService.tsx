@@ -1,4 +1,5 @@
 "use client";
+import {LeadHero} from "./LeadHero";
 import {useEffect,useState} from "react";
 import {MINI,miniQuote,verifyMini,type MiniSelection,type MiniSnapshot} from "@/lib/mini-price";
 import {miniCities,miniName,miniKey,miniCode,miniMessage,miniMoney as ils} from "@/lib/mini-message";
@@ -54,7 +55,7 @@ export function MiniService({local,review=false,compact=false,cityName="",inline
    if(compact)try{sessionStorage.setItem("miniFromCity",cityName)}catch{}
  }
  const destination="/"+miniKey+(cityName?"?miniCity="+encodeURIComponent(cityName):"")+"#mini-contact";
- const Header=compact?"h2":"h1";
+ const Header="h2";
  const summary=q.total===null?"נבדוק יחד את הפרטים":ils(q.total);
  const heading=miniName+(local?" ב"+local.city:"");
  const noCount=()=>change({systems:"unknown",ducts:isOnly?"none":q.ducts},"mini_systems");
@@ -65,11 +66,13 @@ export function MiniService({local,review=false,compact=false,cityName="",inline
   </div>;
  return <MiniContext.Provider value={{snapshot:q,city,setCity,setBusy}}>
  <div className={"mc-root"+(compact?" mc-compact":"")} dir="rtl" data-visit={MINI.version}>
+ {!compact&&<LeadHero kind="mini" title={heading} wa={buildDirectWhatsAppLink(msg)} service={miniKey} visit={code} disabled={review}
+    city={local?.city} jump="#mini-pricing" label="לחישוב מחיר עם תעלות ובלעדיהן"/>}
  <section className="mc-hero" id="mini-pricing">
   <div className="mc-wrap mc-grid">
    <div className="mc-lead">
     {!compact&&<div className="mc-eyebrow"><i/> ניקוי מזגנים בבית הלקוח {review?" · תצוגה מקדימה":""}</div>}
-    <Header>{heading}</Header>
+    <Header>{compact?heading:"כמה יעלה הביקור?"}</Header>
     <div className="mc-rate"><b>{unit}</b> <span>למערכת<br/>מחיר סופי כולל מע״מ</span></div>
     <p className="mc-intro">המחיר כולל שטיפה של המאייד ואמבטיית הניקוז בלחץ מים וניקוי של הפילטרים ופתחי האוויר.</p>
     {unlisted&&<p>התאמת השירות לכתובת ב{city} דורשת בירור עם הצוות לפני תיאום.</p>}
@@ -111,7 +114,7 @@ export function MiniService({local,review=false,compact=false,cityName="",inline
      {links}{showWa&&<p className="mc-wa">{msg}</p>}
     </div>
    </div>
-   {!inlineHome&&<div className="mc-photo"><img src="/mini/service.webp" alt="המחשת AI של מסנן נשלף מתחת ליחידה נסתרת בתקרה" fetchPriority={compact?"low":"high"} loading={compact?"lazy":"eager"} width="768" height="1024"/><small>המחשת AI</small><div><b>דרך פתח השירות בתקרה</b><span>מנקים את החלקים הנגישים ביחידה, כולל המנוע, ללא פירוק מלא.</span></div></div>}
+   {!inlineHome&&<div className="mc-photo"><img src="/mini/service.webp" alt="המחשת AI של מסנן נשלף מתחת ליחידה נסתרת בתקרה" fetchPriority="low" loading="lazy" width="768" height="1024"/><small>המחשת AI</small><div><b>דרך פתח השירות בתקרה</b><span>מנקים את החלקים הנגישים ביחידה, כולל המנוע, ללא פירוק מלא.</span></div></div>}
   </div>
  </section>
  {!inlineHome&&<>
