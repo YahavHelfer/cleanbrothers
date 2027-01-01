@@ -276,4 +276,6 @@ body .cb-directory a:hover{border-color:#00a39a;box-shadow:0 4px 18px #003d6220}
  .cb-scene:has(.cb-sofa-photo){height:clamp(253px,78vw,445px)}
  .cb-scene:has(.cb-sofa-photo)::after{background:linear-gradient(0deg,#041d34 0%,#041d34f2 15%,#041d3499 33%,transparent 58%)}
  .cb-hero:has(.cb-sofa-photo) .cb-main{padding-top:clamp(161px,52vw,302px)}
+ /* The page already offsets anchors for the sticky header. Keep the office CTA above the consent banner. */
+ #office-upholstery{scroll-margin-top:16px}
 }
