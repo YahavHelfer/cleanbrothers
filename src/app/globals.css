@@ -1023,3 +1023,8 @@ html[data-theme="dark"] .service-hero { background: radial-gradient(ellipse at 1
 .website-chat button:disabled { opacity:.55; cursor:wait; }
 .website-chat-error { color:#9f3030; font-size:.8rem; line-height:1.6; }
 @media(max-width:640px) { .contact-avatar-panel:has(.website-chat) { max-height:calc(100dvh - 155px); } .contact-avatar-panel:has(.website-chat) .contact-avatar-content { padding:.8rem; } }
+
+/* The mobile header is already offset by 74px on pages with a lead hero. */
+@media (max-width: 759px) and (max-height: 640px) {
+  #sofa-photo-guide, #business-contact { scroll-margin-top: 0; }
+}
