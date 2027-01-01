@@ -1,17 +1,17 @@
-import { acDuctPricingNotice, localAcPrices, localAcPriceTerms, miniCentralStartingPrice, wallAcMultipleQuote, wallAcStartingPrice } from "@/content/local-ac-prices";
+import { acDuctPricingNotice, localAcPrices, miniCentralStartingPrice, wallAcMultipleQuote } from "@/content/local-ac-prices";
 import type { AirConditionerCleaningContent, WindowCleaningContent } from "./special-model";
 // Static fallback and offline CMS draft baseline. Editorial updates must be
 // merged into a fresh CMS revision when the published content source is active.
 export const acBaseline: AirConditionerCleaningContent = {
   "schemaVersion": 4,
   "publicTitle": "ניקוי מזגנים",
-  "h1": "ניקוי מזגנים מקצועי",
-  "seoTitle": "ניקוי מזגנים מקצועי עד הבית | Clean Brothers",
-  "seoDescription": "ניקוי מזגנים עיליים בבית הלקוח במרכז ובשרון. בדקו מחיר למזגן אחד או לכמה מזגנים, בחרו חלון הגעה אונליין ושלחו בקשה לאישור הצוות.",
+  "h1": "ניקוי מזגנים עיליים עד הבית",
+  "seoTitle": "ניקוי מזגנים עיליים עד הבית | Clean Brothers",
+  "seoDescription": wallAcMultipleQuote,
   "copy": {
-    "heroEyebrow": "ניקוי מזגנים עד הבית",
-    "heroDescription": `ניקוי מזגן עילי ${wallAcStartingPrice}, כולל מע״מ ובכפוף לבדיקה ולהיקף העבודה.`,
-    "heroCta": "תאמו ניקוי מזגן בוואטסאפ",
+    "heroEyebrow": "ניקוי מזגנים עיליים",
+    "heroDescription": wallAcMultipleQuote,
+    "heroCta": "תאמו ניקוי מזגנים בוואטסאפ",
     "callCta": "התקשרו עכשיו",
     "imageCaption": "תמונות מהשטח",
     "signsEyebrow": "סימנים שכדאי לבדוק",
@@ -25,15 +25,15 @@ export const acBaseline: AirConditionerCleaningContent = {
     "technicalDescription": "אנחנו מתמחים בניקוי עמוק של המזגן. אם לאחר הניקוי נשארת תקלה כמו אי־קירור, נזילה חריגה, רעשים או בעיית חשמל — ייתכן שיהיה צורך בטכנאי מזגנים מוסמך.",
     "processEyebrow": "תהליך פשוט וברור",
     "processTitle": "כך מזמינים ניקוי מזגנים",
-    "processDescription": "שלחו תמונה של המזגן ואת שם היישוב. נבדוק את הגישה ונקבע מועד לניקוי.",
+    "processDescription": "ציינו כמה מזגנים עיליים תרצו לנקות ובאיזה יישוב. אפשר לצרף תמונות לבדיקת הגישה. המועד כפוף לאישור הצוות.",
     "processCta": "שלחו תמונה עכשיו",
     "galleryEyebrow": "עבודות מהשטח",
     "galleryTitle": "עבודות ניקוי מזגנים",
     "galleryDescription": "תמונות מעבודות שבוצעו על ידי CleanBrothers. איננו מציגים זוג לפני ואחרי כאשר אין תיעוד מלא מאותה עבודה.",
     "pricingEyebrow": "מחיר לפי מספר המזגנים",
     "pricingTitle": "כמה עולה ניקוי מזגנים?",
-    "pricingDescription": `ניקוי מזגן עילי ${wallAcStartingPrice}, כולל מע״מ ובכפוף לבדיקה ולהיקף העבודה.`,
-    "pricingCta": "תאמו ניקוי מזגן",
+    "pricingDescription": wallAcMultipleQuote,
+    "pricingCta": "תאמו ניקוי מזגנים",
     "multipleEyebrow": "תיאום מרוכז",
     "multipleTitle": "יש כמה מזגנים בבית?",
     "multipleDescription": wallAcMultipleQuote,
@@ -43,10 +43,10 @@ export const acBaseline: AirConditionerCleaningContent = {
     "areasDescription": "שלחו את שם היישוב כדי לבדוק זמינות באזורכם.",
     "faqEyebrow": "שאלות נפוצות",
     "faqTitle": "מה חשוב לדעת לפני ניקוי מזגנים?",
-    "contactEyebrow": "תיאום ניקוי מזגן",
+    "contactEyebrow": "תיאום ניקוי מזגנים",
     "contactTitle": "שלחו תמונה או השאירו פרטים",
     "contactDescription": "ציינו כמה מזגנים עיליים תרצו לנקות ובאיזה יישוב. נחזור אליכם לתיאום.",
-    "contactCta": "שלחו תמונת מזגן לתיאום",
+    "contactCta": "שלחו תמונות לתיאום",
     "callPrefix": "התקשרו: ",
     "servicesCta": "לכל שירותי הניקוי של CleanBrothers"
   },
@@ -128,7 +128,7 @@ export const acBaseline: AirConditionerCleaningContent = {
       "answer": "נדרשות נקודת מים ונקודת חשמל זמינות. מומלץ לפנות חפצים מתחת למזגן ולאפשר גישה נוחה אליו. חניה קרובה רצויה לצורך הגעה עם הציוד."
     },
     {
-      "question": "אפשר לנקות כמה מזגנים באותו ביקור?",
+      "question": "כמה מזגנים עיליים צריך להזמין כדי לקבל את ההטבה?",
       "answer": wallAcMultipleQuote
     },
     {
@@ -136,7 +136,7 @@ export const acBaseline: AirConditionerCleaningContent = {
       "answer": `ניקוי מיני מרכזי ${miniCentralStartingPrice}, כולל מע״מ ובכפוף לבדיקת גישה. ${acDuctPricingNotice}`
     }
   ],
-  "serviceDescription": "ניקוי מזגנים מקצועי בבית הלקוח, עם טיפול באבק ובלכלוך בחלקים הנגישים לניקוי.",
+  "serviceDescription": wallAcMultipleQuote,
   "keywords": [
     "ניקוי מזגנים",
     "ניקוי מזגן",
@@ -189,11 +189,11 @@ export const acBaseline: AirConditionerCleaningContent = {
     "bundleEnabled": false,
     "badge": "מחירי ניקוי מזגנים",
     "heroLabel": "מחירי ניקוי מזגנים",
-    "pricePrefix": "ניקוי מזגן עילי אחד ב־",
-    "description": `ניקוי מזגן עילי ${wallAcStartingPrice}, כולל מע״מ ובכפוף לבדיקה ולהיקף העבודה.`,
+    "pricePrefix": "בהזמנת שני מזגנים עיליים ומעלה באותו ביקור, המחיר ליחידה הוא ",
+    "description": wallAcMultipleQuote,
     "cta": "שלחו תמונה לתיאום",
-    "priceTerms": "המחיר כולל מע״מ. הצוות יאשר את פרטי ההזמנה לפני הביקור.",
-    "bundleTerms": localAcPriceTerms
+    "priceTerms": "המחיר כולל מע״מ. מועד העבודה כפוף לאישור הצוות.",
+    "bundleTerms": "חבילות מוזלות ל־4–8 מזגנים עיליים באותו ביקור."
   }
 };
 export const windowBaseline: WindowCleaningContent = {

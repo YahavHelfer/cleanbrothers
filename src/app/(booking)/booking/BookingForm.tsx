@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { permittedWallAcCount, permittedWallAcTotal } from "@/content/local-ac-prices";
+import { wallAcOfferTotal, wallAcOfferUnit } from "@/content/local-ac-prices";
 import styles from "./booking.module.css";
 import { preparePhoto } from "./prepare-photo";
 type ArrivalSlot = { id: string; start: string; end: string };
@@ -177,7 +177,7 @@ function getInitialReceipt() { return receiptHash.test(location.hash); }
 export default function BookingForm({ sofa, acOnly = false, initialAc = 2 }: {
   sofa: boolean; acOnly?: boolean; initialAc?: number;
 }) {
-  const [ac, setAc] = useState(acOnly ? (!permittedWallAcCount(initialAc) ? 2 : initialAc) : sofa ? 0 : 1),
+  const [ac, setAc] = useState(acOnly ? (wallAcOfferTotal(initialAc) === null ? 2 : initialAc) : sofa ? 0 : 1),
     [seats, setSeats] = useState(sofa ? 3 : 0),
     [city, setCity] = useState(""),
     [slot, setSlot] = useState("");
@@ -285,7 +285,7 @@ export default function BookingForm({ sofa, acOnly = false, initialAc = 2 }: {
   }, [optionsQuery, city, revision, skipOptions]);
   const selectedSlot = options?.slots.find((window) => window.id === slot);
   const total = options ? options.acTotal ?? (acOnly ? 0 : ac * (ac >= 2 ? options.multi : (options.single ?? 0))) : 0;
-  const priced = !!options && (!acOnly || (total > 0 && permittedWallAcTotal(ac, total)));
+  const priced = !!options && (!acOnly || (total > 0 && total === wallAcOfferTotal(ac)));
   async function readReceipt(accept = false) {
     const f = new FormData();
     f.set("action", accept ? "accept" : "receipt");
@@ -476,8 +476,10 @@ export default function BookingForm({ sofa, acOnly = false, initialAc = 2 }: {
             <h2 ref={heading} tabIndex={-1}>{["מה תרצו לנקות?", "איפה ומתי נוח לכם?", "למי מתאמים את הביקור?"][step-1]}</h2>
           </header>
           {acOnly && ac <= 8 && <div aria-live="polite" className={styles.total}>
-            <p>הזמנה אונליין לשני מזגנים עיליים ומעלה באותו ביקור, כולל מע״מ.</p>
-            <p>סה״כ ל־{ac} מזגנים <b>{priced ? total + " ₪" : "נדרש אימות מחיר"}</b></p>
+            <p>{ac >= 4
+              ? "חבילה מוזלת לניקוי 4–8 מזגנים עיליים באותו ביקור, כולל מע״מ."
+              : wallAcOfferUnit + " ₪ ליחידה בהזמנת שני מזגנים עיליים ומעלה באותו ביקור. ל־4–8 מזגנים חבילות מוזלות. כולל מע״מ."}</p>
+            <p>סה״כ ל־{ac} מזגנים <b>{wallAcOfferTotal(ac)} ₪</b></p>
             <small>המועד כפוף לאישור הצוות.</small>
             {options && !priced && <p role="alert">מחיר ההזמנה דורש אימות. אי אפשר להתקדם כרגע.</p>}
           </div>}

@@ -11,7 +11,7 @@ const buildEnv = { VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_REF: "review/local-a
 test("every city agrees with the approved price matrix and keeps its own canonical and noindex", async () => {
   const load = createSourceLoader({ env: buildEnv });
   const route = load("src/app/(site)/air-conditioner-cleaning/[city]/page.tsx");
-  const { localAcCityLinks, localAcBasePath } = load("src/content/local-ac-pilot.ts");
+  const { localAcCityLinks, localAcBasePath, getLocalAcCity } = load("src/content/local-ac-pilot.ts");
   const titles = new Set();
   const descriptions = new Set();
   for (const { path, name } of localAcCityLinks) {
@@ -22,7 +22,11 @@ test("every city agrees with the approved price matrix and keeps its own canonic
     assert.doesNotMatch(metadata.description, /₪/);
     const heading = `ניקוי מזגנים ב${name}`;
     assert.equal(metadata.title, `${heading} | מחיר ושירות עד הבית | Clean Brothers`);
-    assert.ok(metadata.description.startsWith(`${heading}.`));
+    // The expanded city set includes areas, commas and longer opening clauses.
+    const cityLead = name === "לב השרון" ? "ניקוי מזגנים ביישובי לב השרון" : heading;
+    assert.ok(metadata.description.startsWith(cityLead), path);
+    assert.match(metadata.description.slice(cityLead.length), /^[., ]\s*\S/, path);
+    assert.equal(metadata.description, getLocalAcCity((await props.params).city).description);
     assert.equal(metadata.openGraph.title, metadata.title);
     assert.equal(metadata.openGraph.description, metadata.description);
     titles.add(metadata.title);
@@ -35,16 +39,15 @@ test("every city agrees with the approved price matrix and keeps its own canonic
     const pricing = nodes.find(node => node.type?.name === "AcPricingCards");
     assert.ok(pricing);
     const cards = renderToStaticMarkup(pricing);
-    for (const [label, price] of [["מזגן אחד", 299], ["2 מזגנים", 399], ["4 מזגנים", 749]]) {
-      assert.match(cards, new RegExp(`>${label}</h3><p[^>]*>${price} `));
-    }
+    const pairs = [...cards.matchAll(/>([0-9]+) מזגנים <b[^>]*>([0-9,]+) ₪<\/b>/g)]
+      .map(([, count, price]) => [Number(count), Number(price.replaceAll(",", ""))]);
+    assert.deepEqual(pairs, [[2,398],[3,597],[4,749],[5,899],[6,1049],[7,1199],[8,1349]], path);
     const visibleCopy = nodes.flatMap(x => [x.props.children].flat(Infinity).filter(value => typeof value === "string"));
     assert.doesNotMatch(visibleCopy.join(" "), /ב־300 ₪ למזגן אחד/);
     const copy = cards + visibleCopy.join(" ") + JSON.stringify(metadata);
-    assert.match(cards, /מחיר כולל לחבילה/);
-    for (const price of ["598", "899", "1,049", "1,199", "1,349"]) assert.ok(cards.includes(`${price} ₪`));
-    assert.doesNotMatch(copy, /200 ₪ למזגן|הנחת כמות|תוספת חניה|מינימום הזמנה/);
-    for (const text of ["כולל מע״מ", "הצוות יאשר", "ניקוי בסיסי", "ניקוי עמוק", "טיפול בבעיה ספציפית"]) {
+    assert.match(cards, /199 ₪ ליחידה בהזמנת שני מזגנים עיליים ומעלה באותו ביקור/);
+    assert.doesNotMatch(copy, /200 ₪ למזגן|מזגן אחד|מזגן עילי אחד|299 ₪|399 ₪|תוספת חניה|מינימום הזמנה/);
+    for (const text of ["כולל מע״מ", "כפוף לאישור הצוות", "ניקוי בסיסי", "ניקוי עמוק", "טיפול בבעיה ספציפית"]) {
       assert.ok(copy.includes(text), text);
     }
   }
@@ -161,9 +164,9 @@ test("old CMS copy, guide amounts and AC-only promotional offers are aligned in 
   const load = createSourceLoader();
   const { applyAcPriceRevision, applySofaPriceRevision, isUnalignedAcOffer } = load("src/content/ac-price-revision.ts");
   const old = "מזגן עילי בכל הספק: 199 ₪. מיני מרכזי: 450 ₪, ותעלות בתוספת 250 ₪ לכל התעלות יחד.";
-  assert.equal(applyAcPriceRevision(old), "מזגן עילי ב־299 ₪ למזגן אחד, 399 ₪ לשניים ו־749 ₪ לארבעה באותו ביקור. מיני מרכזי החל מ־500 ₪.");
+  assert.equal(applyAcPriceRevision(old), "מזגן עילי ב־199 ₪ ליחידה בהזמנת שני מזגנים עיליים ומעלה באותו ביקור, עם הנחת כמות ל־4–8 מזגנים. מיני מרכזי החל מ־500 ₪.");
   const homeCopy = "ניקוי ספות החל מ־300 ₪; מזרן יחיד החל מ־200 ₪. מזגן עילי ב־300 ₪ למזגן אחד, או 200 ₪ ליחידה בהזמנת שניים ומעלה באותו ביקור. מיני מרכזי החל מ־500 ₪.";
-  const updatedHome = "ניקוי ספות החל מ־299 ₪; מזרן יחיד החל מ־200 ₪. מזגן עילי ב־299 ₪ למזגן אחד, 399 ₪ לשניים ו־749 ₪ לארבעה באותו ביקור. מיני מרכזי החל מ־500 ₪.";
+  const updatedHome = "ניקוי ספות החל מ־299 ₪; מזרן יחיד החל מ־200 ₪. מזגן עילי ב־199 ₪ ליחידה בהזמנת שני מזגנים עיליים ומעלה באותו ביקור, עם הנחת כמות ל־4–8 מזגנים. מיני מרכזי החל מ־500 ₪.";
   assert.equal(applyAcPriceRevision(homeCopy), updatedHome);
   assert.equal(applyAcPriceRevision(updatedHome), updatedHome);
   assert.equal(applySofaPriceRevision("ניקוי ספת בד מתחיל ב־300 ₪, כ־130 ₪ למושב"), "ניקוי ספת בד מתחיל ב־299 ₪, כ־130 ₪ למושב");
@@ -176,8 +179,9 @@ test("old CMS copy, guide amounts and AC-only promotional offers are aligned in 
     const original = getCodeGuidePage(slug);
     const page = alignAcGuide(slug, original);
     const copy = JSON.stringify(page);
-    assert.doesNotMatch(copy, /(?:398|450|550|700)\s*₪|250\s*₪ לכל התעלות|200 ₪ ליחידה/);
-    assert.match(copy, /ב־299 ₪ למזגן אחד, 399 ₪ לשניים ו־749 ₪ לארבעה באותו ביקור/);
+    assert.doesNotMatch(copy, /(?:299|399|450|550|700)\s*₪|250\s*₪ לכל התעלות|200 ₪ ליחידה/);
+    assert.match(copy, /199 ₪ ליחידה בהזמנת שני מזגנים עיליים ומעלה באותו ביקור/);
+    assert.match(copy, /398 ₪ לשניים/);
     assert.match(copy, /החל מ־500 ₪/);
     assert.equal(page.canonical, original.canonical);
     load("src/cms/pages/model.ts").validatePageDraft(page);

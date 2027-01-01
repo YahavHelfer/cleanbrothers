@@ -2,20 +2,22 @@ import { formatLocalAcPrice, localAcPrices, localAcPriceTerms } from "@/content/
 
 export function AcPriceTable() {
   return <>
-    <p className="leading-7">{localAcPriceTerms}</p>
+    <p className="leading-7">בניקוי עיליים המחיר נקבע לפי הכמות באותו ביקור. בשאר השירותים {localAcPriceTerms}</p>
     <table className="w-full border-collapse text-start text-sm sm:text-base">
       <caption className="sr-only">שירותים ומחירי פתיחה כולל מע״מ</caption>
       <thead>
         <tr className="border-b">
           <th scope="col" className="py-2 pe-3 text-start">שירות</th>
-          <th scope="col" className="py-2 text-start">מחיר פתיחה</th>
+          <th scope="col" className="py-2 text-start">מחיר כולל מע״מ</th>
         </tr>
       </thead>
       <tbody>
-        {Object.values(localAcPrices).map(({ service, amount }) => (
+        {Object.entries(localAcPrices).map(([key, { service, amount }]) => (
           <tr key={service} className="border-b">
             <th scope="row" className="py-2 pe-3 text-start font-medium">{service}</th>
-            <td className="whitespace-nowrap py-2">{formatLocalAcPrice(amount)}</td>
+            <td className="py-2">{key === "basic" || key === "deep" ? (
+              <span>{amount} ₪ ליחידה בהזמנת שני מזגנים עיליים ומעלה באותו ביקור, כולל מע״מ. חבילות מוזלות ל־4–8 מזגנים.</span>
+            ) : formatLocalAcPrice(amount)}</td>
           </tr>
         ))}
       </tbody>

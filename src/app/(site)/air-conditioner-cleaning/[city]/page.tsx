@@ -1,5 +1,5 @@
 import { CleaningFilm } from "@/components/CleaningFilm";
-import { wallAcPackagePrices } from "@/content/local-ac-prices";
+import { wallAcMultipleQuote } from "@/content/local-ac-prices";
 import { NearbyServices, MoreReading } from "@/components/LocalServiceLinks";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -105,7 +105,7 @@ export default async function LocalAcPage(props: LocalPageProps) {
         <div>
           <h1 className="text-4xl leading-tight font-black sm:text-5xl">{heading}</h1>
           <p className="mt-4 leading-7">ניקוי בבית הלקוח של הפילטרים, הסוללה והחלקים הנגישים ביחידה הפנימית, לפי מבנה המזגן והגישה אליו.</p>
-          <a className="mt-3 inline-block font-black underline underline-offset-4" href="#ac-pricing">מזגן עילי אחד ב־{wallAcPackagePrices[1]} ₪ או שניים ב־{wallAcPackagePrices[2]} ₪ באותו ביקור, כולל מע״מ</a>
+          <a className="mt-3 inline-block font-black underline underline-offset-4" href="#ac-pricing">{wallAcMultipleQuote}</a>
           {preview ? <PreviewContactActions /> : <div className="mt-5 flex flex-wrap gap-2">
             <a className="btn-primary" data-whatsapp-service="air-conditioner-cleaning" data-whatsapp-location="hero"
               href={whatsappHref}>תיאום ב־WhatsApp</a>

@@ -1,3 +1,4 @@
+import { wallAcMultipleQuote } from "@/content/local-ac-prices";
 import { PropertyCleaningLinks } from "@/components/PropertyCleaningLinks";
 import { ServiceImageCarousel } from "@/components/ServiceImageCarousel";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -152,7 +153,7 @@ export function Services({ content = servicesContent, media = {}, preview = fals
                   </div>
                 </div>
                 <p className="mt-2 text-sm leading-6 theme-muted sm:mt-3 sm:text-base sm:leading-8">
-                  {service.description}
+                  {service.landingPath === "/air-conditioner-cleaning" ? wallAcMultipleQuote : service.description}
                 </p>
 
                 <div className="service-card-actions"><Link

@@ -1,3 +1,4 @@
+import { wallAcMultipleQuote } from "@/content/local-ac-prices";
 import { getWhatsAppLink } from "@/lib/whatsapp";
 
 type PricingIcon = "single" | "multi" | "car" | "air";
@@ -32,7 +33,7 @@ const pricingCards: {
   },
   {
     title: "ניקוי מזגנים",
-    description: "מתאים למזגן עילי עם אבק, ריחות או לכלוך שהצטבר.",
+    description: "מתאים למזגנים עיליים עם אבק, ריחות או לכלוך שהצטבר.",
     icon: "air",
   },
 ];
@@ -158,7 +159,7 @@ export function PricingGuide({ content = pricingGuideContent, preview = false }:
             {content.mobileDescription}
           </p>
           <p className="mx-auto mt-3 hidden max-w-3xl text-base leading-7 theme-muted sm:mt-5 sm:block sm:text-lg sm:leading-8">
-            {content.description}
+            {content.description.replace("בניקוי מזגנים המחיר נקבע לפי גודל וסוג המערכת, וניקוי תעלות מתומחר בנפרד.", "מחיר ניקוי מזגנים עיליים נקבע לפי הכמות באותו ביקור. ניקוי תעלות מתומחר בנפרד.")}
           </p>
         </div>
 
@@ -204,7 +205,7 @@ export function PricingGuide({ content = pricingGuideContent, preview = false }:
               </div>
 
               <p className="mt-2 text-sm leading-6 theme-muted sm:mt-5 sm:text-base sm:leading-8">
-                {card.description}
+                {card.icon === "air" ? wallAcMultipleQuote : card.description}
               </p>
               <div className="mt-4 h-1 w-14 rounded-full bg-turquoise sm:mt-6 sm:w-16" />
             </article>

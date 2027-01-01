@@ -1,5 +1,6 @@
 "use client";
 
+import { WallRequest, useWallOffer } from "./WallOffer";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { getPropertyEstimateSummary, parsePropertyEstimate, propertyEstimateApplyEvent } from "@/content/property-cleaning-pricing";
 import { propertyCleaningServices } from "@/content/property-cleaning-services";
@@ -74,6 +75,8 @@ export function ContactForm({ initialService = "", wallAc = false, businessAc = 
     ...initialState,
     service: defaultService,
   }));
+  const wallSelection = useWallOffer();
+  const quantity = wallAc && values.service === "ניקוי מזגנים" ? wallSelection?.count : null;
   const [errors, setErrors] = useState<Partial<FormState>>({});
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -85,6 +88,11 @@ export function ContactForm({ initialService = "", wallAc = false, businessAc = 
   const formRef = useRef<HTMLFormElement>(null);
   const [estimateSelection, setEstimateSelection] = useState("");
   const estimate = parsePropertyEstimate(estimateSelection);
+  useEffect(() => {
+    if (!wallAc) return;
+    formRevisionRef.current += 1;
+    submissionAttemptRef.current = null;
+  }, [quantity, wallAc]);
 
   useEffect(() => {
     const form = formRef.current;
@@ -172,7 +180,7 @@ export function ContactForm({ initialService = "", wallAc = false, businessAc = 
           phone: values.phone,
           service: values.service,
           city: values.city,
-          message: `עמוד הפנייה: ${window.location.pathname}\n${cassetteAc ? "בקשת הצעת מחיר לניקוי מזגן קסטה בתקרה.\n" : businessAc ? "פנייה עסקית: ניקוי מזגנים לעסקים, משרדים ומוסדות.\n" : ""}${values.message}${addon?"\nנא לתמחר בנפרד גם "+addon:""}`,
+          message: `עמוד הפנייה: ${window.location.pathname}\n${cassetteAc ? "בקשת הצעת מחיר לניקוי מזגן קסטה בתקרה.\n" : businessAc ? "פנייה עסקית: ניקוי מזגנים לעסקים, משרדים ומוסדות.\n" : ""}${quantity ? "כמות מזגנים עיליים באותו ביקור: " + quantity + "\n" : ""}${values.message}${addon?"\nנא לתמחר בנפרד גם "+addon:""}`,
           submissionId, consent,
           ...(estimateSelection ? { propertyEstimate: estimateSelection } : {}),
       });
@@ -385,6 +393,7 @@ export function ContactForm({ initialService = "", wallAc = false, businessAc = 
           />
         </label>
 
+        {wallAc && values.service === "ניקוי מזגנים" && <div className="sm:col-span-2"><WallRequest /></div>}
         <label className="grid gap-2 font-bold sm:col-span-2">
           הודעה (לא חובה)
           <textarea

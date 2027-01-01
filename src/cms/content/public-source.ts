@@ -55,7 +55,11 @@ import { validateSpecialContent } from "./special-model";
 function applyPublishedWallAcPrice(content: typeof acBaseline): typeof acBaseline {
   const { startingPrice, regularPrice } = acBaseline.promotion;
   if (content.promotion.startingPrice === startingPrice && content.promotion.regularPrice === regularPrice &&
-      !content.promotion.bundleEnabled && !isUnalignedAcOffer(content)) return content;
+      !content.promotion.bundleEnabled && content.promotion.description === acBaseline.promotion.description &&
+      content.promotion.pricePrefix === acBaseline.promotion.pricePrefix &&
+      content.copy.heroDescription === acBaseline.copy.heroDescription &&
+      content.copy.multipleDescription === acBaseline.copy.multipleDescription &&
+      content.copy.pricingDescription === acBaseline.copy.pricingDescription && !isUnalignedAcOffer(content)) return content;
   return {
     ...content,
     copy: {
@@ -77,10 +81,10 @@ function applyPublishedWallAcPrice(content: typeof acBaseline): typeof acBaselin
       heroLabel: acBaseline.promotion.heroLabel, badge: acBaseline.promotion.badge, bundleTerms: acBaseline.promotion.bundleTerms,
       description: acBaseline.promotion.description, priceTerms: acBaseline.promotion.priceTerms,
       pricePrefix: acBaseline.promotion.pricePrefix, cta: acBaseline.promotion.cta },
-    trustItems: content.trustItems.map(item => /מחיר קבוע|בכל הספק/.test(item) ? "מחיר פתיחה כולל מע״מ" : item),
+    trustItems: content.trustItems.map(item => /מחיר קבוע|בכל הספק/.test(item) ? "המחיר כולל מע״מ" : item),
     processSteps: content.processSteps.map(step => step.includes("הערכת מחיר") ? "מאשרים את מספר המזגנים" : step),
-    faqs: content.faqs.map(faq => faq.question.includes("כמה מזגנים")
-      ? { ...faq, answer: acBaseline.copy.multipleDescription } : faq),
+    faqs: content.faqs.map(faq => /כמה מזגנים|מזגן (?:עילי )?אחד/.test(faq.question)
+      ? { ...faq, question: "כמה מזגנים עיליים צריך להזמין כדי לקבל את ההטבה?", answer: acBaseline.copy.multipleDescription } : faq),
   };
 }
 export const getPublicSpecialService = cache(async (key: SpecialServiceKey) => {
@@ -104,6 +108,7 @@ export const getPublicSpecialService = cache(async (key: SpecialServiceKey) => {
   return { revisionId: parseRevisionId(data.revisionId), content: publicContent.schemaVersion === 4 ? {
     ...publicContent,
     h1: acBaseline.h1, seoTitle: acBaseline.seoTitle, seoDescription: acBaseline.seoDescription,
+    serviceDescription: acBaseline.serviceDescription,
     copy: { ...publicContent.copy, signsTitle: acBaseline.copy.signsTitle, cleaningTitle: acBaseline.copy.cleaningTitle,
       processTitle: acBaseline.copy.processTitle, pricingTitle: acBaseline.copy.pricingTitle, faqTitle: acBaseline.copy.faqTitle },
   } : publicContent, media: resolveMediaProjection(data.media, "public"), images: await getPublicServiceImages(key) };

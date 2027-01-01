@@ -1,7 +1,7 @@
 import { createHash, createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
-import { permittedWallAcCount, permittedWallAcTotal } from "@/content/local-ac-prices";
+import { wallAcOfferTotal } from "@/content/local-ac-prices";
 import { buildConsentSnapshotFromCookie } from "@/lib/consent";
 import { ATTRIBUTION_COOKIE_NAME, CONSENT_COOKIE_NAME, CAMPAIGN_ATTRIBUTION_FIELDS, sanitizeMarketingAttribution } from "@/lib/marketing-attribution-shared";
 import {
@@ -101,18 +101,13 @@ export async function GET(request: Request) {
       });
     }
     const a = count(q.get("ac"), 40), s = count(q.get("seats"), 30);
-    if (productionBookingEnabled() && (!permittedWallAcCount(a) || s !== 0)) return json({}, 400);
+    if (productionBookingEnabled() && (wallAcOfferTotal(a) === null || s !== 0)) return json({}, 400);
     const { data, error } = await bookingRpc(request, "booking_pilot_options", {
       a, s, city_name: q.get("city") || "",
     });
     if (error) return error.message === "price_changed" ? json({ code: "price_changed" }, 409) : json({}, 503);
-    if (productionBookingEnabled() && !permittedWallAcTotal(a, data?.acTotal))
+    if (productionBookingEnabled() && data?.acTotal !== wallAcOfferTotal(a))
       return json({ code: "price_changed" }, 409);
-    if (productionBookingEnabled()) {
-      const options = { ...data };
-      delete options.single;
-      return json(options);
-    }
     return json(data);
   } catch (err) {
     return failure(err);

@@ -22,7 +22,8 @@ import { specialMedia } from "@/cms/content/special-view";
 import { PreviewContact } from "@/cms/content/PreviewContact";
 import { AcPromotionContent } from "@/components/AcPromotionContent";
 import { serviceRegistry } from "@/content/service-registry";
-import { wallAcPackagePrices as prices } from "@/content/local-ac-prices";
+import wallStyle from "./WallOffer.module.css";
+import { WallOffer, WallOfferScope, WallBookingLink } from "./WallOffer";
 import { PublishedAcCityLinks } from "@/components/PublishedAcCityLinks";
 import { wallMountedAcServiceAreas } from "@/config/service-areas";
 
@@ -75,18 +76,15 @@ function buildStructuredData(content: AirConditionerCleaningContent) {
 export function AirConditionerCleaningView({ content = acBaseline, media, serviceImages, preview = false, contact, phone, popup, whatsappHref, multipleUnitsHref, phoneHref, bookingHref, tour }: { tour?: ReactNode; content?: AirConditionerCleaningContent; media?: ResolvedMedia[]; serviceImages?: SharedServiceImage[]; preview?: boolean; contact?: ReactNode; phone?: ReactNode; popup?: ReactNode; whatsappHref?: string; multipleUnitsHref?: string; phoneHref?: string; bookingHref?: string }) {
   const { trustItems, intentSignals, cleaningAreas, processSteps, faqs, promotion } = content;
   const hero = serviceImages ?? specialMedia(content, "hero", media);
-  const includedAreas = cleaningAreas.slice(0, 3).map(area => area.title).join(", ");
   const structuredData = buildStructuredData(content);
 
   return (
-    <div className="pb-20 sm:pb-0">
+    <WallOfferScope><div className={`pb-20 sm:pb-0 ${wallStyle.page}`} data-wall-page="">
       <JsonLd id="ac-cleaning-service-jsonld" data={structuredData.service} />
       <JsonLd id="ac-cleaning-breadcrumb-jsonld" data={structuredData.breadcrumb} />
 
-      <ServiceHero title={content.h1} eyebrow={content.copy.heroEyebrow}
-        summary={includedAreas
-          ? `אנחנו פותחים את הכיסוי של המזגן העילי ומנקים אבק ולכלוך מהחלקים הנגישים ביחידה שבתוך הבית, ובהם ${includedAreas}.`
-          : content.copy.heroDescription}
+      <ServiceHero title="ניקוי מזגנים עיליים עד הבית" eyebrow="Clean Brothers · ניקוי בבית הלקוח"
+        summary="ניקוי יסודי של החלקים הנגישים ביחידה הפנימית."
         breadcrumbs={<nav aria-label="פירורי לחם" className="mb-5 text-sm font-bold text-white/75">
               <ol className="flex flex-wrap gap-2">
                 <li><Link href="/">בית</Link></li><li aria-hidden="true">/</li>
@@ -94,40 +92,8 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
                 <li aria-current="page">{content.h1}</li>
               </ol>
             </nav>}
-        badge={promotion.enabled && promotion.bundleEnabled ? promotion.description : undefined}
-        actions={<>
-          <section id="ac-pricing" aria-labelledby="ac-pricing-title" className="col-span-full w-full scroll-mt-24">
-            <h2 id="ac-pricing-title" className="text-base font-black">מחירון ניקוי מזגנים עיליים · כולל מע״מ</h2>
-            <div className="mt-2 grid grid-cols-2 gap-2 text-center">
-              <a data-whatsapp-location="quote" aria-label="תיאום בוואטסאפ — מזגן אחד" href={preview ? undefined : whatsappHref} aria-disabled={preview || undefined}
-                className="theme-card rounded-2xl border p-2 text-sm font-bold">
-                מזגן אחד<strong className="block text-2xl">{prices[1]} ₪</strong>
-                <span className="text-xs underline">תיאום בוואטסאפ</span>
-              </a>
-              <a data-whatsapp-location="quote" aria-label="תיאום בוואטסאפ — 2 מזגנים" href={preview ? undefined : multipleUnitsHref ?? whatsappHref} aria-disabled={preview || undefined}
-                className="rounded-2xl bg-sky-900 p-2 text-sm font-bold text-white">
-                2 מזגנים באותו ביקור<strong className="block text-2xl">{prices[2]} ₪</strong>
-                <span className="text-xs underline">תיאום בוואטסאפ</span>
-              </a>
-            </div>
-            <p className="mt-2 text-center text-sm font-bold">חוסכים {2 * prices[1] - prices[2]} שקלים לעומת שתי הזמנות נפרדות</p>
-            <dl className="mt-2 grid grid-cols-3 gap-1 text-center text-sm">
-              {([3, 4, 5, 6, 7, 8] as const).map(n => (
-                <div className="theme-card rounded-xl border py-1" key={n}>
-                  <dt>{n} מזגנים</dt>
-                  <dd className="font-black tabular-nums">{prices[n].toLocaleString("he-IL")} ₪</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        <div className={`col-span-full grid w-full gap-2 ${bookingHref ? "grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,1fr)]" : "grid-cols-2"}`}>
-          <a data-whatsapp-location="hero" href={preview ? undefined : whatsappHref} aria-disabled={preview || undefined} target="_blank" rel="noreferrer" className="btn-whatsapp justify-center text-center">
-            <Icon name="whatsapp" className="hidden h-5 w-5 shrink-0 xl:block" /><span>וואטסאפ</span>
-          </a>
-          {bookingHref && <Link aria-label="הזמנה אונליין – בחירת כמות ומועד" href={bookingHref} className="flex items-center justify-center rounded-full bg-sky-700 px-2 text-center font-black text-white hover:bg-sky-800">הזמנה אונליין</Link>}
-          <a href={preview ? undefined : phoneHref} aria-disabled={preview || undefined} className="service-call-link text-center"><Icon name="phone" className="hidden h-5 w-5 shrink-0 xl:block" />{content.copy.callCta}</a>
-        </div>
-        </>}
+        actions={<WallOffer bookingHref={bookingHref} whatsappHref={whatsappHref}
+          phoneHref={phoneHref} preview={preview} />}
         media={<div className="reveal stagger-2 relative aspect-[16/11] overflow-hidden rounded-[1.5rem] border border-white/15 bg-navy shadow-2xl sm:rounded-[2rem] lg:aspect-[4/3]">
             <ServiceImageCarousel
               images={hero.map(image => image.src)}
@@ -260,8 +226,7 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
 
       <section className="section-block theme-section-soft">
         <div className="section-container">
-          <p className="text-center text-sm theme-muted">{promotion.priceTerms}</p>
-          <a data-whatsapp-location="quote" href={preview ? undefined : multipleUnitsHref ?? whatsappHref} aria-disabled={preview || undefined} className="mx-auto mt-3 block w-fit font-bold underline">תיאום ניקוי 4 מזגנים בוואטסאפ</a>
+          <p className="text-center text-sm theme-muted">למיני מרכזי, למזגן קסטה ולניקוי תעלות יש תמחור נפרד.</p>
           <div className="mx-auto mt-8 max-w-4xl rounded-[1.5rem] border border-turquoise/25 bg-[radial-gradient(circle_at_85%_0%,_rgba(39,211,195,0.16),_transparent_45%)] p-5 sm:rounded-[2rem] sm:p-8">
             <p className="text-sm font-black text-turquoise-dark">{content.copy.multipleEyebrow}</p>
             <h2 className="mt-2 text-3xl font-black leading-tight">{content.copy.multipleTitle}</h2>
@@ -354,14 +319,7 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
             data-whatsapp-location="sticky" href={preview ? undefined : whatsappHref} aria-disabled={preview || undefined}
             className="flex min-h-12 items-center justify-center rounded-xl bg-[#22c55e] px-2 text-center text-xs font-black text-white focus:ring-2 focus:ring-white"
           >ווטסאפ</a>
-          {bookingHref && (
-            <Link
-              href={bookingHref}
-              className="flex min-h-12 items-center justify-center rounded-xl bg-sky-700 px-1 text-center text-xs font-black leading-4 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              הזמנת ניקוי אונליין
-            </Link>
-          )}
+          {bookingHref && <WallBookingLink href={bookingHref} sticky />}
           <a
             href={preview ? undefined : phoneHref} aria-disabled={preview || undefined}
             className="flex min-h-12 items-center justify-center rounded-xl border border-white/25 px-2 text-center text-xs font-black text-white focus:ring-2 focus:ring-turquoise"
@@ -372,6 +330,6 @@ export function AirConditionerCleaningView({ content = acBaseline, media, servic
       <div className="theme-section-clean pb-6 text-center text-sm theme-muted sm:pb-8">
         <Link href="/services" className="font-black text-turquoise-dark hover:underline">{content.copy.servicesCta}</Link>
       </div>
-    </div>
+    </div></WallOfferScope>
   );
 }

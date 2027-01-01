@@ -9,21 +9,11 @@ export function AcPromotionContent({promotion, preview = false, whatsappHref, on
             id="summer-ac-promotion-title"
             className="mx-auto mt-3 max-w-md text-3xl font-black leading-tight sm:text-4xl"
           >
-            מחירון ניקוי מזגנים
+            מחירון ניקוי מזגנים עיליים
           </h2>
-          <p className="mx-auto mt-2 font-bold">
-            {promotion.pricePrefix}<span className="text-turquoise-dark">{promotion.startingPrice} ₪</span>
-          </p>
-
-          {promotion.bundleEnabled && <div className="mt-4 rounded-2xl border border-turquoise/25 bg-turquoise/[0.08] px-4 py-3 sm:mt-5">
-            <p className="text-lg font-black sm:text-xl">
-              מנקים 5 מזגנים — המזגן ה־6 עלינו!
-            </p>
-          </div>}
-
           <p
             id="summer-ac-promotion-description"
-            className="mx-auto mt-4 max-w-md text-sm leading-6 theme-muted sm:text-base sm:leading-7"
+            className="mx-auto mt-4 max-w-md text-base leading-7 font-bold sm:text-lg"
           >
             {promotion.description}
           </p>

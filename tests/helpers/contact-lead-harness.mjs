@@ -17,12 +17,13 @@ function storage() {
 // the actual analytics adapters wired to in-memory gtag and fbq sinks.
 export function makeHarness({
   city, slug, consent, fields, landing, direct = false, blocked = false,
+  wallAc = false, wallQuantity = null,
   storageError = false, late = false, siteReview = false,
   crmPost, loseFirstReply = false, serverConsent = consent, cookiesBlocked = false,
 }) {
   const google = [], meta = [], outcomes = [];
   let retry;
-  const path = landing?.path ?? `/air-conditioner-cleaning/${slug}`;
+  const path = wallAc ? "/air-conditioner-cleaning" : landing?.path ?? `/air-conditioner-cleaning/${slug}`;
   const location = new URL(`${origin}${path}?${new URLSearchParams(fields)}`);
   const jar = new Map();
   const document = {
@@ -89,11 +90,16 @@ export function makeHarness({
   let refIndex = 0;
   let formRequest;
   let formStatus;
+  // The isolated form is called outside a React provider. Only wall-AC fixtures
+  // supply a selection. Other forms must see the real default, including null.
+  const wallContext = { count: wallQuantity };
   const loadBrowser = createSourceLoader({
     browser: { window, document, setTimeout: fn => timers.push(fn), FormData: class { constructor(target) { return target; } } },
     mocks: {
       "next/navigation": { usePathname: () => location.pathname },
       react: {
+        createContext: defaultValue => ({ defaultValue }),
+        useContext: context => wallAc ? wallContext : context.defaultValue,
         useEffect: effect => effect(),
         useState(initial) {
           const index = stateIndex++;
@@ -135,7 +141,7 @@ export function makeHarness({
   function renderForm() {
     stateIndex = 0;
     refIndex = 0;
-    return loadBrowser("src/components/ContactForm.tsx").ContactForm({ initialService: landing?.service.id ?? "ניקוי מזגנים", propertyEstimateEnabled: !!landing });
+    return loadBrowser("src/components/ContactForm.tsx").ContactForm({ wallAc, initialService: landing?.service.id ?? "ניקוי מזגנים", propertyEstimateEnabled: !!landing });
   }
 
   async function submit() {

@@ -130,3 +130,24 @@ test('denying consent prevents every provider for a brief, even with loaded scri
   const {reported}=await h.sendBrief();
   assert.deepEqual(reported,[]);
 });
+
+test("wall AC selection survives the website handler, independently of consent and attribution", async () => {
+  for (const wallQuantity of [null, 2, 3, 4, 5, 6, 7, 8]) {
+    for (const consent of ["accepted", "rejected"]) {
+      const h = makeHarness({
+        wallAc: true, wallQuantity, city: "פתח תקווה", fields: utm, consent,
+      });
+      h.capture();
+      const { delivered, formRequest, formStatus } = await h.submit();
+      assert.equal(formStatus, 200);
+      assert.equal(delivered.length, 1);
+      const label = "כמות מזגנים עיליים באותו ביקור: ";
+      for (const record of [formRequest, delivered[0]]) {
+        const lines = record.message.split("\n").filter(line => line.startsWith(label));
+        assert.deepEqual(lines, wallQuantity === null ? [] : [label + wallQuantity]);
+      }
+      assert.deepEqual(delivered[0].marketingAttribution, consent === "accepted"
+        ? { ...utm, landing_page: "/air-conditioner-cleaning" } : undefined);
+    }
+  }
+});

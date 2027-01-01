@@ -1,3 +1,4 @@
+import { wallAcMultipleQuote } from "@/content/local-ac-prices";
 import { getPublicService } from "@/cms/content/public-source";
 import { PropertyCleaningLinks } from "@/components/PropertyCleaningLinks";
 import { Icon } from "@/components/Icon";
@@ -107,7 +108,7 @@ export default async function ServicesPage() {
                   </div>
 
                   <p className="mt-4 text-base leading-7 theme-muted sm:mt-5 sm:text-lg sm:leading-8">
-                    {service.details}
+                    {service.key === "air-conditioner-cleaning" ? wallAcMultipleQuote : service.details}
                   </p>
 
                   <div className="mt-5 grid gap-2.5 sm:mt-6 sm:grid-cols-3 sm:gap-3">

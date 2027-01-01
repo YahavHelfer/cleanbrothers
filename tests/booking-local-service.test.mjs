@@ -38,7 +38,7 @@ test("booking rejects malformed and cross-origin submissions before any relay", 
   assert.equal(requests, 0);
 });
 
-test("booking keeps the key on retry, passes the price and omits marketing without consent", async () => {
+test("booking preserves an old tab’s key on retry, passes the price and omits marketing without consent", async () => {
   const operations = [];
   const api = booking(payload => {
     operations.push(payload);
@@ -65,7 +65,7 @@ test("booking maps timeout and throttling consistently without automatic resubmi
   ]) {
     let calls=0;
     const api=booking(()=>{calls++;return transport();});
-    for(const r of [await api.GET(new Request(url+"?ac=1&seats=0",{headers})), await api.POST(await makeRequest())]){
+    for(const r of [await api.GET(new Request(url+"?ac=2&seats=0",{headers})), await api.POST(await makeRequest())]){
       assert.equal(r.status,status);
       assert.equal(r.headers.get("Cache-Control"), "private, no-store");
       assert.deepEqual(await r.json(),{});
@@ -120,12 +120,23 @@ test("public pages include the correct lazy tour, before/after, and optional boo
   assert.ok(acTree.some(node=>node.type?.name==="AcPartsComparison"));
   assert.ok(acTree.some(node=>node.props.href==="/booking?service=ac"));
   const { renderToStaticMarkup } = await import("react-dom/server");
-  for(const service of ["air-conditioner-cleaning", "after-renovation-cleaning", "before-occupancy-cleaning", "contractor-apartment-cleaning"]){
-    let tree=acTree;
-    if(service!=="air-conditioner-cleaning"){
-      const landing=load("src/app/(site)/"+service+"/page.tsx").default();
-      tree=elementTree(landing.type(landing.props));
-    }
+  // The AC page now serves two local CleaningFilm clips instead of TeamCleaningTour.
+  const clips = acTree.filter(node => node.type?.name === "CleaningFilm");
+  assert.equal(clips.length, 2);
+  for (const [index, src, steps] of [[0, "/tour/ac-real-tagged.mp4", 7], [1, "/tour/ac-results.mp4", 4]]) {
+    const markup = renderToStaticMarkup(clips[index]);
+    const videos = markup.match(/<video\b[^>]*>/g) ?? [];
+    assert.equal(videos.length, 1);
+    assert.match(videos[0], /preload="none"/);
+    assert.ok(videos[0].includes(`src="${src}"`));
+    if (index === 0) assert.match(videos[0], /poster="\/tour\/ac-real-poster\.webp"/);
+    else assert.doesNotMatch(videos[0], /\sposter=/);
+    assert.equal(markup.match(/aria-pressed=/g)?.length, steps);
+    assert.equal(markup.match(/aria-pressed="true"/g)?.length, 1);
+  }
+  for(const service of ["after-renovation-cleaning", "before-occupancy-cleaning", "contractor-apartment-cleaning"]){
+    const landing=load("src/app/(site)/"+service+"/page.tsx").default();
+    const tree=elementTree(landing.type(landing.props));
     const tours=tree.filter(x=>x.type?.name==="TeamCleaningTour");
     assert.equal(tours.length,1,service);
     assert.equal(tours[0].props.service,service);
@@ -159,4 +170,53 @@ test("booking uses one current consented touch without mixing an old click into 
     assert.deepEqual(forwarded.at(-1).campaign, expected);
     assert.equal(Boolean(forwarded.at(-1).consent), choice === "accepted");
   }
+});
+
+test("public AC availability requires the server package amount, including discounts", async () => {
+  let calls = 0;
+  let serverTotal;
+  const api = booking(() => { calls++; return Response.json({ acTotal: serverTotal }); });
+  const lookup = q => api.GET(new Request(url+"?ac="+q+"&seats=0",{headers}));
+  for (const q of [1, 9]) assert.equal((await lookup(q)).status, 400);
+  assert.equal(calls, 0);
+  for (const [q, amount] of [[2,398],[3,597],[4,749],[5,899],[6,1049],[7,1199],[8,1349]]) {
+    serverTotal = amount;
+    assert.equal((await lookup(q)).status, 200);
+    serverTotal++;
+    const conflict = await lookup(q);
+    assert.equal(conflict.status, 409);
+    assert.deepEqual(await conflict.json(), {code:"price_changed"});
+  }
+});
+
+test("wall AC initial SSR and booking link agree with the offered quantities", async () => {
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { WallOffer, WallOfferScope } = createSourceLoader()("src/components/WallOffer.tsx");
+  const markup = renderToStaticMarkup(createElement(WallOfferScope, null,
+    createElement(WallOffer, { bookingHref: "/booking?service=ac#dates" })));
+  const options = [...markup.matchAll(/<option value="([0-9]+)"/g)].map(match => Number(match[1]));
+  assert.deepEqual(options, [2, 3, 4, 5, 6, 7, 8]);
+  assert.match(markup, /<option value="2" selected=""/);
+  assert.match(markup, /<output[^>]*>.*<strong>398 ₪<\/strong><\/output>/);
+  assert.match(markup, /href="\/booking\?service=ac&amp;ac=2#dates"/);
+  assert.match(markup, /199 ₪/);
+  assert.match(markup, /בהזמנת שני מזגנים ומעלה באותו ביקור/);
+  assert.match(markup, /כולל מע״מ/);
+  assert.match(markup, /חבילות מוזלות ל־4–8 מזגנים/);
+  assert.doesNotMatch(markup, /299 ₪|399 ₪|מזגן אחד/);
+});
+
+test("booking sends each wall AC quantity and total unchanged for server verification", async () => {
+  const requests = [];
+  const api = booking(payload => { requests.push(payload); return Response.json("synthetic"); });
+  for (const [ac, acTotal] of [[2,398],[3,597],[4,749],[5,899],[6,1049],[7,1199],[8,1349]]) {
+    const response = await api.POST(await makeRequest({ac, acTotal}));
+    assert.equal(response.status, 200);
+    const {operation, args} = requests.at(-1);
+    assert.equal(operation, "booking_pilot_submit");
+    assert.equal(args.p.ac, ac);
+    assert.equal(args.p.acTotal, acTotal);
+  }
+  assert.equal(requests.length, 7);
 });

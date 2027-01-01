@@ -1,7 +1,7 @@
 "use client";
 
 import { sofaStartingPrice, mattressPrices } from "@/content/upholstery-prices";
-import { miniCentralStartingPrice, wallAcStartingPrice } from "@/content/local-ac-prices";
+import { miniCentralStartingPrice, wallAcMultipleQuote } from "@/content/local-ac-prices";
 
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
@@ -95,7 +95,7 @@ const pricingConfig: Record<ServiceKey, ServiceConfig> = {
   },
   ac: {
     label: "מזגן", icon: "ac", options: [
-      { label: "מזגן עילי", ranges: { קל: wallAcStartingPrice, בינוני: wallAcStartingPrice, קשה: wallAcStartingPrice } },
+      { label: "מזגנים עיליים", ranges: { קל: wallAcMultipleQuote, בינוני: wallAcMultipleQuote, קשה: wallAcMultipleQuote } },
       { label: "מיני מרכזי", ranges: { קל: miniCentralStartingPrice, בינוני: miniCentralStartingPrice, קשה: miniCentralStartingPrice } },
     ],
   },
@@ -228,10 +228,10 @@ export function QuickPriceEstimate({ content = quickEstimateContent, preview = f
             {content.mobileDescription}
           </p>
           <p className="mx-auto mt-3 hidden max-w-2xl text-sm leading-7 theme-muted sm:mt-5 sm:block sm:text-lg sm:leading-8">
-            {content.description}
+            {content.description.replace("מחירי המזגנים הם מחירי פתיחה הכפופים לבדיקה ולהיקף העבודה.", "מחיר הפתיחה לניקוי מיני מרכזי כפוף לבדיקת גישה.")}
           </p>
           <p className="mx-auto mt-3 max-w-2xl text-sm font-semibold leading-7">
-            ניקוי מזגן עילי {wallAcStartingPrice}. ניקוי מיני מרכזי {miniCentralStartingPrice}. כולל מע״מ ובכפוף לבדיקה.
+            {wallAcMultipleQuote} ניקוי מיני מרכזי {miniCentralStartingPrice}, כולל מע״מ ובכפוף לבדיקה.
           </p>
         </div>
 
@@ -320,13 +320,15 @@ export function QuickPriceEstimate({ content = quickEstimateContent, preview = f
                 <p className="text-sm font-black theme-muted">
                   {currentService.label} · {currentOption.label} · {dirtLevel}
                 </p>
-                <p className="mt-2 text-4xl font-black leading-none text-[var(--foreground)] sm:text-5xl">
+                <p className={serviceKey === "ac" && optionIndex === 0
+                  ? "mt-2 text-base font-black leading-7 text-[var(--foreground)] sm:text-lg"
+                  : "mt-2 text-4xl font-black leading-none text-[var(--foreground)] sm:text-5xl"}>
                   {priceRange}
                 </p>
               </div>
 
               <p className="mt-3 rounded-2xl border border-[var(--card-border)] bg-[var(--surface-soft)] px-3.5 py-2.5 text-sm font-bold leading-6 theme-muted sm:mt-4 sm:px-4 sm:py-3">
-                המחירים כוללים מע״מ. מחירי הספות הם מחיר התחלתי. מחירי המזגנים הם מחירי פתיחה וכפופים לבדיקה ולהיקף העבודה. במיני מרכזי נבדקת גישה למנוע ולמאייד.
+                המחירים כוללים מע״מ. מחירי הספות ומיני מרכזי הם מחירי פתיחה. במיני מרכזי נבדקת גישה למנוע ולמאייד. קסטה ותעלות מתומחרות בנפרד.
               </p>
             </div>
 

@@ -1,0 +1,123 @@
+.body {
+  grid-column:1/-1; width:100%; max-width:34rem; min-width:0; border-radius:1.5rem;
+  overflow: hidden; background:var(--card); border:1px solid var(--card-border);
+  box-shadow:0 10px 38px #032e3c0c; padding:.9rem; color:var(--foreground);
+}
+.pricing {
+  color:#fff; border-radius:1rem; padding:.85rem 1.2rem;
+  background:radial-gradient(ellipse at 0% 120%,#176676,transparent 70%),#0e3044;
+}
+.price {display:flex;align-items:baseline;flex-wrap:wrap;gap:.35rem .7rem;font-weight:900;line-height:1.15}
+.price bdi {font-size:clamp(2.45rem,4vw,3.4rem);color:#68f3d8;letter-spacing:-.035em;white-space:nowrap}
+.price span {font-size:1.25rem}
+.condition {font-weight:850;font-size:clamp(1rem,2.2vw,1.16rem);line-height:1.35;margin-top:.3rem}
+.pair {font-size:1rem;color:#d3f8f5;margin-top:.25rem;font-weight:600}
+.controls,.picker,.sum,.links {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.controls {margin:.85rem .15rem}
+.picker,.sum {font-weight:700;line-height:1.3}
+.sum {gap:.15rem .6rem;flex-direction:column;align-items:flex-end}
+.sum span {font-size:.86rem;color:var(--muted)}
+.sum strong {font-size:1.35rem;font-weight:900;white-space:nowrap}
+.picker select,.request select {min-height:46px;font-size:1rem;border:1px solid var(--card-border);font-weight:800;background:var(--card);border-radius:.8rem;color:var(--foreground);padding:.45rem .65rem;max-width:100%;cursor:pointer}
+.body a.primary,.sticky {border-radius:1rem;display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:52px;font-size:1.08rem;font-weight:900;background:#20d2bb;color:#092735;text-align:center}
+.body a.primary:hover {background:#5ce8d4}
+.body a:focus-visible,.body select:focus-visible,.sticky:focus-visible,.request select:focus-visible {outline:3px solid #1677ce;outline-offset:3px}
+.sticky {background:#006593;color:white;border-radius:.7rem;font-size:.8rem;line-height:1.3;min-height:48px}
+.note,.body a.free {display:block;text-align:center;font-size:.9rem;line-height:1.45;color:var(--muted)}
+.note {margin:.35rem auto}
+.links {border-top:1px solid var(--card-border);justify-content:space-around;gap:.1rem}
+.body .links a,.body a.free {display:flex;align-items:center;min-height:44px;gap:.25rem;font-weight:800;justify-content:center;text-decoration:underline;text-underline-offset:4px}
+.body a.free {font-weight:600;min-height:38px}
+.request {padding:.75rem 0 .5rem;display:grid;gap:.5rem;font-weight:700;font-size:.95rem}
+.request select {width:100%;min-width:0}
+@media(max-width:1024px){.picker{flex-direction:column;align-items:stretch;font-size:.875rem;gap:.1rem}.controls{align-items:flex-end}.sum{padding-bottom:.35rem}}
+@media(max-width:767px){.body{padding:.55rem;border-radius:1.2rem}.pricing{padding:.7rem .8rem}.price span{font-size:1.1rem}.controls{margin:.55rem .1rem}.pair{font-size:.92rem}.body .links a,.body a.free{padding:.3rem .15rem;font-size:.85rem}.body a.primary{font-size:1rem;min-height:48px}.links svg{display:none}.picker select{padding:.4rem}.note{font-size:.81rem}}
+@media(max-width:359px){.body .links a,.body a.free{font-size:.8rem}.sum strong{font-size:1.2rem}.picker select{padding:.3rem}.price bdi{font-size:2.25rem}.price span{font-size:1rem}.pricing{padding:.7rem}.condition{font-size:1rem}}
+
+@media(max-width:639px) {
+  .body a.primary {
+    margin-inline:auto;
+    padding:.4rem .25rem;
+    max-width:calc(100% - 7.5rem);
+    text-wrap:balance;
+    line-height:1.3;
+  }
+  .body a.primary span {display:none}
+  .body .controls {padding-inline: .4rem}
+  .body a {scroll-margin-block:6rem calc(10rem + var(--cookie-clearance, 0px))}
+}
+@media(max-width:639px) and (max-height:740px) {
+  .page :global(.service-hero) :global(.service-hero-eyebrow),
+  .page :global(.service-hero) :global(.service-hero-summary) {display:none}
+  .page :global(.service-hero) h1 {font-size:1.55rem;margin-top:0}
+  .page :global(.service-hero) :global(.service-hero-actions) {margin-top:.55rem}
+  .pricing {padding:.55rem .7rem}
+  .condition {font-size:.95rem}
+}
+@media (max-width:639px) and (max-height:740px) {
+  .page :global(.service-breadcrumbs) {display:none}
+  .page :global(.service-hero) {padding-top:.5rem}
+  .page .controls {padding-inline-start:3.6rem}
+  .page .sum {align-items:flex-start}
+}
+
+.volume {font-size:.97rem;font-weight:700;line-height:1.35;color:#8ff7e5;margin:.2rem 0 0}
+@media (max-width:639px){
+  .volume {font-size:.9rem}
+  .body a.primary {font-size:.97rem}
+  .body .controls {row-gap:.25rem}
+  .sum span {font-size:.8rem}
+}
+@media(max-width:639px) and (max-height:740px){
+  .page .controls {gap:.2rem}
+  .page .picker {padding-inline-start:.2rem}
+  .page .volume {font-size:.875rem}
+  .page .sum {align-items:flex-end}
+  .page .body .pricing {padding:.46rem .7rem}
+  .page .body .pricing p {margin-top:.17rem}
+  .page .body .controls {padding-inline-start:3.6rem;padding-inline-end:0}
+  .page .body .sum span {font-size:.78rem}
+}
+@media (max-width:639px) and (max-height:639px) {
+  .page :global(.service-hero) h1 {font-size:1.22rem;max-width:none}
+  .page .body {padding:.35rem}
+  .page .price bdi {font-size:1.85rem}
+  .page .body .pricing {padding:.44rem .5rem}
+  .page .condition {font-size:.94rem;line-height:1.25}
+  .page .pair,.page .volume {font-size:.86rem;line-height:1.3}
+  .page .body .controls {margin:.3rem 0}
+  .page .body a.primary {font-size:.94rem;min-height:44px}
+}
+
+/* Keep the offer controls and contact targets clear of the mobile tool.
+   The floating widget and the contact-form submit button are independent. */
+@media (max-width:639px) {
+  .page .body .controls { padding-inline-start:4.35rem }
+  .page .body .links { padding-inline:4.35rem 3.8rem; gap:0 .2rem; justify-content:center }
+  .page .body .links a { min-width:44px }
+  .page .body a.free {
+    margin-inline:auto;
+    max-width:calc(100% - 8.7rem);
+    min-height:44px;
+    text-wrap:balance;
+  }
+  .page .body a.primary { max-width:calc(100% - 8.7rem) }
+}
+/* The wide contact launcher appears at 640px. From 768px the offer
+   occupies the right column, so only the accessibility button is on its side.
+   Keep both launchers intact and reserve space in the offer only. */
+@media (min-width:640px) and (max-width:1407px) {
+  .page .body :is(.controls, a.primary, .links, a.free) {
+    margin-inline-start:clamp(0px, 44rem - 50vw, 3.5rem);
+  }
+  .page .body .links a {min-width:44px}
+  .page .body a.free {min-height:44px}
+}
+@media (min-width:640px) and (max-width:1023px) {
+  .page .body :is(.controls, a.primary, .links, a.free) {margin-inline-start:4.5rem}
+}
+@media (min-width:640px) and (max-width:767px) {
+  .page .body :is(.controls, a.primary, .links, a.free) {
+    margin-inline-end:clamp(3rem, 51rem - 100vw, 11rem);
+  }
+}
