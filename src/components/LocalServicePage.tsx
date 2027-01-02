@@ -73,7 +73,12 @@ export function LocalServicePage({entry:p}:{entry:Entry}){
   {p.topic!=="mini"&&<div className="cb-city-lead scroll-mt-20" id="local-service-contact">
    <LeadHero kind={renovation?"property":"sofa"} title={p.title} city={p.city}
      caption={renovation?"טיפול באבק בנייה ושאריות שיפוץ":"התאמת הניקוי לסוג הריפוד"}
-     artwork={renovation?<img src="/motion/renovation.webp" alt="" fetchPriority="high"/>:undefined}
+     artwork={renovation ? <img src="/motion/renovation.webp" alt="" fetchPriority="high"/> : p.topic==="sofa" ? (
+       <picture>
+         <source media="(min-width: 1000px)" srcSet="/motion/sofa-extraction-wide.webp" />
+         <img className="cb-sofa-photo" src="/motion/sofa-extraction.webp" width={760} height={570} alt="" fetchPriority="high" />
+       </picture>
+     ) : undefined}
      price={renovation?getPropertyPriceBand(propertyCleaningPrices[0],renovation.id)[0]:sofaStartingPrice}
      note={renovation?"הצעה סופית לאחר בדיקת פרטי הדירה.":"שלחו תמונה של הספה לקבלת הצעה"}
      wa={buildDirectWhatsAppLink(message)} service={renovation?.key??s.path} phone={"tel:"+businessConfig.phoneDisplay}
