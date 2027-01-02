@@ -1,4 +1,5 @@
 "use client";
+import { observeWall } from "@/lib/wall-diagnostic";
 import {useEffect,useRef} from "react";
 import {usePathname} from "next/navigation";
 import {getStoredConsent,subscribeToConsentChanges} from "@/lib/consent";
@@ -35,6 +36,7 @@ function syncClarity(allowed:boolean){
 export default function SiteFunnel(){
   const path=usePathname();
   const last=useRef("");
+  useEffect(() => observeWall(path), [path]);
   useEffect(()=>{
     const sync=()=>{
       const allowed=getStoredConsent()==="accepted";

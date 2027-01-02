@@ -1,4 +1,5 @@
 "use client";
+import { wallWhatsAppActivated } from "@/lib/wall-diagnostic";
 import {recordStage} from "./SiteFunnel";
 
 import { useEffect } from "react";
@@ -96,6 +97,7 @@ export function BusinessEventTracker() {
           void fetch("/api/contact-stages?direct=" + service, { method: "POST", keepalive: true, referrerPolicy: "no-referrer" }).catch(() => {});
         }
         trackGoogleAnalyticsEvent("click_whatsapp", context);
+        wallWhatsAppActivated(context.service, event);
         return;
       }
 
