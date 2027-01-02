@@ -47,7 +47,11 @@ test("homepage baseline adds one hidden reviews block without changing public HT
   assert.equal(validateHomeDraft(page).canonical, "/");
   const html = render(page);
   assert.ok(html.includes(page.h1));
-  const hero = html.match(/<section class="premium-hero\b[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.equal(page.h1, "חברת ניקיון לבית, לעסק ולרכב.");
+  assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  assert.match(html, /<img [^>]*src="\/motion\/clean-brothers-home-wide\.webp"/);
+  assert.doesNotMatch(html, /<img [^>]*src="\/motion\/sofa\.webp"/);
+  const hero = render(page, true).match(/<section class="premium-hero\b[^>]*>[\s\S]*?<\/section>/)?.[0];
   assert.ok(hero);
   assert.match(hero, /<video aria-hidden="true" muted="" loop="" playsInline="" preload="none"><\/video>/);
   assert.match(hero, /<button type="button" aria-label="הפעלת סרטון הרקע">/);
@@ -56,6 +60,20 @@ test("homepage baseline adds one hidden reviews block without changing public HT
   assert.ok(html.includes("https://wa.me/972559577731?text="));
   assert.ok(html.includes("tel:"));
   assert.ok(!html.includes("Google Maps"));
+});
+
+test("homepage refresh keeps the CMS headline in sync without overwriting custom copy", () => {
+  const { alignHomeBrandCopy } = load("src/cms/home/brand-copy.ts");
+  const page = draft();
+  page.h1 = page.blocks[0].payload.title = "ניקיון מקצועי לבית, לעסק ולרכב";
+  page.seoTitle = "CleanBrothers | " + page.h1;
+  const updated = validateHomeDraft(alignHomeBrandCopy(page));
+  assert.equal(updated.h1, homeBaseline.h1);
+  assert.equal(updated.seoTitle, homeBaseline.seoTitle);
+  page.h1 = page.blocks[0].payload.title = "ניקיון בבית הלקוח";
+  page.seoTitle = "כותרת מותאמת אישית";
+  page.seoDescription = "תיאור מותאם אישית לעמוד הבית";
+  assert.deepEqual(plain(alignHomeBrandCopy(page)), page);
 });
 
 test("review source validation keeps attribution, drops missing links and rejects malformed data", () => {

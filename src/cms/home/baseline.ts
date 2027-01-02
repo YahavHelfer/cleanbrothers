@@ -1,3 +1,4 @@
+import { homeSeoTitle, homeSeoDescription } from "./brand-copy";
 import { staticMediaId } from "@/cms/media/static-inventory";
 import { beforeAfterContent } from "@/sections/BeforeAfter";
 import { processContent } from "@/sections/CleaningProcess";
@@ -24,8 +25,8 @@ export const homeBaseline = validateHomeDraft({
   schemaVersion: 12,
   publicTitle: "דף הבית",
   h1: heroContent.title,
-  seoTitle: "CleanBrothers | ניקיון מקצועי לבית, לעסק ולרכב",
-  seoDescription: "ניקוי ספות, מזרנים, שטיחים, ריפודי רכב, מזגנים וחלונות לבית ולעסק. שירות מקצועי עד הלקוח באזור המרכז מבית CleanBrothers.",
+  seoTitle: homeSeoTitle,
+  seoDescription: homeSeoDescription,
   canonical: "/",
   blocks: [
     section("homeHero", 0, heroContent, staticMediaId("/images/hero/hero-sofa-cleaning.jpg")),

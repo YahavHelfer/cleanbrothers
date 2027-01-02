@@ -1,3 +1,4 @@
+import { homeHeading } from "@/cms/home/brand-copy";
 import {LeadHero} from "@/components/LeadHero";
 import { HeroFilm } from "./HeroFilm";
 import Image from "next/image";
@@ -15,7 +16,7 @@ const reservistCertificate = "/images/reservist-owned-certificate.webp";
 
 export const heroContent = {
   eyebrow: "CleanBrothers • שירותי ניקיון מקצועיים",
-  title: "ניקיון מקצועי לבית, לעסק ולרכב",
+  title: homeHeading,
   description: "ניקוי ספות, מזרנים, שטיחים, ריפודי רכב, מזגנים וחלונות — עם שירות מקצועי עד אליכם.",
   primaryLabel: "שלחו תמונה וקבלו הערכת מחיר",
   secondaryLabel: "צפו בכל השירותים",
@@ -28,6 +29,8 @@ export function Hero({ content = heroContent, preview = false }: {
 } = {}) {
   if(!preview) return <>
     <LeadHero title={content.title} kind="home" wa={getWhatsAppLink()} label={content.secondaryLabel} jump="/services"
+     artwork={<img className="cb-home-art" src="/motion/clean-brothers-home-wide.webp"
+       width={1672} height={941} alt="" fetchPriority="high" />}
      note="ניקוי מזגנים, ספות ודירות. שלחו תמונה ונתאים לכם הצעה." />
     <div className="section-container cb-home">
       <a href={reservistCertificate} target="_blank" rel="noopener">

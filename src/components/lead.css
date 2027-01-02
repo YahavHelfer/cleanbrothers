@@ -279,3 +279,28 @@ body .cb-directory a:hover{border-color:#00a39a;box-shadow:0 4px 18px #003d6220}
  /* The page already offsets anchors for the sticky header. Keep the office CTA above the consent banner. */
  #office-upholstery{scroll-margin-top:16px}
 }
+
+/* Clean Brothers • Scope the new artwork to the home page. */
+.cb-hero[data-kind="home"] .cb-scene:has(.cb-home-art){width:73%;overflow:hidden}
+.cb-hero[data-kind="home"] .cb-scene img.cb-home-art{height:122%;top:-22%;object-position:37% 41%}
+.cb-hero[data-kind="home"] .cb-scene:has(.cb-home-art)::after{background:linear-gradient(90deg,transparent 47%,#041d3412 54%,#041d3478 65%,#041d34e6 80%,#041d34 100%)}
+@media(min-width:760px) and (max-width:1023px){
+ .cb-hero[data-kind="home"] .cb-scene:has(.cb-home-art){width:66%}
+ .cb-hero[data-kind="home"] .cb-scene img.cb-home-art{height:115%;top:-15%;object-position:38% 38%}
+ .cb-hero[data-kind="home"] .cb-scene:has(.cb-home-art)::after{background:linear-gradient(90deg,transparent 46%,#041d341f 55%,#041d34af 72%,#041d34 100%)}
+}
+@media(min-width:1024px){
+ body .cb-hero[data-kind="home"]:has(.cb-home-art) .cb-main h1{font-size:clamp(3rem,4.95vw,4.125rem);max-width:none}
+ .cb-hero[data-kind="home"]:has(.cb-home-art) .cb-shell{padding-block:clamp(52px,6vw,104px);padding-inline:min(5%,88px)}
+ .cb-hero[data-kind="home"] .cb-scene img.cb-home-art{object-position:37% 35%}
+}
+@media(min-width:2100px){
+ .cb-hero[data-kind="home"] .cb-scene:has(.cb-home-art){width:calc(50% + 465px)}
+}
+@media(max-width:759px){
+ .cb-hero[data-kind="home"] .cb-scene:has(.cb-home-art){width:100%;height:min(76vw,420px)}
+ .cb-hero[data-kind="home"] .cb-scene img.cb-home-art{height:119%;top:-19%;object-position:23% 51%}
+ .cb-hero[data-kind="home"] .cb-scene:has(.cb-home-art)::after{background:linear-gradient(0deg,#041d34 0%,#041d34e8 13%,#041d3485 28%,transparent 51%)}
+ .cb-hero[data-kind="home"]:has(.cb-home-art) .cb-main{padding-top:min(56vw,310px)}
+ .cb-hero[data-kind="home"]:has(.cb-home-art) .cb-shell{min-height:min(var(--cb-height),calc(73vw + 245px))}
+}

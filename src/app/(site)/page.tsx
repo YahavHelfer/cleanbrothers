@@ -10,16 +10,13 @@ import { getPublicActivePromotion } from "@/cms/schedules/public-source";
 import { buildMetadata } from "@/lib/seo";
 import { getGoogleReviews } from "@/cms/reviews/source";
 
-const staticMetadata = buildMetadata({
-  title: "CleanBrothers | ניקיון מקצועי לבית, לעסק ולרכב",
-  description:
-    "ניקוי ספות, מזרנים, שטיחים, ריפודי רכב, מזגנים וחלונות לבית ולעסק. שירות מקצועי עד הלקוח באזור המרכז מבית CleanBrothers.",
-});
-
 export async function generateMetadata() {
-  const source = await getPublicHome();
-  return source.source === "cms" ? buildMetadata({ title: alignAcPriceCopy(source.page.seoTitle, "home"),
-    description: alignAcPriceCopy(source.page.seoDescription, "home"), path: "/" }) : staticMetadata;
+  const { page } = await getPublicHome();
+  return buildMetadata({
+    title: alignAcPriceCopy(page.seoTitle, "home"),
+    description: alignAcPriceCopy(page.seoDescription, "home"),
+    path: "/",
+  });
 }
 
 export default async function Home() {
